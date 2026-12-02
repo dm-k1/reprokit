@@ -5,13 +5,11 @@
 ^\.github$
 ^\.lintr$
 ^CLAUDE\.md$
-^CONTRIBUTING\.md$
 ^codecov\.yml$
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
 ^\.git$
 ^codemeta\.json$
-^CODE_OF_CONDUCT\.md$
 ^SECURITY\.md$
 ^data-raw$
