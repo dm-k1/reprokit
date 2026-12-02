@@ -1,7 +1,7 @@
 bibentry(
   "Manual",
   title = "reprokit: Reproduce and Check Results When Raw Data Cannot be Shared",
-  author = person("D.M.", "Kloppenburg"),
+  author = c(person("D.M.", "Kloppenburg"), person("Rayane", "Prado Nunes")),
   year = sub("-.*", "", if (is.null(meta$Date)) "2026" else meta$Date),
   note = paste("R package version", meta$Version),
   url = "https://github.com/dm-k1/reprokit"

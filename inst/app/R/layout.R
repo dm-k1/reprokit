@@ -94,7 +94,8 @@ help_how <- function(words) {
     help_steps(tabs$share, words$share_steps, "file-export",
                words$share_for),
     help_steps(tabs$practice, words$practice_steps, "graduation-cap",
-               words$practice_for)
+               words$practice_for),
+    p(class = "help-credits text-muted", md(words$credits, inline = TRUE))
   )
 }
 

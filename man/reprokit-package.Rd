@@ -63,6 +63,7 @@ Useful links:
 Authors:
 \itemize{
   \item D.M. Kloppenburg \email{192165061+dm-k1@users.noreply.github.com}
+  \item Rayane Prado Nunes
 }
 
 }
