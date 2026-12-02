@@ -171,7 +171,8 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
   moderation regression, and simple mediation.
 * `coverage_table()` lists, per test, what APA style asks to report, what the result
   needs, what is missing and why, what can be checked, and which choices must be
-  declared. It is generated from the registry. The coverage row for simple mediation
+  declared. It is generated from the registry, and grouped and ordered as the app's
+  test menus are (Compare means, Relationships, Counts). The coverage row for simple mediation
   reads: checkable "a, b, c, c' (b, SE, t, p, CI each)", sufficient "n, M, SD and
   correlations of X, M, Y", missing "the correlations of X, M, Y".
 * `conventions()` lists the effect-size conventions (`choices$convention`) and

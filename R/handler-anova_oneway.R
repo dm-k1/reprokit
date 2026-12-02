@@ -4,7 +4,7 @@
 register_anova_oneway <- function() {
   register_handler(
     name = "anova_oneway",
-    family = "Simple tests",
+    family = "Compare means",
     analysis = "One-way ANOVA (between-subjects)",
     verdict = "apa_suffices",
     needs = "per-group n, mean and SD",

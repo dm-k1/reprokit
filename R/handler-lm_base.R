@@ -8,7 +8,7 @@
 register_lm <- function() {
   register_handler(
     name = "lm",
-    family = "Linear models",
+    family = "Relationships",
     analysis = "Linear regression, lm() (numeric and factor predictors, weights, offset)",
     verdict = "apa_suffices",
     needs = paste0("n, means and covariance matrix of the model-matrix columns and the outcome ",

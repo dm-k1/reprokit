@@ -4,7 +4,7 @@
 register_t_independent <- function() {
   register_handler(
     name = "t_independent",
-    family = "Simple tests",
+    family = "Compare means",
     analysis = "Independent-samples t-test (Student, Welch)",
     verdict = "apa_suffices",
     needs = "per-group n, mean and SD",

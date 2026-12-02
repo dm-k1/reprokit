@@ -6,7 +6,7 @@
 register_anova_factorial <- function() {
   register_handler(
     name = "anova_factorial",
-    family = "Simple tests",
+    family = "Compare means",
     analysis = "Factorial ANOVA, two factors (between-subjects)",
     verdict = "apa_suffices",
     needs = "per-cell n, mean and SD",

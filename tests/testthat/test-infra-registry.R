@@ -9,7 +9,7 @@ test_that("registered handlers appear in handlers() and coverage_table()", {
 })
 
 test_that("coverage_table() has a fixed shape even when empty", {
-  cols <- c("test", "verdict", "apa", "sufficient", "missing", "covered", "checkable",
+  cols <- c("group", "test", "verdict", "apa", "sufficient", "missing", "covered", "checkable",
             "not_checkable", "choices", "extras")
   expect_named(coverage_table(), cols)
   saved <- as.list(.registry)

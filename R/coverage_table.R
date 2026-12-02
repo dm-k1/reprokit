@@ -37,7 +37,9 @@ coverage_text <- function(h, column, generated) {
 #' checkable and the choices from relations are computed; only the reasons and
 #' extra choices are declared by each handler.
 #'
-#' @return A data frame of character columns, one row per test:
+#' @return A data frame of character columns, one row per test, grouped as the app's
+#'   menus are (Compare means, Relationships, Counts) and in the same order:
+#'   * `group`: the kind of test;
 #'   * `test`: the analysis;
 #'   * `verdict`: the tier the analysis reaches, one of [verdicts()]: `apa_suffices` when the
 #'     APA numbers determine every summary the analysis needs, `apa_plus_suffices` when a
@@ -62,16 +64,17 @@ coverage_text <- function(h, column, generated) {
 #' @examples
 #' coverage_table()
 coverage_table <- function() {
-  cols <- c("test", "verdict", "apa", "sufficient", "missing", "covered", "checkable",
+  cols <- c("group", "test", "verdict", "apa", "sufficient", "missing", "covered", "checkable",
             "not_checkable", "choices", "extras")
   hs <- Filter(function(h) !is.null(h$design), lapply(handlers(), get_handler))
   if (length(hs) == 0L) {
     return(as.data.frame(stats::setNames(replicate(length(cols), character(), FALSE), cols)))
   }
-  hs <- hs[order(vapply(hs, `[[`, character(1), "family"),
-                 vapply(hs, `[[`, character(1), "analysis"))]
+  hs <- hs[coverage_order(vapply(hs, `[[`, character(1), "name"),
+                          vapply(hs, `[[`, character(1), "family"))]
   rows <- lapply(hs, function(h) {
     data.frame(
+      group = h$family,
       test = h$analysis,
       verdict = h$verdict,
       apa = list_or_dash(display_quantities(h, h$apa)),
@@ -91,4 +94,18 @@ coverage_table <- function() {
   out <- do.call(rbind, rows)
   rownames(out) <- NULL
   out
+}
+
+# Rows in the order of the app's test menus: by group, then by test within the group.
+# Handlers not listed (registered later, or in tests) follow, by group and then name.
+coverage_groups <- c("Compare means", "Relationships", "Counts")
+coverage_handlers <- c(
+  "t_independent", "t_paired", "t_one_sample", "anova_oneway", "anova_factorial",
+  "cor_pearson", "lm_simple", "lm_multiple", "lm_moderation", "mediation_simple",
+  "chisq_independence", "chisq_gof"
+)
+coverage_order <- function(names, families) {
+  order(match(families, coverage_groups, nomatch = length(coverage_groups) + 1L),
+        match(names, coverage_handlers, nomatch = length(coverage_handlers) + 1L),
+        families, names)
 }

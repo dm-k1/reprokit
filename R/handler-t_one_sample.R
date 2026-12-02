@@ -4,7 +4,7 @@
 register_t_one_sample <- function() {
   register_handler(
     name = "t_one_sample",
-    family = "Simple tests",
+    family = "Compare means",
     analysis = "One-sample t-test",
     verdict = "apa_suffices",
     needs = "n, mean and SD of the outcome, and the test value",

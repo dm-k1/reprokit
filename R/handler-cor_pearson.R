@@ -7,7 +7,7 @@
 register_cor_pearson <- function() {
   register_handler(
     name = "cor_pearson",
-    family = "Correlation",
+    family = "Relationships",
     analysis = "Pearson correlation test",
     verdict = "apa_suffices",
     needs = "n, M and SD of both variables, and r",

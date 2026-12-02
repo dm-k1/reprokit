@@ -124,3 +124,12 @@ test_that("every relation the worked examples use has words", {
   }
   expect_identical(setdiff(unique(missing), c("", NA)), character())
 })
+
+test_that("the coverage table is grouped and ordered as the app's test menus", {
+  ids <- names(app_store$tests)
+  menu <- vapply(ids, \(id) test_entry(id)$coverage, character(1))
+  groups <- vapply(ids, \(id) test_entry(id)$group, character(1))
+  table <- reprokit::coverage_table()
+  expect_identical(table$test, unname(unique(menu)))
+  expect_identical(table$group, unname(groups[!duplicated(menu)]))
+})

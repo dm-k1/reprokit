@@ -12,7 +12,7 @@
 register_t_paired <- function() {
   register_handler(
     name = "t_paired",
-    family = "Longitudinal",
+    family = "Compare means",
     analysis = "Paired-samples t-test",
     verdict = "apa_suffices",
     needs = "n, M and SD per condition, and r between the conditions",
