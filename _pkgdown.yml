@@ -5,8 +5,12 @@ template:
 
 navbar:
   structure:
-    left: [reference, articles, news]
+    left: [reference, articles, news, app]
     right: [github]
+  components:
+    app:
+      text: App
+      href: https://dm-k1.github.io/reprokit/app/
 
 reference:
   - title: Share your analysis
