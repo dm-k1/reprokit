@@ -1,0 +1,62 @@
+# Build the app for the browser (shinylive, runs in webR) and publish it to the
+# gh-pages branch next to the pkgdown site:
+#   /app/   the exported shinylive app
+#   /wasm/  a CRAN-like WebAssembly repository holding reprokit, which the app
+#           installs when it starts (reprokit is not on CRAN or r-universe)
+# Each deploy replaces only its own folder, so it cannot wipe the pkgdown site.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+name: deploy-app
+
+permissions: read-all
+
+jobs:
+  deploy-app:
+    runs-on: ubuntu-latest
+    concurrency:
+      # Same group as pkgdown.yaml on push (the "true" is its expression): both push to gh-pages, so they take turns.
+      group: gh-pages-deploy-true
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # The webR image is pinned to the webR version that the shinylive assets use
+      # (shinylive 0.5.0 ships webR 0.6.0, R 4.6). Change both together.
+      - name: Build reprokit for WebAssembly
+        uses: r-wasm/actions/build-rwasm@v3
+        with:
+          packages: .
+          repo-path: wasm-repo
+          webr-image: ghcr.io/r-wasm/webr:v0.6.0
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::shinylive, local::.
+
+      - name: Export app
+        run: Rscript .github/shinylive/export.R app-site https://dm-k1.github.io/reprokit/wasm/
+
+      - name: Deploy the app to /app
+        uses: JamesIves/github-pages-deploy-action@v4.5.0
+        with:
+          branch: gh-pages
+          folder: app-site
+          target-folder: app
+          clean: true
+
+      - name: Deploy the WebAssembly repository to /wasm
+        uses: JamesIves/github-pages-deploy-action@v4.5.0
+        with:
+          branch: gh-pages
+          folder: wasm-repo
+          target-folder: wasm
+          clean: true
