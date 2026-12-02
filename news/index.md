@@ -199,6 +199,11 @@ may change.
   `inst/app`). The app has a share tab, a check tab and practice cases,
   and calls only exported reprokit functions. shiny, bslib, commonmark,
   fontawesome, yaml and htmltools are imported, so one install runs it.
+- The app also runs in the browser, with nothing to install, at
+  <https://dm-k1.github.io/reprokit/app/> (shinylive; uploaded files
+  stay on the user’s computer). A GitHub Actions workflow builds a
+  WebAssembly copy of reprokit and publishes it with the app; reprokit
+  itself is still not on CRAN or r-universe.
 - In the app, the reason for not sharing is optional. Without one, the
   verdict and the appendix still come, and reprokit’s warning that no
   reason was stated is shown next to the download. The practice cases no

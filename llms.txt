@@ -68,6 +68,12 @@ reprokit::run_app()
 The app does no statistics of its own; every number comes from the
 functions above.
 
+You can also try it in the browser, with nothing to install, at
+<https://dm-k1.github.io/reprokit/app/>. It runs entirely in your
+browser (through WebAssembly), so a data file you load is not sent to
+any server. The first start downloads R and the packages and takes a
+while.
+
 ## Author path: you cannot share the raw data
 
 [`sufficient_stats()`](https://dm-k1.github.io/reprokit/reference/sufficient_stats.md)
