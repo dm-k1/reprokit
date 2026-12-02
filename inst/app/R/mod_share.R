@@ -391,6 +391,12 @@ mod_share_server <- function(id, datasets) {
       isTRUE(choice_specs()$convention$required) &&
         !nzchar(input$convention %||% "")
     })
+    # The further numbers this result offers. Shiny keeps the last value of an
+    # input that is no longer shown, so only the ones on offer count.
+    extras_offered <- reactive({
+      req(appendix_possible(view()$verdict))
+      appendix_extra_choices(shown())
+    })
     appendix_lines <- reactive({
       req(!convention_missing())
       share_appendix(
@@ -398,7 +404,8 @@ mod_share_server <- function(id, datasets) {
         sharing_reason = input$sharing_reason,
         choices = list(convention = input$convention,
                        ss_type = input$ss_type,
-                       level = input$ci_level)
+                       level = input$ci_level),
+        extra = intersect(input$extra, extras_offered())
       )
     })
 
@@ -412,7 +419,8 @@ mod_share_server <- function(id, datasets) {
         div(
           tags$h5(words$choices_title),
           p(class = "small", words$choices_text),
-          appendix_choice_inputs(ns, v$handler, choice_specs(), words),
+          appendix_choice_inputs(ns, v$handler, choice_specs(), words,
+                                 extras_offered()),
           explain(title = words$appendix_blocks_title,
                   md(words$appendix_blocks), icon_name = "list-ol")
         ),
@@ -592,8 +600,9 @@ appendix_warnings_ui <- function(appendix, words) {
   )
 }
 
-appendix_choice_inputs <- function(ns, handler, specs, words) {
-  if (length(specs) == 0L) {
+appendix_choice_inputs <- function(ns, handler, specs, words,
+                                   extras = character()) {
+  if (length(specs) == 0L && length(extras) == 0L) {
     return(p(class = "text-muted", words$choices_none))
   }
   tagList(
@@ -620,6 +629,14 @@ appendix_choice_inputs <- function(ns, handler, specs, words) {
         ns("ci_level"), words$ci_level_label,
         choices = c(stats::setNames("", words$not_declared),
                     "95%" = "0.95", "90%" = "0.90", "99%" = "0.99"),
+        width = "100%"
+      )
+    },
+    if (length(extras) > 0L) {
+      checkboxGroupInput(
+        ns("extra"),
+        label_with_help(words$extras_label, words$extras_help),
+        choices = extras,
         width = "100%"
       )
     }

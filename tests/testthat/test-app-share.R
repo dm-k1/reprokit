@@ -213,7 +213,7 @@ test_that("the sums of squares menu preselects reprokit's default, then lists ea
   expect_match(html, paste0("value=\"\" selected>", words$not_declared))
 })
 
-test_that("an untouched sums of squares menu gives reprokit's default label, an explicit III does not", {
+test_that("an untouched sums of squares menu gives the default label; explicit III does not", {
   s <- share_verdict(y ~ a * b, list(data = factorial_unbalanced(), test = "factorial"))
   expect_false(inherits(s, "error"))
   reason <- "Consent did not cover sharing."
@@ -224,4 +224,96 @@ test_that("an untouched sums of squares menu gives reprokit's default label, an 
   expect_true(any(grepl(marker, untouched, fixed = TRUE)))
   expect_false(any(grepl(marker, declared, fixed = TRUE)))
   expect_true(any(grepl("| SS type | type III |", declared, fixed = TRUE)))
+})
+
+# Appendix extras ----------------------------------------------------------------
+
+example_stats <- function(handler) {
+  example <- reprokit:::get_handler(handler)$example()
+  do.call(reprokit::sufficient_stats, c(list(example$x), example$args))
+}
+
+test_that("the extras offered are the ones the registry declares, with coverage labels", {
+  for (handler in reprokit::handlers()) {
+    if (is.null(reprokit:::get_handler(handler)$example)) next
+    s <- example_stats(handler)
+    offered <- appendix_extra_choices(s)
+    # The family handler resolves to the model's own handler.
+    declared <- names(reprokit:::get_handler(s$handler)$extras)
+    expect_identical(unname(offered), as.character(declared), info = handler)
+    # The labels are the coverage table's own, not the bare codes.
+    table <- reprokit::coverage_table()
+    cell <- table$extras[table$test == reprokit:::get_handler(s$handler)$analysis]
+    if (length(offered) > 0L) {
+      expect_identical(names(offered), strsplit(cell, ", ", fixed = TRUE)[[1L]],
+                       info = handler)
+    }
+  }
+  s <- example_stats("t_paired")
+  expect_identical(names(appendix_extra_choices(s)), c("eta2", "R²", "omega2"))
+  expect_length(appendix_extra_choices(example_stats("chisq_independence")), 0L)
+})
+
+test_that("anything that is not a result with summaries offers no extras", {
+  expect_length(appendix_extra_choices(simpleError("no")), 0L)
+})
+
+test_that("ticked extras are added to the appendix, unticked change nothing", {
+  s <- share_verdict(extra ~ group, list(data = datasets::sleep, test = "welch"))
+  reason <- "Consent did not cover sharing."
+  plain <- share_appendix(s, reason, list(convention = "pooled"))
+  with_extra <- share_appendix(s, reason, list(convention = "pooled"),
+                               extra = c("eta2", "omega2"))
+  expect_false(any(grepl("Additional numbers", plain, fixed = TRUE)))
+  expect_true(any(grepl("Additional numbers", with_extra, fixed = TRUE)))
+  expect_true(any(grepl("ω²", with_extra, fixed = TRUE)))
+  expect_false(any(grepl("R²", with_extra, fixed = TRUE)))
+  # The rest of the appendix is the same.
+  expect_identical(unclass(plain)[1:10], unclass(with_extra)[1:10])
+  bad <- share_appendix(s, reason, list(convention = "pooled"), extra = "nonsense")
+  expect_s3_class(bad, "error")
+})
+
+test_that("the extras are checkboxes beside the choices, hidden when there are none", {
+  words <- txt("share")
+  t_stats <- example_stats("t_independent")
+  html <- as.character(appendix_choice_inputs(
+    NS("s"), "t_independent", appendix_choice_specs("t_independent"), words,
+    appendix_extra_choices(t_stats)
+  ))
+  expect_match(html, "id=\"s-extra\"", fixed = TRUE)
+  expect_match(html, words$extras_label, fixed = TRUE)
+  expect_equal(lengths(regmatches(html, gregexpr("type=\"checkbox\"", html))), 3L)
+  # A test that offers no extras shows no box, and no label.
+  none <- as.character(appendix_choice_inputs(
+    NS("s"), "chisq_independence", appendix_choice_specs("chisq_independence"), words,
+    appendix_extra_choices(example_stats("chisq_independence"))
+  ))
+  expect_false(grepl("s-extra", none, fixed = TRUE))
+  expect_false(grepl(words$extras_label, none, fixed = TRUE))
+  # A test with extras but no choices still shows the extras.
+  lm_html <- as.character(appendix_choice_inputs(
+    NS("s"), "lm_multiple", list(), words,
+    appendix_extra_choices(example_stats("lm_multiple"))
+  ))
+  expect_match(lm_html, "s-extra", fixed = TRUE)
+  expect_false(grepl(words$choices_none, lm_html, fixed = TRUE))
+})
+
+test_that("ticked extras reach the preview, and stale ones are dropped", {
+  testServer(mod_share_server, args = list(datasets = practice$share), {
+    session$setInputs(source = "demo", demo = "share-01-school-anxiety",
+                      test = "oneway", col_outcome = "anxiety_after",
+                      col_group = "programme", sharing_reason = "No consent.",
+                      threshold = 5, go = 1, convention = "eta2")
+    expect_true(fresh())
+    expect_gt(length(extras_offered()), 0L)
+    expect_false(any(grepl("Additional numbers", appendix_lines(), fixed = TRUE)))
+    session$setInputs(extra = unname(extras_offered())[[1L]])
+    expect_true(any(grepl("Additional numbers", appendix_lines(), fixed = TRUE)))
+    # Left over from another test: not offered here, so ignored, not an error.
+    session$setInputs(extra = "beta")
+    expect_s3_class(appendix_lines(), "reprokit_appendix")
+    expect_false(any(grepl("Additional numbers", appendix_lines(), fixed = TRUE)))
+  })
 })

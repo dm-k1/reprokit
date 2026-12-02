@@ -322,6 +322,10 @@ share:
   default_label: default
   ci_level_label: Confidence level in your paper
   not_declared: Not declared yet
+  extras_label: Further numbers (optional)
+  extras_help: >-
+    Numbers the same summaries give, such as an effect size or R-squared. APA
+    does not ask for them; tick the ones you want in the appendix.
   appendix_wait: Choose your effect size on the left to see the appendix.
   appendix_refused: >-
     No appendix: summaries cannot stand in for these data. The Verdict tab
