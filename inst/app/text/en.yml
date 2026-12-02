@@ -270,6 +270,9 @@ share:
     No appendix from typed numbers: an appendix needs your data or a fitted
     model, because typed numbers hold no summaries to write from. Choose
     **CSV file** or **Model saved from R** in step 1 to get one.
+  typed_no_reason: >-
+    Nothing to enter here: typed numbers have no appendix to put a reason in,
+    and no groups to size. Press Check.
   disclosure_none: No data, nothing to check
   rds_no_analysis: The model says which analysis it is; go on to the reason.
   test_label: Test

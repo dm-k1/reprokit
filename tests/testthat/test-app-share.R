@@ -398,3 +398,17 @@ test_that("data and model sources still give an appendix", {
                        as.character(output$appendix$html), fixed = TRUE))
   })
 })
+
+test_that("step 3 asks for nothing on the typed route, which would throw it away", {
+  html <- as.character(mod_share_ui("s", practice$share))
+  position <- function(pattern) regexpr(pattern, html, fixed = TRUE)[[1L]]
+  panel <- function(id) {
+    # The conditionalPanel that wraps an input id, and its condition.
+    before <- substr(html, 1L, position(paste0('id="s-', id, '"')))
+    conditions <- regmatches(before, gregexpr("data-display-if=\"[^\"]*\"", before))[[1L]]
+    utils::tail(conditions, 1L)
+  }
+  expect_match(panel("sharing_reason"), "input.source != &#39;typed&#39;", fixed = TRUE)
+  expect_match(panel("threshold"), "input.source != &#39;typed&#39;", fixed = TRUE)
+  expect_match(html, "Nothing to enter here", fixed = TRUE)
+})

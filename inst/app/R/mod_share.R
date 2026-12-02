@@ -81,12 +81,19 @@ mod_share_ui <- function(id, datasets) {
         accordion_panel(
           step_title(3, words$steps$reason),
           value = "reason",
-          textAreaInput(ns("sharing_reason"), NULL, width = "100%", rows = 4),
-          p(class = "form-text", words$reason_optional),
-          numericInput(
-            ns("threshold"),
-            label_with_help(words$threshold_label, words$threshold_help),
-            value = 5, min = 2, step = 1
+          conditionalPanel(
+            "input.source != 'typed'", ns = ns,
+            textAreaInput(ns("sharing_reason"), NULL, width = "100%", rows = 4),
+            p(class = "form-text", words$reason_optional),
+            numericInput(
+              ns("threshold"),
+              label_with_help(words$threshold_label, words$threshold_help),
+              value = 5, min = 2, step = 1
+            )
+          ),
+          conditionalPanel(
+            "input.source == 'typed'", ns = ns,
+            p(class = "text-muted", words$typed_no_reason)
           )
         )
       ),
