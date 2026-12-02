@@ -8,7 +8,7 @@ story: >
   faces apart. Before and after the training, each took a face memory test scored from 0
   to 72. The team compares the two scores with a paired-samples t-test.
 reason_label: "Their plan for the data"
-sharing_reason: >
+scenario_reason: >
   The authors share the full anonymised data openly. For this exercise, enter the study
   as if the data could not be shared, and see whether summary statistics alone would
   have been enough.

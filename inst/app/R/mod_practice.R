@@ -84,7 +84,7 @@ example_card <- function(item, words, ns) {
         tagList(
           tags$h6(words$as_printed),
           tags$figure(class = "as-printed", item$as_printed),
-          quote_block(words$reason, item$sharing_reason)
+          quote_block(words$reason, item$scenario_reason)
         )
       } else {
         tagList(
@@ -97,7 +97,7 @@ example_card <- function(item, words, ns) {
             })
           ),
           quote_block(item$reason_label,
-                      item$plan %||% quoted(item$sharing_reason))
+                      item$plan %||% quoted(item$scenario_reason))
         )
       },
       tags$h6(icon("pen"), words$task),

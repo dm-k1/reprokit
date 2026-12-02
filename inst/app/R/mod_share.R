@@ -167,14 +167,13 @@ mod_share_server <- function(id, datasets) {
     observe(set_tool_state(session, fresh()))
     observeEvent(list(input$source, input$demo, csv_file(), model_file(),
                       input$test), fresh(FALSE), ignoreInit = TRUE)
-    # Picking a practice dataset also picks the analysis its authors ran and
-    # their reason for not sharing (only while practice data are the source).
+    # Picking a practice dataset also picks the analysis its authors ran (only
+    # while practice data are the source). Their reason for not sharing stays on
+    # the card; the reason box starts empty.
     observeEvent(list(input$source, input$demo), {
       req(identical(input$source, "demo"))
       item <- datasets[[req(input$demo)]]
       updateSelectInput(session, "test", selected = item$analysis$test)
-      updateTextAreaInput(session, "sharing_reason",
-                          value = trimws(item$sharing_reason))
     })
 
     # Step 1: the data -------------------------------------------------------

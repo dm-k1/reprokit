@@ -9,7 +9,7 @@ story: >
   questionnaire scored from 0 to 60 (higher means more anxious). The main analysis
   compares the three groups after the programme with a one-way ANOVA.
 reason_label: "Their reason for not sharing the raw data"
-sharing_reason: >
+scenario_reason: >
   The pupils are minors with elevated anxiety in two small schools. Parents consented
   to the study but not to sharing the data, and age, school and programme together
   could identify individual children.

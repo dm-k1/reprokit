@@ -140,3 +140,15 @@ test_that("the whole app starts without errors", {
     expect_true(TRUE)
   })
 })
+
+test_that("every card keeps the authors' reason in its scenario, under scenario_reason", {
+  for (item in c(practice$check, practice$share)) {
+    expect_true(nzchar(item$scenario_reason), info = item$id)
+    expect_null(item$sharing_reason, info = item$id)
+    # A card whose authors do share (a `plan`) shows the plan instead of a reason.
+    if (is.null(item$plan)) {
+      expect_match(as.character(example_card(item, txt("practice"), NS("p"))),
+                   substr(trimws(item$scenario_reason), 1, 20), fixed = TRUE, info = item$id)
+    }
+  }
+})

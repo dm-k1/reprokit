@@ -87,7 +87,7 @@ test_that("column guesses prefer groups with few levels", {
   expect_identical(default_column(d, "numeric"), "y")
 })
 
-test_that("a practice card loads its dataset, analysis and reason", {
+test_that("a practice card loads its dataset and analysis, not a reason", {
   item <- practice$share[["share-03-night-shift"]]
   testServer(mod_share_server, args = list(datasets = practice$share), {
     session$setInputs(source = "demo", demo = item$id, test = "paired")
@@ -95,6 +95,9 @@ test_that("a practice card loads its dataset, analysis and reason", {
     expect_identical(preset()$version, "paired")
     expect_identical(dataset(), item$data)
   })
+  # The authors' reason stays in the card's story; the reason box is never filled for the student.
+  code <- paste(deparse(body(mod_share_server)), collapse = "\n")
+  expect_false(grepl("item\\$(scenario_reason|sharing_reason)", code))
 })
 
 test_that("a version left over from another test is ignored", {

@@ -9,7 +9,7 @@ story: >
   scores with a paired-samples t-test and plans to recommend shorter night shifts to the
   hospital board.
 reason_label: "Their reason for not sharing the raw data"
-sharing_reason: >
+scenario_reason: >
   We spent two years collecting these data and plan several more papers from them, so
   we would rather not hand them to other researchers yet. Anonymising them properly
   would also take a lot of work.
