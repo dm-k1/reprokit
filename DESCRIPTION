@@ -9,7 +9,9 @@ Description: Helps authors who cannot share raw data report the sufficient
     that a few more numbers or the raw data are needed. Helps readers check
     whether reported test statistics are consistent with each other. The output
     lists what readers lose without the raw data, because sharing raw data
-    remains the standard.
+    remains the standard. A Shiny app that wraps these functions ships with the
+    package and starts with run_app(); it also runs in a web browser without
+    installing anything.
 License: MIT + file LICENSE
 URL: https://dm-k1.github.io/reprokit/, https://github.com/dm-k1/reprokit
 BugReports: https://github.com/dm-k1/reprokit/issues

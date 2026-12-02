@@ -1,12 +1,16 @@
 #' Run the reprokit app
 #'
 #' Starts the reprokit app in your browser. The app is a front end to the functions in this
-#' package: one tab helps you share the analysis of data you cannot share ([sufficient_stats()]
-#' and [appendix()]), another checks whether numbers reported in a paper are consistent with
-#' each other ([check_reported()]), and a third offers practice cases. It does no statistics of
+#' package. "Check Paper" checks whether numbers reported in a paper are consistent with
+#' each other ([check_reported()]). "Publish data" helps an author who cannot share the raw data
+#' find the summary numbers that make the analysis reproducible ([sufficient_stats()] and
+#' [appendix()]), from a CSV file, a model saved from R, a practice dataset or only the reported
+#' numbers. "Help" has practice examples, how it works and coverage. The app does no statistics of
 #' its own.
 #'
-#' The app is installed with the package, in the `app` folder of the installation.
+#' The app is installed with the package, in the `app` folder of the installation. Installing
+#' reprokit installs the packages it needs. A browser version, with nothing to install, runs at
+#' <https://dm-k1.github.io/reprokit/app/>; the first load takes a while.
 #'
 #' @param ... Passed on to [shiny::runApp()], for example `port` or `launch.browser`.
 #' @return Does not return while the app runs; see [shiny::runApp()].
