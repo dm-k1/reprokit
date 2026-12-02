@@ -73,3 +73,5 @@ Useful links:
 Authors:
 
 - D.M. Kloppenburg <192165061+dm-k1@users.noreply.github.com>
+
+- Rayane Prado Nunes
