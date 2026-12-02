@@ -6,5 +6,5 @@ Imports: bslib, commonmark, fontawesome, htmltools, shiny, stats,
 Suggests: knitr, rmarkdown, rlang, statcheck, testthat (>= 3.0.0),
         withr
 License: MIT + file LICENSE
-MD5sum: d6e7641537fc19b4ad68df0f6b15a063
+MD5sum: 75b19b5515979755e5f51c087d9a002d
 NeedsCompilation: no
