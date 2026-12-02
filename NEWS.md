@@ -142,6 +142,19 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
   squared): `choices = list(level = "0.95", convention = "r2")`. Mediation asks for
   the level only. Both appear in block C, "not declared" when not given.
 
+## App
+
+* `run_app()` starts the reprokit Shiny app, which now ships inside the package (in
+  `inst/app`). The app has a share tab, a check tab and practice cases, and calls only
+  exported reprokit functions. shiny, bslib, commonmark, fontawesome, yaml and htmltools are
+  imported, so one install runs it.
+* In the app, the reason for not sharing is optional. Without one, the verdict and the
+  appendix still come, and reprokit's warning that no reason was stated is shown next to the
+  download. The practice cases no longer fill in a reason, and the guide to judging a reason
+  moved from the share form to the practice cards.
+* In the app, the sums of squares menu for a factorial ANOVA starts at type III, labelled as
+  reprokit's default, with no "not declared" option.
+
 ## Coverage
 
 * Independent-samples t-test (Student and Welch), paired-samples t-test, one-sample

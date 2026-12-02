@@ -62,6 +62,18 @@ Then open them with `vignette("reprokit")`. Without installing, read them on the
 [concepts.Rmd](https://github.com/dm-k1/reprokit/blob/main/vignettes/concepts.Rmd),
 [validation.Rmd](https://github.com/dm-k1/reprokit/blob/main/vignettes/validation.Rmd).
 
+## Run the app
+
+reprokit installs a small Shiny app that wraps the same functions for people who would
+rather not write R. It has a tab for authors who cannot share their raw data, a tab for
+checking a published result, and practice cases. Start it with:
+
+```{r, eval = FALSE}
+reprokit::run_app()
+```
+
+The app does no statistics of its own; every number comes from the functions above.
+
 ## Author path: you cannot share the raw data
 
 `sufficient_stats()` says whether summaries suffice. It never errors on the
