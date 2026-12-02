@@ -31,7 +31,7 @@ jobs:
       - name: Build reprokit for WebAssembly
         uses: r-wasm/actions/build-rwasm@v3
         with:
-          packages: .
+          packages: local::.
           repo-path: wasm-repo
           webr-image: ghcr.io/r-wasm/webr:v0.6.0
 
