@@ -1,0 +1,11 @@
+Package: reprokit
+Version: 0.1.0
+Depends: R (>= 4.1.0)
+Imports: bslib, commonmark, fontawesome, htmltools, shiny, stats,
+        utils, yaml
+Suggests: knitr, rmarkdown, rlang, statcheck, testthat (>= 3.0.0),
+        withr
+License: MIT + file LICENSE
+MD5sum: 8498e109a5e7571f1af5422c1f0c8844
+Built: R 4.6.0; ; 2026-12-02 16:00:05 UTC; unix
+File: reprokit_0.1.0.tgz
