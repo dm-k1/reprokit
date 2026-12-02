@@ -172,7 +172,7 @@
 <span><span class="co">#&gt; **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: group sizes. This lowers the risk of identifying a participant; it does not remove it.</span></span></code></pre></div>
 <p>Further numbers the appendix does not print by default (eta squared, omega squared, R squared, standardized betas, and so on) are added with <code>extra</code>: names, or <code>"all"</code>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="reference/appendix.html">appendix</a></span><span class="op">(</span><span class="va">s</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>convention <span class="op">=</span> <span class="st">"pooled"</span><span class="op">)</span>, extra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r2"</span>, <span class="st">"omega2"</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="reference/appendix.html">appendix</a></span><span class="op">(</span><span class="va">s</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>convention <span class="op">=</span> <span class="st">"pooled"</span><span class="op">)</span>, extra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"eta2"</span>, <span class="st">"omega2"</span><span class="op">)</span>,</span>
 <span>                  sharing_reason <span class="op">=</span> <span class="st">"Consent did not cover public sharing."</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"Additional numbers"</span>, <span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"Raw data"</span>, <span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ### Additional numbers</span></span>
@@ -181,7 +181,7 @@
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; | Number | Value |</span></span>
 <span><span class="co">#&gt; | --- | --- |</span></span>
-<span><span class="co">#&gt; | R² | .16 |</span></span>
+<span><span class="co">#&gt; | η² | .16 |</span></span>
 <span><span class="co">#&gt; | ω² | .11 |</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="from-your-fitted-result">From your fitted result<a class="anchor" aria-label="anchor" href="#from-your-fitted-result"></a>
@@ -332,20 +332,22 @@
 </ul>
 <p>Everything else gets a verdict only: a verdict and advice, but no stored statistics and no check (repeated-measures ANOVA, logistic and Poisson regression, SEM, rank tests and Spearman, standalone effect sizes, multilevel and mixed models, GEE).</p>
 <p><code><a href="reference/coverage_table.html">coverage_table()</a></code> lists, for each test, the numbers APA style reports, the sufficient set, what is missing from the APA set, what can be checked and what cannot (with the reason), and the choices you have to declare. The table below is generated from the handler registry when this README is built, so it is the reference, not a copy:</p>
-<table style="width:100%;" class="table">
+<table class="table">
 <colgroup>
-<col width="10%">
-<col width="10%">
-<col width="10%">
-<col width="10%">
-<col width="10%">
-<col width="10%">
-<col width="10%">
-<col width="10%">
-<col width="10%">
-<col width="10%">
+<col width="9%">
+<col width="9%">
+<col width="9%">
+<col width="9%">
+<col width="9%">
+<col width="9%">
+<col width="9%">
+<col width="9%">
+<col width="9%">
+<col width="9%">
+<col width="9%">
 </colgroup>
 <thead><tr>
+<th align="left">group</th>
 <th align="left">test</th>
 <th align="left">verdict</th>
 <th align="left">apa</th>
@@ -359,18 +361,20 @@
 </tr></thead>
 <tbody>
 <tr>
-<td align="left">Pearson correlation test</td>
+<td align="left">Compare means</td>
+<td align="left">Independent-samples t-test (Student, Welch)</td>
 <td align="left">apa_suffices</td>
-<td align="left">n, M, SD per variable, r, df, p, CI</td>
-<td align="left">n, r</td>
+<td align="left">n, M, SD per condition, t, df, p, d, CI</td>
+<td align="left">n, M, SD per condition</td>
 <td align="left">—</td>
 <td align="left">—</td>
-<td align="left">df, p, CI</td>
-<td align="left">M, SD per variable (r does not depend on them)</td>
-<td align="left">tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%)</td>
-<td align="left">R², adjusted R²</td>
+<td align="left">t, df, p, d, CI</td>
+<td align="left">—</td>
+<td align="left">tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%); test (Student’s t, Welch’s t); effect-size convention (Cohen’s d (pooled SD), Hedges’ g, Cohen’s d (root mean square of the SDs), Glass’s Δ (SD of the first group), Glass’s Δ (SD of the second group), eta squared, omega squared)</td>
+<td align="left">eta2, omega2</td>
 </tr>
 <tr>
+<td align="left">Compare means</td>
 <td align="left">Paired-samples t-test</td>
 <td align="left">apa_plus_suffices</td>
 <td align="left">n, M, SD per condition, t, df, p, d, CI</td>
@@ -380,81 +384,36 @@
 <td align="left">t, df, p, d, CI</td>
 <td align="left">—</td>
 <td align="left">tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%); effect-size convention (d_z (SD of the differences), d_rm (repeated measures), d_av (average SD), g_av (average SD, Hedges’ correction), eta squared, omega squared); direction of the difference: first minus second in Pair(first, second)</td>
-<td align="left">eta2, R², omega2</td>
+<td align="left">—</td>
 </tr>
 <tr>
-<td align="left">Moderation</td>
-<td align="left">apa_plus_suffices</td>
-<td align="left">n, M, SD per variable, b, SE, t, p, CI, R², F, df1, df2, model p</td>
-<td align="left">n, M, SD per variable, the correlations, the X·Z moments</td>
-<td align="left">the correlations (coefficients depend on how the predictors overlap); the X·Z moments (cannot be derived from X and Z summaries)</td>
-<td align="left">—</td>
-<td align="left">b, SE, t, p, CI, R², F, df1, df2, model p</td>
-<td align="left">—</td>
-<td align="left">confidence level (90%, 95%, 99%); effect-size convention (R², adjusted R²); centering; coding</td>
-<td align="left">standardized beta</td>
-</tr>
-<tr>
-<td align="left">Multiple regression</td>
-<td align="left">apa_plus_suffices</td>
-<td align="left">n, M, SD per variable, b, SE, t, p, CI, R², F, df1, df2, model p</td>
-<td align="left">n, M, SD per variable, the correlations</td>
-<td align="left">the correlations (coefficients depend on how the predictors overlap)</td>
-<td align="left">—</td>
-<td align="left">b, SE, t, p, CI, R², F, df1, df2, model p</td>
-<td align="left">—</td>
-<td align="left">confidence level (90%, 95%, 99%); effect-size convention (R², adjusted R²); factor coding</td>
-<td align="left">standardized beta</td>
-</tr>
-<tr>
-<td align="left">Simple mediation</td>
-<td align="left">apa_plus_suffices</td>
-<td align="left">n, M, SD per variable, b, SE, t, p, CI, a·b and its CI</td>
-<td align="left">n, M, SD and correlations of X, M, Y</td>
-<td align="left">the correlations of X, M, Y</td>
-<td align="left">—</td>
-<td align="left">a, b, c, c′ (b, SE, t, p, CI each)</td>
-<td align="left">the CI of a·b (inferred by bootstrap, which resamples cases; summaries cannot)</td>
-<td align="left">confidence level (90%, 95%, 99%)</td>
-<td align="left">R², F</td>
-</tr>
-<tr>
-<td align="left">Simple regression</td>
+<td align="left">Compare means</td>
+<td align="left">One-sample t-test</td>
 <td align="left">apa_suffices</td>
-<td align="left">n, M, SD per variable, b, SE, t, p, CI, R², F, df1, df2, model p</td>
-<td align="left">n, M, SD per variable, r</td>
+<td align="left">n, M, SD, t, df, p, d, CI</td>
+<td align="left">n, M, SD</td>
 <td align="left">—</td>
-<td align="left">r (standardized β, sign(b)·√R², or t/√(t²+df))</td>
-<td align="left">b, SE, t, p, CI, R², F, df1, df2, model p</td>
 <td align="left">—</td>
-<td align="left">confidence level (90%, 95%, 99%); effect-size convention (R², adjusted R²)</td>
-<td align="left">standardized beta</td>
-</tr>
-<tr>
-<td align="left">Chi-squared goodness of fit</td>
-<td align="left">apa_plus_suffices</td>
-<td align="left">the observed counts, chisq, df, p, N</td>
-<td align="left">the observed counts, H0 proportions</td>
-<td align="left">H0 proportions (the expected counts depend on them; not needed when they are equal)</td>
+<td align="left">t, df, p, d, CI</td>
 <td align="left">—</td>
-<td align="left">chisq, df, p, N</td>
-<td align="left">—</td>
-<td align="left">effect-size convention (Cohen’s w)</td>
+<td align="left">tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%); effect-size convention (Cohen’s d, Hedges’ g, eta squared, omega squared); test value mu (default 0)</td>
 <td align="left">—</td>
 </tr>
 <tr>
-<td align="left">Chi-squared test of independence</td>
+<td align="left">Compare means</td>
+<td align="left">One-way ANOVA (between-subjects)</td>
 <td align="left">apa_suffices</td>
-<td align="left">the contingency table, chisq, df, p, N, V</td>
-<td align="left">the contingency table</td>
+<td align="left">n, M, SD per condition, F, df1, df2, p, eta2</td>
+<td align="left">n, M, SD per condition</td>
 <td align="left">—</td>
 <td align="left">—</td>
-<td align="left">chisq, df, p, N, V</td>
+<td align="left">F, df1, df2, p, eta2</td>
 <td align="left">—</td>
-<td align="left">test (Pearson chi-squared, Yates’ continuity correction); effect-size convention (Cramér’s V)</td>
-<td align="left">—</td>
+<td align="left">effect-size convention (eta squared, omega squared); variance assumption: equal variances (classical F test, not Welch’s)</td>
+<td align="left">eta2, omega2</td>
 </tr>
 <tr>
+<td align="left">Compare means</td>
 <td align="left">Factorial ANOVA, two factors (between-subjects)</td>
 <td align="left">apa_suffices</td>
 <td align="left">n, M, SD per condition, F, df1, df2, p, partial eta2</td>
@@ -467,40 +426,95 @@
 <td align="left">partial eta2, partial omega2</td>
 </tr>
 <tr>
-<td align="left">Independent-samples t-test (Student, Welch)</td>
+<td align="left">Relationships</td>
+<td align="left">Pearson correlation test</td>
 <td align="left">apa_suffices</td>
-<td align="left">n, M, SD per condition, t, df, p, d, CI</td>
-<td align="left">n, M, SD per condition</td>
+<td align="left">n, M, SD per variable, r, df, p, CI</td>
+<td align="left">n, r</td>
 <td align="left">—</td>
 <td align="left">—</td>
-<td align="left">t, df, p, d, CI</td>
-<td align="left">—</td>
-<td align="left">tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%); test (Student’s t, Welch’s t); effect-size convention (Cohen’s d (pooled SD), Hedges’ g, Cohen’s d (root mean square of the SDs), Glass’s Δ (SD of the first group), Glass’s Δ (SD of the second group), eta squared, omega squared)</td>
-<td align="left">eta2, R², omega2</td>
+<td align="left">df, p, CI</td>
+<td align="left">M, SD per variable (r does not depend on them)</td>
+<td align="left">tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%)</td>
+<td align="left">r²</td>
 </tr>
 <tr>
-<td align="left">One-sample t-test</td>
+<td align="left">Relationships</td>
+<td align="left">Simple regression</td>
 <td align="left">apa_suffices</td>
-<td align="left">n, M, SD, t, df, p, d, CI</td>
-<td align="left">n, M, SD</td>
+<td align="left">n, M, SD per variable, b, SE, t, p, CI, R², F, df1, df2, model p</td>
+<td align="left">n, M, SD per variable, r</td>
 <td align="left">—</td>
+<td align="left">r (standardized β, sign(b)·√R², or t/√(t²+df))</td>
+<td align="left">b, SE, t, p, CI, R², F, df1, df2, model p</td>
 <td align="left">—</td>
-<td align="left">t, df, p, d, CI</td>
-<td align="left">—</td>
-<td align="left">tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%); effect-size convention (Cohen’s d, Hedges’ g, eta squared, omega squared); test value mu (default 0)</td>
-<td align="left">eta2, R², omega2</td>
+<td align="left">confidence level (90%, 95%, 99%); effect-size convention (R², adjusted R²)</td>
+<td align="left">standardized beta</td>
 </tr>
 <tr>
-<td align="left">One-way ANOVA (between-subjects)</td>
+<td align="left">Relationships</td>
+<td align="left">Multiple regression</td>
+<td align="left">apa_plus_suffices</td>
+<td align="left">n, M, SD per variable, b, SE, t, p, CI, R², F, df1, df2, model p</td>
+<td align="left">n, M, SD per variable, the correlations</td>
+<td align="left">the correlations (coefficients depend on how the predictors overlap)</td>
+<td align="left">—</td>
+<td align="left">b, SE, t, p, CI, R², F, df1, df2, model p</td>
+<td align="left">—</td>
+<td align="left">confidence level (90%, 95%, 99%); effect-size convention (R², adjusted R²); factor coding</td>
+<td align="left">standardized beta</td>
+</tr>
+<tr>
+<td align="left">Relationships</td>
+<td align="left">Moderation</td>
+<td align="left">apa_plus_suffices</td>
+<td align="left">n, M, SD per variable, b, SE, t, p, CI, R², F, df1, df2, model p</td>
+<td align="left">n, M, SD per variable, the correlations, the X·Z moments</td>
+<td align="left">the correlations (coefficients depend on how the predictors overlap); the X·Z moments (cannot be derived from X and Z summaries)</td>
+<td align="left">—</td>
+<td align="left">b, SE, t, p, CI, R², F, df1, df2, model p</td>
+<td align="left">—</td>
+<td align="left">confidence level (90%, 95%, 99%); effect-size convention (R², adjusted R²); centering; coding</td>
+<td align="left">standardized beta</td>
+</tr>
+<tr>
+<td align="left">Relationships</td>
+<td align="left">Simple mediation</td>
+<td align="left">apa_plus_suffices</td>
+<td align="left">n, M, SD per variable, b, SE, t, p, CI, a·b and its CI</td>
+<td align="left">n, M, SD and correlations of X, M, Y</td>
+<td align="left">the correlations of X, M, Y</td>
+<td align="left">—</td>
+<td align="left">a, b, c, c′ (b, SE, t, p, CI each)</td>
+<td align="left">the CI of a·b (inferred by bootstrap, which resamples cases; summaries cannot)</td>
+<td align="left">confidence level (90%, 95%, 99%)</td>
+<td align="left">R², F</td>
+</tr>
+<tr>
+<td align="left">Counts</td>
+<td align="left">Chi-squared test of independence</td>
 <td align="left">apa_suffices</td>
-<td align="left">n, M, SD per condition, F, df1, df2, p, eta2</td>
-<td align="left">n, M, SD per condition</td>
+<td align="left">the contingency table, chisq, df, p, N, V</td>
+<td align="left">the contingency table</td>
 <td align="left">—</td>
 <td align="left">—</td>
-<td align="left">F, df1, df2, p, eta2</td>
+<td align="left">chisq, df, p, N, V</td>
 <td align="left">—</td>
-<td align="left">effect-size convention (eta squared, omega squared); variance assumption: equal variances (classical F test, not Welch’s)</td>
-<td align="left">R², omega2</td>
+<td align="left">test (Pearson chi-squared, Yates’ continuity correction); effect-size convention (Cramér’s V)</td>
+<td align="left">—</td>
+</tr>
+<tr>
+<td align="left">Counts</td>
+<td align="left">Chi-squared goodness of fit</td>
+<td align="left">apa_plus_suffices</td>
+<td align="left">the observed counts, chisq, df, p, N</td>
+<td align="left">the observed counts, H0 proportions</td>
+<td align="left">H0 proportions (the expected counts depend on them; not needed when they are equal)</td>
+<td align="left">—</td>
+<td align="left">chisq, df, p, N</td>
+<td align="left">—</td>
+<td align="left">effect-size convention (Cohen’s w)</td>
+<td align="left">—</td>
 </tr>
 </tbody>
 </table>
@@ -649,13 +663,6 @@
 </ul>
 </div>
 
-<div class="community">
-<h2 data-toc-skip>Community</h2>
-<ul class="list-unstyled">
-<li><a href="CONTRIBUTING.html">Contributing guide</a></li>
-<li><a href="CODE_OF_CONDUCT.html">Code of conduct</a></li>
-</ul>
-</div>
 
 <div class="citation">
 <h2 data-toc-skip>Citation</h2>
