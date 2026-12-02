@@ -84,7 +84,7 @@ test_that("appendix extras: names, 'all', formatting and the invalid-name error"
   expect_identical(appendix(s, sharing_reason = "r", extra = character()), base)
   txt <- paste(appendix(s, sharing_reason = "r", extra = "all"), collapse = "\n")
   expect_match(txt, "Additional numbers", fixed = TRUE)
-  expect_match(txt, "R² | .75", fixed = TRUE)
+  expect_match(txt, "r² | .75", fixed = TRUE)
   expect_false(grepl("0.75", sub(".*Additional numbers", "", txt), fixed = TRUE))
   err <- tryCatch(appendix(s, sharing_reason = "r", extra = "nope"), error = function(e) e)
   expect_s3_class(err, "reprokit_error_input")

@@ -24,6 +24,8 @@ register_cor_pearson <- function() {
     design = apa_design(statistic = "r", effect_size = "r", cells = 2L),
     sufficient = c("n", "r"),
     not_checkable = c(m = "r does not depend on them", sd = "r does not depend on them"),
+    # For a correlation the shared variance is r squared, lower case.
+    labels = c(r2 = "r\u00b2"),
     extras = list(
       r2 = appendix_extra("r\u00b2", function(s, answers, digits) {
         source_reproduce(s)[["r"]]^2
