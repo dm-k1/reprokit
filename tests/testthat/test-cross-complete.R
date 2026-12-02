@@ -74,7 +74,7 @@ test_that("an honest Welch paper is not held to Student df", {
 test_that("the coverage table lists the extras from the registry", {
   tab <- coverage_table()
   expect_true("extras" %in% names(tab))
-  expect_match(tab$extras[tab$test == "Pearson correlation test"], "R²")
+  expect_match(tab$extras[tab$test == "Pearson correlation test"], "r²")
   expect_false(grepl("adjusted", tab$extras[tab$test == "Pearson correlation test"]))
 })
 

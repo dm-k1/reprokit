@@ -25,7 +25,7 @@ register_cor_pearson <- function() {
     sufficient = c("n", "r"),
     not_checkable = c(m = "r does not depend on them", sd = "r does not depend on them"),
     extras = list(
-      r2 = appendix_extra("R\u00b2", function(s, answers, digits) {
+      r2 = appendix_extra("r\u00b2", function(s, answers, digits) {
         source_reproduce(s)[["r"]]^2
       }, TRUE)
     ),
