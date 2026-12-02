@@ -5,7 +5,7 @@
 # does not go against APA. No emoji: icons come from Font Awesome (`icon:`).
 
 app:
-  title: Reproducibility oracle
+  title: reprokit
   more_from_reprokit: More from reprokit
   notes_title: Notes from reprokit
   unknown_verdict: reprokit gave a verdict this app has no words for yet.
@@ -74,7 +74,7 @@ help:
     cannot be shared. Sharing the raw data remains the standard.
 
 
-    APA gives examples but no list per test. The oracle names the set for each
+    APA gives examples but no list per test. reprokit names the set for each
     test, checks papers against it, and helps authors who truly cannot share.
   data_title: What happens to my data?
   data_text: >-
