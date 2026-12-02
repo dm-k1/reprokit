@@ -21,9 +21,9 @@ account.
 
 **In the browser, nothing to install:**
 <https://dm-k1.github.io/reprokit/app/>. It runs R inside your browser
-(webR), so a data file you open is never uploaded. Starting takes about 1–2
-minutes, because R itself starts inside the browser; for regular use, the
-local version below starts in seconds.
+(webR), so a data file you open is never uploaded. Starting takes about
+1–2 minutes, because R itself starts inside the browser; for regular
+use, the local version below starts in seconds.
 
 **On your computer:** reprokit is not on CRAN. Install it from GitHub,
 which also installs shiny, bslib and the other packages the app needs,
