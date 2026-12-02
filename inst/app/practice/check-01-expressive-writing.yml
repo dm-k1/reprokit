@@ -1,0 +1,40 @@
+type: check
+title: "Writing away exam nerves"
+field: "Educational psychology"
+story: >
+  Can a ten-minute writing exercise calm students before a high-stakes exam? On the
+  morning of their first statistics exam, 67 first-year students were randomly assigned
+  to one of two writing tasks: 34 wrote freely about their worries, 33 about their plans
+  for the rest of the day. Just before the exam, everyone filled in a 20-item state
+  anxiety questionnaire, scored from 20 (very calm) to 80 (very anxious). The study was
+  preregistered, and the paper reports the result in full APA style.
+sharing_reason: >
+  "The ethics committee approved the study on the condition that exam-day data, which
+  could be linked to students' grades, stay within the department."
+as_printed: >
+  Students who wrote about their worries reported less anxiety (M = 41.3, SD = 9.8)
+  than students who wrote about their plans (M = 47.6, SD = 10.4), t(65) = −2.55,
+  p = .013, d = −0.62, 95% CI [−11.23, −1.37].
+question: >
+  Type the numbers into Check Paper. Do they fit together? How much of the result can a
+  reader check from what is printed?
+check:
+  test: independent
+  reported:
+    n: ["34", "33"]
+    m: ["41.3", "47.6"]
+    sd: ["9.8", "10.4"]
+    t: "-2.55"
+    df: "65"
+    p: ".013"
+    d: "-0.62"
+    ci_lower: "-11.23"
+    ci_upper: "-1.37"
+  claims: {}
+expected:
+  checked: true
+  consistent: true
+answer: >
+  Everything adds up, at the highest level (3): t, df, p, d and the CI all follow from
+  the group sizes, means and SDs. With equal groups, Student and Welch give the same t,
+  so both fit. A fully reported simple test: readers lose little without the raw data.

@@ -1,0 +1,349 @@
+/* Styles for the reprokit app. Layout and colour only.
+   Colours are the Open Science Framework's (from OSF's own stylesheets):
+   navy #263947 for the title bar, OSF blue #337ab7, teal #2e6a74, slate
+   #5a8288, light blue #ddeeff and grey-blue #ecf0f1. Results use blue,
+   red, orange and neutral grey, and never rely on colour alone.
+
+   Every colour below comes from the variables in the first two blocks: one
+   for the light scheme, one for the dark scheme (the button in the title
+   bar sets data-bs-theme on the page). */
+
+:root, [data-bs-theme="light"] {
+  --osf-navy: #263947;
+  --osf-blue: #337ab7;
+  --osf-teal: #2e6a74;
+  --osf-slate: #5a8288;
+
+  --page: #f8f8f8;          /* behind the cards */
+  --surface: #ffffff;       /* cards, sidebars, inputs */
+  --surface-2: #ecf0f1;     /* tab bar, explanations, printed text */
+  --border: #d6dbdc;
+  --text: #333333;
+  --muted: #6c757d;
+  --heading: #263947;
+  --strong: #214661;        /* bold words in the intro */
+  --link: #337ab7;          /* tab labels and links */
+  --accent: #2e6a74;        /* small icons and section labels */
+  --accent-soft: #ddeeff;   /* open step, current level */
+  --titlebar: #263947;
+  --brand-icon: #8fd3dc;
+
+  --box: #ddeeff;
+  --box-good: #d7e6f4;
+  --box-bad: #f4dcdb;
+  --box-warn: #fcecd5;
+  --icon-bad: #b52b27;
+  --icon-warn: #a86a12;
+
+  --oracle-shadow: 0 1px 2px rgba(38, 57, 71, .06), 0 3px 10px rgba(38, 57, 71, .06);
+}
+
+[data-bs-theme="dark"] {
+  --page: #1b2a35;
+  --surface: #263947;       /* OSF's navy, as in its dark side menu */
+  --surface-2: #2f4757;
+  --border: #3e5768;
+  --text: #e4ebf0;
+  --muted: #a5b5c1;
+  --heading: #ffffff;
+  --strong: #9fd3f7;
+  --link: #6db8ee;          /* OSF's light logo blue, a little softer */
+  --accent: #8fd3dc;
+  --accent-soft: #24496b;
+  --titlebar: #16232d;
+  --brand-icon: #1b9de2;
+
+  --box: #24496b;
+  --box-good: #1f4f78;
+  --box-bad: #5c2b2b;
+  --box-warn: #5a4420;
+  --icon-bad: #f08a86;
+  --icon-warn: #f5c06f;
+
+  --oracle-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 3px 10px rgba(0, 0, 0, .2);
+
+  /* Bootstrap's own colours, so inputs, tables, alerts and popovers follow. */
+  color-scheme: dark;
+  --bs-body-bg: var(--surface);
+  --bs-body-color: var(--text);
+  --bs-emphasis-color: #ffffff;
+  --bs-heading-color: var(--heading);
+  --bs-secondary-color: var(--muted);
+  --bs-secondary-bg: var(--surface-2);
+  --bs-tertiary-bg: var(--surface-2);
+  --bs-border-color: var(--border);
+  --bs-link-color: var(--link);
+  --bs-link-hover-color: #9fd3f7;
+  --bs-link-color-rgb: 109, 184, 238;
+  --bs-primary-bg-subtle: #1e3d5c;
+  --bs-primary-border-subtle: #2f5f8f;
+  --bs-primary-text-emphasis: #b9dcf7;
+  --bs-success-bg-subtle: #1f3f5c;
+  --bs-success-border-subtle: #2d6a9f;
+  --bs-success-text-emphasis: #b9dcf7;
+  --bs-info-bg-subtle: #1d4058;
+  --bs-info-border-subtle: #3c7fa8;
+  --bs-info-text-emphasis: #c4e4fb;
+  --bs-warning-bg-subtle: #4a3a1c;
+  --bs-warning-border-subtle: #a8762a;
+  --bs-warning-text-emphasis: #f7d59c;
+  --bs-danger-bg-subtle: #4d2424;
+  --bs-danger-border-subtle: #a3433f;
+  --bs-danger-text-emphasis: #f5b8b5;
+  --bs-secondary-bg-subtle: #2f3b44;
+  --bs-secondary-border-subtle: #5b6770;
+  --bs-secondary-text-emphasis: #d3dbe0;
+  --bs-light-bg-subtle: #2f4757;
+  --bs-light-border-subtle: #3e5768;
+  --bs-light-text-emphasis: #e4ebf0;
+}
+
+body { background: var(--page); color: var(--text); font-size: .97rem; }
+h1, h2, h3, h4, h5, h6 { font-weight: 600; color: var(--heading); }
+a { color: var(--link); }
+
+/* Title bar: OSF navy, brand left, colour scheme switch right. */
+.app-titlebar { background: var(--titlebar); color: #fff; display: flex;
+  align-items: center; justify-content: space-between; padding: .55rem 1.1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .2); flex: 0 0 auto; z-index: 2; }
+.app-brand { font-size: 1.15rem; font-weight: 600; }
+.app-brand .fa { margin-right: .45rem; color: var(--brand-icon); }
+.theme-toggle { background: transparent; color: #fff; font-size: .9rem; font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, .45); border-radius: .35rem;
+  padding: .25rem .75rem; }
+.theme-toggle:hover { background: rgba(255, 255, 255, .12); }
+.theme-toggle .fa { margin-right: .4rem; }
+.theme-toggle .when-dark, [data-bs-theme="dark"] .theme-toggle .when-light { display: none; }
+[data-bs-theme="dark"] .theme-toggle .when-dark { display: inline; }
+
+/* The short explanation under the title bar. */
+.app-intro { flex: 0 0 auto; padding: .7rem 1.2rem .6rem; font-size: .98rem;
+  color: var(--heading); background: var(--surface);
+  border-bottom: 1px solid var(--border); }
+.app-intro strong { color: var(--strong); }
+
+/* The three square tabs that switch tools; they fill the rest of the screen.
+   One line under the tabs; the active tab covers it, nothing sticks out. */
+.mode-tabs { margin: .7rem .9rem .9rem; border-radius: .35rem; }
+.mode-tabs > .card-header { background: var(--surface-2); padding: .45rem .8rem 0;
+  border-bottom: 1px solid var(--border); }
+.mode-tabs > .card-header .card-header-tabs { margin: 0 !important; border: 0; }
+.mode-tabs > .card-header .nav-link { font-size: 1rem; padding: .5rem 1.1rem;
+  color: var(--link); font-weight: 600; margin-bottom: -1px;
+  border: 1px solid transparent !important; border-radius: .35rem .35rem 0 0; }
+.mode-tabs > .card-header .nav-link:hover:not(.active) { background: var(--surface);
+  opacity: .8; }
+.mode-tabs > .card-header .nav-link.active { color: var(--heading);
+  background: var(--surface);
+  border-color: var(--border) var(--border) var(--surface) !important; }
+.mode-tabs > .card-header .nav-link .fa { margin-right: .4rem; }
+.mode-tabs > .card-body { padding: 0; background: var(--surface); }
+/* Pass the screen height down from the tab card to the tool inside it, so
+   the sidebar and the results scroll on their own instead of the page
+   growing past the bottom of the screen. Set here rather than left to bslib,
+   whose fill classes differ between versions. */
+.mode-tabs { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.mode-tabs > .tab-content, .mode-tabs > .card-body,
+.mode-tabs > .card-body > .tab-content { display: flex; flex-direction: column;
+  flex: 1 1 auto; min-height: 0; }
+.mode-tabs > .tab-content > .tab-pane.active,
+.mode-tabs > .card-body > .tab-content > .tab-pane.active { display: flex;
+  flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.mode-tabs .tab-pane.active > .tool { flex: 1 1 auto; min-height: 0 !important; }
+
+/* Help tab: sub-tabs along the top, each filling the rest of the screen. */
+.help-tabs { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0;
+  height: 100%; }
+.help-tabs > .nav-underline { padding: .4rem 1rem 0; background: var(--surface);
+  border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.help-tabs > .tab-content { flex: 1 1 auto; min-height: 0; display: flex;
+  flex-direction: column; }
+.help-tabs > .tab-content > .tab-pane.active { flex: 1 1 auto; min-height: 0;
+  display: flex; flex-direction: column; }
+.help-tabs > .tab-content > .tab-pane > .tool { flex: 1 1 auto; min-height: 0; }
+.help-page { overflow-y: auto; padding: 1rem 1.3rem; max-width: 60rem; }
+.help-section h6 { margin-top: .9rem; }
+.help-section h6 .fa { color: var(--accent); margin-right: .35rem; }
+.help-steps h6 .text-muted { font-weight: 400; margin-left: .5rem; font-size: .85rem; }
+.help-steps ol { padding-left: 1.3rem; margin-bottom: .4rem; }
+.coverage-table { font-size: .82rem; }
+
+/* A tool: the input panel and the results (R: tool_frame()).
+   Before a run (.is-setup) only the input panel shows, centred, with room
+   for the number forms. After a run (.has-results) the inputs sit on the
+   left and the results fill the rest; each side scrolls on its own. */
+.tool { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0;
+  height: 100%; background: var(--page); }
+.tool > .tool-inputs { min-height: 0; overflow-y: auto; overflow-x: hidden;
+  background: var(--surface); display: flex; flex-direction: column; gap: .5rem;
+  padding: 0 0 1rem; }
+.tool.is-setup > .tool-inputs { justify-self: center; width: min(100%, 46rem);
+  border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+.tool.is-setup > .tool-results { display: none; }
+.tool.has-results { grid-template-columns: 25rem minmax(0, 1fr); }
+.tool.has-results > .tool-inputs { border-right: 1px solid var(--border); }
+.tool > .tool-results { min-height: 0; display: flex; flex-direction: column;
+  gap: .7rem; padding: .8rem .9rem; overflow: hidden; }
+.tool > .tool-results > .bslib-card { flex: 1 1 auto; min-height: 0; margin: 0; }
+.tool > .tool-results > .box-row { flex: 0 0 auto; }
+.tool-results .bslib-card .nav-underline .nav-link { font-weight: 600; }
+/* The practice examples: a fixed list on the left, the example beside it. */
+.tool.tool-practice { grid-template-columns: 18.75rem minmax(0, 1fr); }
+.tool.tool-practice > .tool-inputs { padding: .9rem 1rem; }
+.tool.tool-practice > .tool-results { overflow-y: auto; }
+/* The run button sits at the end of the steps, never over them. */
+.sidebar-actions { background: var(--surface); padding: .9rem 1rem 0; margin-top: auto; }
+.edit-hint { display: none; text-align: center; margin: .4rem 0 0; }
+.tool.has-results .edit-hint { display: block; }
+.tool-inputs .accordion { --bs-accordion-bg: var(--surface);
+  --bs-accordion-color: var(--text); --bs-accordion-border-color: var(--border);
+  --bs-accordion-btn-color: var(--heading); --bs-accordion-border-radius: 0;
+  --bs-accordion-inner-border-radius: 0; }
+.tool-inputs .accordion-item { border-left: 0; border-right: 0; }
+.tool-inputs .accordion-item:first-of-type { border-top: 0; }
+.tool-inputs .accordion-button { font-weight: 600; padding: .65rem .9rem;
+  background: var(--surface); color: var(--heading); }
+.tool-inputs .accordion-button:not(.collapsed) { background: var(--accent-soft);
+  color: var(--heading); box-shadow: none; }
+[data-bs-theme="dark"] .accordion-button::after { filter: brightness(0) invert(.9); }
+.tool-inputs .accordion-body { padding: .75rem .9rem; }
+/* Rows for "other numbers": a name and a value side by side. */
+.other-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: .4rem; }
+.other-row .shiny-input-container { margin-bottom: .35rem; }
+/* A plain fold-out inside a step (opens without closing the step). */
+.fold { border: 1px solid var(--border); border-radius: .35rem; margin: .5rem 0; }
+.fold > summary { cursor: pointer; padding: .45rem .7rem; font-weight: 600;
+  color: var(--heading); list-style-position: inside; }
+.fold[open] > summary { border-bottom: 1px solid var(--border); }
+.fold > :not(summary) { padding: .5rem .7rem 0; }
+.fold > :last-child { padding-bottom: .5rem; margin-bottom: 0; }
+.step-title { display: inline-flex; gap: .55rem; align-items: center; }
+.step-number { display: inline-flex; align-items: center; justify-content: center;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--osf-teal);
+  color: #fff; font-weight: 700; font-size: .85rem; flex-shrink: 0; }
+
+/* Result boxes: three side by side. A small title line, then the value and
+   its hint, which wraps rather than being cut off. */
+.box-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .6rem; }
+.oracle-box { min-width: 0; padding: .35rem .75rem .4rem; border-radius: .35rem;
+  background: var(--box); color: var(--heading); box-shadow: var(--oracle-shadow);
+  line-height: 1.3; }
+.oracle-box .box-title { font-size: .74rem; font-weight: 600; opacity: .9; }
+.oracle-box .box-title .fa { color: var(--link); margin-right: .3rem; }
+.oracle-box .box-line { margin-top: .1rem; }
+.oracle-box .box-value { font-size: .98rem; font-weight: 700; margin-right: .45rem; }
+.oracle-box .box-hint { font-size: .76rem; opacity: .85; }
+.oracle-box.box-success, .oracle-box.box-consistent { background: var(--box-good); }
+.oracle-box.box-danger, .oracle-box.box-inconsistent { background: var(--box-bad); }
+.oracle-box.box-danger .box-title .fa,
+.oracle-box.box-inconsistent .box-title .fa { color: var(--icon-bad); }
+.oracle-box.box-warning { background: var(--box-warn); }
+.oracle-box.box-warning .box-title .fa { color: var(--icon-warn); }
+
+/* Result tabs inside a tool */
+.nav-underline .nav-link { color: var(--link); }
+.nav-underline .nav-link.active { color: var(--heading); border-bottom-color: var(--link); }
+.card { --bs-card-bg: var(--surface); border-color: var(--border);
+  box-shadow: var(--oracle-shadow); color: var(--text); }
+.card-header { background: var(--surface); font-weight: 600; color: var(--heading);
+  border-color: var(--border); }
+.card-header .fa { color: var(--accent); margin-right: .35rem; }
+
+/* Explanations */
+.help-icon { display: inline-flex; align-items: center; justify-content: center;
+  width: 1.2em; height: 1.2em; border-radius: 50%; font-size: .78em; font-weight: 700;
+  background: var(--osf-blue); color: #fff; cursor: pointer; vertical-align: middle; }
+.explain-box { background: var(--surface-2); border-left: 4px solid var(--osf-slate);
+  padding: .65rem .9rem; margin: 0 0 .8rem; border-radius: .3rem; font-size: .93rem; }
+.explain-box p:last-child, .explain-box ul:last-child, .explain-box ol:last-child,
+.explain-box dl:last-child { margin-bottom: 0; }
+.explain-title { font-weight: 600; margin-bottom: .3rem; color: var(--heading); }
+.explain-title .fa { color: var(--accent); margin-right: .2rem; }
+
+/* Number entry */
+.form-block { margin-bottom: .8rem; }
+.form-block h6 { font-size: .85rem; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--accent); margin-bottom: .35rem; }
+.entry-table { margin-bottom: .25rem; }
+.entry-table th { font-weight: 600; font-size: .9rem; white-space: nowrap; }
+.entry-table td { padding: .15rem .25rem; }
+.entry-table .form-group, .entry-table .shiny-input-container { margin-bottom: 0; }
+.entry-table input { min-width: 3.6rem; padding-left: .45rem; padding-right: .45rem; }
+.entry-table th .help-icon { font-size: .7em; }
+.shiny-input-container { margin-bottom: .55rem; }
+
+/* Inputs in the dark scheme, including the drop-down menus Shiny draws. */
+[data-bs-theme="dark"] .form-control, [data-bs-theme="dark"] .form-select,
+[data-bs-theme="dark"] .selectize-input, [data-bs-theme="dark"] .selectize-dropdown {
+  background-color: var(--page) !important; color: var(--text) !important;
+  border-color: var(--border) !important; }
+[data-bs-theme="dark"] .selectize-input input { color: var(--text) !important; }
+[data-bs-theme="dark"] .selectize-dropdown .option.active,
+[data-bs-theme="dark"] .selectize-dropdown .active { background: var(--accent-soft) !important;
+  color: #fff !important; }
+[data-bs-theme="dark"] .selectize-dropdown .optgroup-header { background: var(--surface-2) !important;
+  color: var(--muted) !important; }
+[data-bs-theme="dark"] .selectize-input::after { border-top-color: var(--text) !important; }
+[data-bs-theme="dark"] .btn-light, [data-bs-theme="dark"] .btn-outline-secondary {
+  background: var(--surface-2); color: var(--text); border-color: var(--border); }
+[data-bs-theme="dark"] .btn-outline-primary { color: var(--link); border-color: var(--link); }
+[data-bs-theme="dark"] .table { --bs-table-bg: transparent; --bs-table-color: var(--text);
+  border-color: var(--border); }
+[data-bs-theme="dark"] .text-muted { color: var(--muted) !important; }
+[data-bs-theme="dark"] .popover { --bs-popover-bg: var(--surface-2);
+  --bs-popover-body-color: var(--text); --bs-popover-header-bg: var(--surface);
+  --bs-popover-border-color: var(--border); }
+
+/* Results */
+.verdict-banner { display: flex; gap: .9rem; align-items: flex-start;
+  border-width: 0 0 0 6px; border-style: solid; }
+.verdict-icon { font-size: 1.8rem; line-height: 1; }
+.verdict-title { font-weight: 700; font-size: 1.12rem; }
+.verdict-detail { margin-top: .35rem; font-size: .92rem; }
+.status-badge { font-size: .8rem; white-space: nowrap; }
+.numbers-table td { vertical-align: top; }
+.level-ladder { list-style: none; padding: 0; margin: 0 0 .6rem; }
+.level-step { display: flex; gap: .6rem; align-items: center; padding: .3rem .45rem;
+  border-radius: .3rem; opacity: .5; }
+.level-step.done { opacity: .85; }
+[data-bs-theme="dark"] .level-step { opacity: .7; }
+[data-bs-theme="dark"] .level-step.done, [data-bs-theme="dark"] .level-step.current { opacity: 1; }
+.level-step.current { opacity: 1; background: var(--accent-soft); font-weight: 600; }
+.level-number { display: inline-flex; width: 1.5rem; height: 1.5rem; border-radius: 50%;
+  align-items: center; justify-content: center; border: 2px solid var(--osf-blue);
+  font-size: .85rem; flex-shrink: 0; }
+.level-step.current .level-number, .level-step.done .level-number {
+  background: var(--osf-blue); color: #fff; }
+.appendix-preview { background: var(--surface); border: 1px solid var(--border);
+  border-radius: .3rem; padding: .8rem 1rem; }
+.appendix-preview table { margin-bottom: 1rem; }
+.appendix-preview td, .appendix-preview th { padding: .2rem .6rem;
+  border: 1px solid var(--border); }
+.appendix-preview h2 { font-size: 1.2rem; margin-top: .2rem; }
+.appendix-preview h3 { font-size: 1.02rem; margin-top: 1rem; }
+.codebook { display: grid; grid-template-columns: max-content 1fr; gap: .15rem .75rem;
+  font-size: .9rem; margin: .25rem 0 .5rem; }
+.codebook dd { margin: 0; }
+
+/* Practice examples */
+.example-field { font-size: .72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--accent); }
+.example-title { margin: 0; font-size: 1.2rem; }
+.example-card h6 { margin-top: .9rem; font-size: .86rem; color: var(--accent); }
+.example-quote { border-left: 3px solid var(--border); padding: .2rem 0 .2rem .8rem;
+  margin: .25rem 0 .5rem; font-style: italic; }
+.as-printed { background: var(--surface-2); border-radius: .3rem; padding: .6rem .85rem;
+  font-family: Georgia, "Times New Roman", serif; margin: .25rem 0 .5rem; }
+.lead-task { font-size: 1.02rem; }
+
+/* Help glossary */
+.glossary { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: .8rem 1.5rem; margin: 0; }
+.glossary-item { background: var(--surface); border: 1px solid var(--border);
+  border-radius: .3rem; padding: .6rem .85rem; }
+.glossary-item dt { color: var(--heading); }
+.glossary-item dd { margin: .2rem 0 0; font-size: .92rem; }
+
+.shiny-notification { font-size: .95rem; }

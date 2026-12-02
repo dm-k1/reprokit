@@ -1,0 +1,36 @@
+type: share
+title: "Night shift, slow mind?"
+field: "Occupational psychology"
+story: >
+  Do long night shifts wear down attention? Nine nurses from one hospital ward did a
+  ten-minute reaction-time task twice: after a day shift and after a night shift,
+  pressing a button whenever a counter appeared on a screen. The outcome is the number
+  of lapses (responses slower than half a second). The team compares each nurse's two
+  scores with a paired-samples t-test and plans to recommend shorter night shifts to the
+  hospital board.
+reason_label: "Their reason for not sharing the raw data"
+sharing_reason: >
+  We spent two years collecting these data and plan several more papers from them, so
+  we would rather not hand them to other researchers yet. Anonymising them properly
+  would also take a lot of work.
+file: night-shift-attention.csv
+codebook:
+  nurse: "participant code"
+  years_on_ward: "years working on this ward"
+  lapses_after_day: "lapses (responses slower than 500 ms) after a day shift"
+  lapses_after_night: "lapses (responses slower than 500 ms) after a night shift"
+analysis:
+  test: paired
+  version: paired
+  columns:
+    first: lapses_after_day
+    second: lapses_after_night
+expected_verdict: needs_raw_data
+question: >
+  In Publish data, pick this practice dataset and run it. What does the oracle say? Is
+  the reason for not sharing a good one, and what should the authors do instead?
+answer: >
+  The raw data are needed: with nine nurses, the summaries come close to each person's
+  scores and protect no one. The reason is not legal or ethical; it treats data as
+  property and avoids effort. Better: a data-use agreement or an embargo with a release
+  date.

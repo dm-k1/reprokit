@@ -1,0 +1,37 @@
+type: share
+title: "Learning faces"
+field: "Cognitive neuropsychology"
+story: >
+  People with developmental prosopagnosia have lifelong difficulty recognising faces,
+  even of friends and family. A neuropsychology team recruited seven adults with the
+  condition through a patient association for a four-week online training in telling
+  faces apart. Before and after the training, each took a face memory test scored from 0
+  to 72. The team compares the two scores with a paired-samples t-test.
+reason_label: "Their plan for the data"
+sharing_reason: >
+  The authors share the full anonymised data openly. For this exercise, enter the study
+  as if the data could not be shared, and see whether summary statistics alone would
+  have been enough.
+plan: >
+  "All seven participants agreed to open data. We post the anonymised file on OSF with
+  the paper, together with the training materials."
+file: face-memory-training.csv
+codebook:
+  participant: "participant code"
+  age: "age in years"
+  face_memory_before: "face memory score before the training (0 to 72)"
+  face_memory_after: "face memory score after the training (0 to 72)"
+analysis:
+  test: paired
+  version: paired
+  columns:
+    first: face_memory_before
+    second: face_memory_after
+expected_verdict: needs_raw_data
+question: >
+  In Publish data, pick this practice dataset and run it as if the data could not be
+  shared. What does the oracle say, and why? Was sharing the full data the right call?
+answer: >
+  The raw data are needed: with seven people, the summaries come so close to individual
+  scores that they protect no one. Sharing the full file, with consent, was the right
+  call, and lets others pool data from this rare condition.

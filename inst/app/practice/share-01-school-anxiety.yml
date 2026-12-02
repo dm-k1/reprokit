@@ -1,0 +1,36 @@
+type: share
+title: "Calm classrooms"
+field: "Clinical child psychology"
+story: >
+  A school psychology team compared two eight-week programmes for anxious young
+  adolescents in two small rural secondary schools. Forty-five pupils aged 12 to 15 were
+  randomly assigned to a cognitive-behavioural group programme, a mindfulness programme
+  or a waiting list (15 per group). Before and after, every pupil filled in an anxiety
+  questionnaire scored from 0 to 60 (higher means more anxious). The main analysis
+  compares the three groups after the programme with a one-way ANOVA.
+reason_label: "Their reason for not sharing the raw data"
+sharing_reason: >
+  The pupils are minors with elevated anxiety in two small schools. Parents consented
+  to the study but not to sharing the data, and age, school and programme together
+  could identify individual children.
+file: school-anxiety-programmes.csv
+codebook:
+  pupil: "participant code"
+  programme: "CBT group, Mindfulness or Waiting list"
+  age: "age in years (12 to 15)"
+  anxiety_before: "anxiety score before the programme (0 to 60)"
+  anxiety_after: "anxiety score after the programme (0 to 60)"
+analysis:
+  test: oneway
+  version: oneway
+  columns:
+    outcome: anxiety_after
+    group: programme
+expected_verdict: apa_suffices
+question: >
+  In Publish data, pick this practice dataset and run it. Is the reason for not sharing
+  a good one? Would summary statistics be enough, and what would readers still lose?
+answer: >
+  Summary statistics suffice, and no group is small enough to give a pupil away. The
+  reason is a good one: minors, a sensitive topic and no consent to share. Readers still
+  lose the before scores, so nobody can check whether the groups started level.

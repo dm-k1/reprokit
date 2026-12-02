@@ -1,0 +1,42 @@
+type: check
+title: "Warm colours, warm hearts?"
+field: "Social psychology"
+story: >
+  A social cognition lab reports that the colour of a room changes how generous people
+  are. Sixty undergraduates were tested alone in a cubicle lit in grey, blue or red,
+  twenty per colour. After a filler task they received ten one-euro coins and could
+  privately donate as many whole euros as they liked to a children's charity. The paper
+  says the results replicate the lab's five earlier colour studies "with remarkable
+  consistency", and the press release promises charities more money just by changing
+  their lighting.
+sharing_reason: >
+  "Unfortunately the original data files were lost when the lab laptop was stolen.
+  Only the summary table in the paper survived."
+as_printed: >
+  Donations rose from the grey room (M = 3.12, SD = 1.21) to the blue room (M = 4.10,
+  SD = 1.20) to the red room (M = 5.08, SD = 1.22), F(2, 57) = 21.84, p < .001,
+  η² = .43.
+question: >
+  Type the numbers into Check Paper (groups in the order grey, blue, red). Do they fit
+  together? Then look yourself: everyone gave whole euros, and there were 20 people per
+  room. Is anything else unusual?
+check:
+  test: oneway
+  reported:
+    n: ["20", "20", "20"]
+    m: ["3.12", "4.10", "5.08"]
+    sd: ["1.21", "1.20", "1.22"]
+    f: "21.84"
+    df1: "2"
+    df2: "57"
+    eta2: ".43"
+    p: "< .001"
+  claims: {}
+expected:
+  checked: true
+  consistent: false
+answer: >
+  The numbers do not fit: the means and SDs do not give the reported F, though F, p and
+  η² agree with each other. Also, 20 people giving whole euros cannot have a mean of
+  3.12 or 5.08 (the GRIM test). Near-identical SDs, a huge effect and lost data add to
+  the doubt. None of this proves fraud; only the raw data could settle it.

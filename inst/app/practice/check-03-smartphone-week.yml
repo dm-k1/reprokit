@@ -1,0 +1,36 @@
+type: check
+title: "A week without smartphones"
+field: "Health psychology"
+story: >
+  Forty students handed in their smartphones for one week and used a basic phone for
+  calls only. They rated their wellbeing on a 14-item questionnaire (items from 1 to 5,
+  averaged) at the end of a normal week and at the end of the phone-free week. The
+  short, upbeat paper recommends phone-free weeks for all first-year students. It
+  reports the result in one sentence, with the means and SDs APA asks for and a p value,
+  but no test statistic.
+sharing_reason: >
+  "Participants also kept diaries about their phone use and mood. These are deeply
+  personal, and the consent form promised that only the research team would see them."
+as_printed: >
+  Wellbeing rose from M = 3.42 (SD = 0.71) in the normal week to M = 3.71 (SD = 0.68) in
+  the phone-free week, a significant improvement (paired-samples t-test, p = .004).
+question: >
+  Type the numbers into Check Paper. Can the result be checked at all? If not, what
+  would a reader need, and could the authors give it without breaking their promise to
+  participants?
+check:
+  test: paired
+  reported:
+    n: "40"
+    m: ["3.42", "3.71"]
+    sd: ["0.71", "0.68"]
+    p: ".004"
+  claims: {}
+  args: {mu: 0}
+expected:
+  checked: false
+  consistent: true
+answer: >
+  Nothing can be checked. A paired test depends on the correlation between the two
+  weeks, which the means and SDs do not give. That one number identifies no one; with
+  it, the check reaches level 3. The diaries can stay private.
