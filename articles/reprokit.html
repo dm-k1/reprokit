@@ -239,10 +239,10 @@ Welch, and which effect-size convention you used.</li>
 statistics.</li>
 </ul>
 <p>A further section of numbers is added on request with
-<code>extra</code> (names, or <code>"all"</code>), for example the R
-squared family:</p>
+<code>extra</code> (names, or <code>"all"</code>), for example eta
+squared and omega squared:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/appendix.html">appendix</a></span><span class="op">(</span><span class="va">s0</span>, extra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"eta2"</span>, <span class="st">"r2"</span><span class="op">)</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>convention <span class="op">=</span> <span class="st">"pooled"</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/appendix.html">appendix</a></span><span class="op">(</span><span class="va">s0</span>, extra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"eta2"</span>, <span class="st">"omega2"</span><span class="op">)</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>convention <span class="op">=</span> <span class="st">"pooled"</span><span class="op">)</span>,</span>
 <span>                sharing_reason <span class="op">=</span> <span class="st">"Consent did not cover public sharing."</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">out</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"Additional numbers"</span>, <span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"Raw data"</span>, <span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
@@ -253,7 +253,7 @@ squared family:</p>
 <span><span class="co">#&gt; | Number | Value |</span></span>
 <span><span class="co">#&gt; | --- | --- |</span></span>
 <span><span class="co">#&gt; | η² | .16 |</span></span>
-<span><span class="co">#&gt; | R² | .16 |</span></span></code></pre></div>
+<span><span class="co">#&gt; | ω² | .11 |</span></span></code></pre></div>
 <p>When <code><a href="../reference/appendix.html">appendix()</a></code> is given a model or a test result, the
 numbers it prints are the model’s own, and each is also recomputed from
 the stored summaries. A fit that disagrees is refused.</p>
@@ -438,8 +438,8 @@ supported test, how to store, reproduce and check it:</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">Pearson correlation test</td>
-<td align="left">n, r</td>
+<td align="left">Independent-samples t-test (Student, Welch)</td>
+<td align="left">n, M, SD per condition</td>
 <td align="left">—</td>
 </tr>
 <tr class="even">
@@ -447,51 +447,6 @@ supported test, how to store, reproduce and check it:</p>
 <td align="left">n, M, SD per condition, r</td>
 <td align="left">r (the SD of the differences depends on the correlation
 between conditions; per-condition M and SD do not determine it)</td>
-</tr>
-<tr class="odd">
-<td align="left">Moderation</td>
-<td align="left">n, M, SD per variable, the correlations, the X·Z
-moments</td>
-<td align="left">the correlations (coefficients depend on how the
-predictors overlap); the X·Z moments (cannot be derived from X and Z
-summaries)</td>
-</tr>
-<tr class="even">
-<td align="left">Multiple regression</td>
-<td align="left">n, M, SD per variable, the correlations</td>
-<td align="left">the correlations (coefficients depend on how the
-predictors overlap)</td>
-</tr>
-<tr class="odd">
-<td align="left">Simple mediation</td>
-<td align="left">n, M, SD and correlations of X, M, Y</td>
-<td align="left">the correlations of X, M, Y</td>
-</tr>
-<tr class="even">
-<td align="left">Simple regression</td>
-<td align="left">n, M, SD per variable, r</td>
-<td align="left">—</td>
-</tr>
-<tr class="odd">
-<td align="left">Chi-squared goodness of fit</td>
-<td align="left">the observed counts, H0 proportions</td>
-<td align="left">H0 proportions (the expected counts depend on them; not
-needed when they are equal)</td>
-</tr>
-<tr class="even">
-<td align="left">Chi-squared test of independence</td>
-<td align="left">the contingency table</td>
-<td align="left">—</td>
-</tr>
-<tr class="odd">
-<td align="left">Factorial ANOVA, two factors (between-subjects)</td>
-<td align="left">n, M, SD per condition</td>
-<td align="left">—</td>
-</tr>
-<tr class="even">
-<td align="left">Independent-samples t-test (Student, Welch)</td>
-<td align="left">n, M, SD per condition</td>
-<td align="left">—</td>
 </tr>
 <tr class="odd">
 <td align="left">One-sample t-test</td>
@@ -502,6 +457,51 @@ needed when they are equal)</td>
 <td align="left">One-way ANOVA (between-subjects)</td>
 <td align="left">n, M, SD per condition</td>
 <td align="left">—</td>
+</tr>
+<tr class="odd">
+<td align="left">Factorial ANOVA, two factors (between-subjects)</td>
+<td align="left">n, M, SD per condition</td>
+<td align="left">—</td>
+</tr>
+<tr class="even">
+<td align="left">Pearson correlation test</td>
+<td align="left">n, r</td>
+<td align="left">—</td>
+</tr>
+<tr class="odd">
+<td align="left">Simple regression</td>
+<td align="left">n, M, SD per variable, r</td>
+<td align="left">—</td>
+</tr>
+<tr class="even">
+<td align="left">Multiple regression</td>
+<td align="left">n, M, SD per variable, the correlations</td>
+<td align="left">the correlations (coefficients depend on how the
+predictors overlap)</td>
+</tr>
+<tr class="odd">
+<td align="left">Moderation</td>
+<td align="left">n, M, SD per variable, the correlations, the X·Z
+moments</td>
+<td align="left">the correlations (coefficients depend on how the
+predictors overlap); the X·Z moments (cannot be derived from X and Z
+summaries)</td>
+</tr>
+<tr class="even">
+<td align="left">Simple mediation</td>
+<td align="left">n, M, SD and correlations of X, M, Y</td>
+<td align="left">the correlations of X, M, Y</td>
+</tr>
+<tr class="odd">
+<td align="left">Chi-squared test of independence</td>
+<td align="left">the contingency table</td>
+<td align="left">—</td>
+</tr>
+<tr class="even">
+<td align="left">Chi-squared goodness of fit</td>
+<td align="left">the observed counts, H0 proportions</td>
+<td align="left">H0 proportions (the expected counts depend on them; not
+needed when they are equal)</td>
 </tr>
 </tbody>
 </table>

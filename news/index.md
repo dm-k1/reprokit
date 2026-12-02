@@ -71,10 +71,14 @@ may change.
   `data` and `test` still works for any covered test.
 - `appendix(x, ..., extra = character())` adds a section of further
   numbers, computed from the stored summaries and formatted as APA asks:
-  pass names, or `"all"`. The R squared family where the test has one
-  (eta squared, omega squared, R squared, adjusted R squared, partial
-  effect sizes, per-model R squared and F of a mediation) and
-  standardized betas for a regression. Invalid names are an input error
+  pass names, or `"all"`. The statistics conventionally reported for the
+  test (eta squared and omega squared for an independent t test or
+  one-way ANOVA, R squared for a Pearson correlation, partial effect
+  sizes for a factorial ANOVA, per-model R squared and F of a mediation,
+  and standardized betas for a regression). Paired and one-sample t
+  tests offer none, though
+  [`check_reported()`](https://dm-k1.github.io/reprokit/reference/check_reported.md)
+  still checks any of these quantities. Invalid names are an input error
   that lists the valid extras; the default appendix is unchanged.
   [`coverage_table()`](https://dm-k1.github.io/reprokit/reference/coverage_table.md)
   has an `extras` column.
@@ -231,10 +235,11 @@ may change.
 - [`coverage_table()`](https://dm-k1.github.io/reprokit/reference/coverage_table.md)
   lists, per test, what APA style asks to report, what the result needs,
   what is missing and why, what can be checked, and which choices must
-  be declared. It is generated from the registry. The coverage row for
-  simple mediation reads: checkable “a, b, c, c’ (b, SE, t, p, CI
-  each)”, sufficient “n, M, SD and correlations of X, M, Y”, missing
-  “the correlations of X, M, Y”.
+  be declared. It is generated from the registry, and grouped and
+  ordered as the app’s test menus are (Compare means, Relationships,
+  Counts). The coverage row for simple mediation reads: checkable “a, b,
+  c, c’ (b, SE, t, p, CI each)”, sufficient “n, M, SD and correlations
+  of X, M, Y”, missing “the correlations of X, M, Y”.
 - [`conventions()`](https://dm-k1.github.io/reprokit/reference/conventions.md)
   lists the effect-size conventions (`choices$convention`) and
   sums-of-squares types (`choices$ss_type`) each handler accepts, with

@@ -195,11 +195,11 @@ blocks:
 - **D. APA numbers a reader cannot check** from these statistics.
 
 A further section of numbers is added on request with `extra` (names, or
-`"all"`), for example the R squared family:
+`"all"`), for example eta squared and omega squared:
 
 ``` r
 
-out <- appendix(s0, extra = c("eta2", "r2"), choices = list(convention = "pooled"),
+out <- appendix(s0, extra = c("eta2", "omega2"), choices = list(convention = "pooled"),
                 sharing_reason = "Consent did not cover public sharing.")
 x <- strsplit(paste(out, collapse = "\n"), "\n")[[1]]
 cat(x[seq(grep("Additional numbers", x), grep("Raw data", x) - 1)], sep = "\n")
@@ -210,7 +210,7 @@ cat(x[seq(grep("Additional numbers", x), grep("Raw data", x) - 1)], sep = "\n")
 #> | Number | Value |
 #> | --- | --- |
 #> | η² | .16 |
-#> | R² | .16 |
+#> | ω² | .11 |
 ```
 
 When
@@ -410,18 +410,18 @@ knitr::kable(coverage_table()[, c("test", "sufficient", "missing")])
 
 | test | sufficient | missing |
 |:---|:---|:---|
-| Pearson correlation test | n, r | — |
-| Paired-samples t-test | n, M, SD per condition, r | r (the SD of the differences depends on the correlation between conditions; per-condition M and SD do not determine it) |
-| Moderation | n, M, SD per variable, the correlations, the X·Z moments | the correlations (coefficients depend on how the predictors overlap); the X·Z moments (cannot be derived from X and Z summaries) |
-| Multiple regression | n, M, SD per variable, the correlations | the correlations (coefficients depend on how the predictors overlap) |
-| Simple mediation | n, M, SD and correlations of X, M, Y | the correlations of X, M, Y |
-| Simple regression | n, M, SD per variable, r | — |
-| Chi-squared goodness of fit | the observed counts, H0 proportions | H0 proportions (the expected counts depend on them; not needed when they are equal) |
-| Chi-squared test of independence | the contingency table | — |
-| Factorial ANOVA, two factors (between-subjects) | n, M, SD per condition | — |
 | Independent-samples t-test (Student, Welch) | n, M, SD per condition | — |
+| Paired-samples t-test | n, M, SD per condition, r | r (the SD of the differences depends on the correlation between conditions; per-condition M and SD do not determine it) |
 | One-sample t-test | n, M, SD | — |
 | One-way ANOVA (between-subjects) | n, M, SD per condition | — |
+| Factorial ANOVA, two factors (between-subjects) | n, M, SD per condition | — |
+| Pearson correlation test | n, r | — |
+| Simple regression | n, M, SD per variable, r | — |
+| Multiple regression | n, M, SD per variable, the correlations | the correlations (coefficients depend on how the predictors overlap) |
+| Moderation | n, M, SD per variable, the correlations, the X·Z moments | the correlations (coefficients depend on how the predictors overlap); the X·Z moments (cannot be derived from X and Z summaries) |
+| Simple mediation | n, M, SD and correlations of X, M, Y | the correlations of X, M, Y |
+| Chi-squared test of independence | the contingency table | — |
+| Chi-squared goodness of fit | the observed counts, H0 proportions | H0 proportions (the expected counts depend on them; not needed when they are equal) |
 
 ## For readers: do the reported numbers agree?
 
