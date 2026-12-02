@@ -16,8 +16,13 @@ BugReports: https://github.com/dm-k1/reprokit/issues
 Depends:
     R (>= 4.1.0)
 Imports:
+    bslib,
+    commonmark,
+    fontawesome,
+    shiny,
     stats,
-    utils
+    utils,
+    yaml
 Suggests:
     knitr,
     rmarkdown,
