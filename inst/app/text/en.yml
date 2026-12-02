@@ -42,7 +42,7 @@ help:
   how_intro: >-
     Two tools and this Help tab. Every **?** opens a short explanation.
   credits: >-
-    reprokit and this app are by D.M. Kloppenburg and Rayane Prado Nunes. To
+    reprokit and this app are by Diemithry Kloppenburg and Rayane Prado Nunes. To
     cite them, run `citation("reprokit")` in R.
   check_for: For readers who want to check a paper's statistics
   check_steps:

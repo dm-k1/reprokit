@@ -2,7 +2,7 @@ Package: reprokit
 Title: Reproduce and Check Results When Raw Data Cannot be Shared
 Version: 0.1.0
 Authors@R: c(
-    person("D.M.", "Kloppenburg", , "192165061+dm-k1@users.noreply.github.com",
+    person("Diemithry", "Kloppenburg", , "192165061+dm-k1@users.noreply.github.com",
            role = c("aut", "cre")),
     person("Rayane", "Prado Nunes", role = "aut")
   )
