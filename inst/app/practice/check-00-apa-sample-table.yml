@@ -1,0 +1,38 @@
+type: check
+title: "The sample table in the APA manual"
+field: "Reporting standards"
+story: >
+  The Publication Manual of the American Psychological Association shows authors how to
+  lay out the results of t tests, in a sample table with one row per comparison. Row 2
+  compares two age groups: 24 nine-year-olds and 18 sixteen-year-olds. The table is real,
+  not invented for this course, and the numbers below are its own. Its note says that
+  the t tests assume unequal variances.
+source: >
+  American Psychological Association (2020). Publication Manual of the American
+  Psychological Association (7th ed.), Table 7.8, row 2 and the table note.
+as_printed: >
+  9-year-olds (n = 24): M = 759, SD = 87. 16-year-olds (n = 18): M = 694, SD = 42.
+  t(40) = 2.877, p = .006, d = 0.840.
+question: >
+  Type the numbers into Check Paper. Do t, df and p follow from the means, SDs and group
+  sizes? Compare the test that fits with the one the note describes. What would the
+  authors have to say for you to check d as well?
+check:
+  test: independent
+  reported:
+    n: ["24", "18"]
+    m: ["759", "694"]
+    sd: ["87", "42"]
+    t: "2.877"
+    df: "40"
+    p: ".006"
+    d: "0.840"
+  claims: {}
+expected:
+  checked: true
+  consistent: true
+answer: >
+  The numbers hold up: t, df and p follow from the means, SDs and group sizes, for
+  Student's t (df = 40), not for Welch's t, which the note describes. The d lies outside
+  the range the descriptives give under any common convention, because the table does
+  not say which it used. Nothing says which number is off: right numbers, loose method.

@@ -3,12 +3,14 @@
 One YAML file per example. The app lists them in file-name order, in two
 groups:
 
-* `check-*.yml` (`type: check`): a fictional paper. Students type the
+* `check-*.yml` (`type: check`): a paper, fictional unless `source` cites a publication (then the numbers are the publication's own and have a verification script). Students type the
   numbers in `as_printed` into Check Paper. `check` is the answer key: the
   test (`check$test`, an id in `inst/app/text/tests.yml`), the numbers
   (`check$reported`), test arguments such as `mu` (`check$args`) and what the
   paper says it did (`check$claims`). `expected` records what reprokit
   should say (`checked`, `consistent`); a test holds the file to it.
+* A published example has no `scenario_reason` and shows no reason box.
+  Name it `check-00-*` to list it first.
 * `share-*.yml` (`type: share`): a fictional dataset in `data/`, made by
   `data-raw/make-practice-data.R` in the package root. It is offered in Publish data under
   "Practice dataset"; picking it selects the analysis in `analysis` (`test`,

@@ -59,7 +59,7 @@ help:
       to paste into your paper, and what readers lose.
   practice_for: For learning
   practice_steps:
-    - "Six fictional psychology studies: three papers, three datasets."
+    - "Seven examples: four papers (one from the APA manual, three fictional) and three fictional datasets."
     - Read the story, then try it in Check Paper or Publish data.
     - Decide what you think, then open the answer.
   apa_text: >-
@@ -353,8 +353,8 @@ share:
 
 practice:
   intro: >-
-    Fictional psychology studies. Read the story, run it, decide, then open
-    the answer.
+    Psychology studies, one from a published manual and the rest fictional.
+    Read the story, run it, decide, then open the answer.
   kinds:
     check: Papers
     share: Datasets
@@ -373,6 +373,7 @@ practice:
     "the data are ours". Reluctance to share goes with weaker evidence and
     more reporting errors (Wicherts et al., 2011). Could a data-use agreement
     work instead?
+  source: "Source:"
   as_printed: As printed in the paper
   rows: "In the file ({rows} rows)"
   task: Your task

@@ -80,12 +80,18 @@ example_card <- function(item, words, ns) {
     card_body(
       tags$h4(class = "example-title", item$title),
       p(item$story),
+      if (!is.null(item$source)) {
+        p(class = "small text-muted", tags$strong(words$source), item$source)
+      },
       if (check) {
         tagList(
           tags$h6(words$as_printed),
           tags$figure(class = "as-printed", item$as_printed),
-          quote_block(words$reason, item$scenario_reason),
-          reason_guide(words)
+          # A published example has no invented reason for not sharing.
+          if (!is.null(item$scenario_reason)) {
+            tagList(quote_block(words$reason, item$scenario_reason),
+                    reason_guide(words))
+          }
         )
       } else {
         tagList(
