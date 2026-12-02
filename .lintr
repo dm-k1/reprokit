@@ -3,5 +3,17 @@ linters: linters_with_defaults(
     object_name_linter(styles = c("snake_case", "symbols")),
     return_linter = NULL
   )
-exclusions: list("tests/testthat/_snaps", "inst/validation")
+exclusions: list(
+    "tests/testthat/_snaps",
+    "inst/validation",
+    "inst/app" = list(object_usage_linter = Inf),
+    "tests/testthat/helper-app.R" = list(object_usage_linter = Inf),
+    "tests/testthat/test-app-check.R" = list(object_usage_linter = Inf),
+    "tests/testthat/test-app-no-statistics.R" = list(object_usage_linter = Inf),
+    "tests/testthat/test-app-practice.R" = list(object_usage_linter = Inf),
+    "tests/testthat/test-app-reprokit-calls.R" = list(object_usage_linter = Inf),
+    "tests/testthat/test-app-robust.R" = list(object_usage_linter = Inf),
+    "tests/testthat/test-app-share.R" = list(object_usage_linter = Inf),
+    "tests/testthat/test-app-text.R" = list(object_usage_linter = Inf)
+  )
 encoding: "UTF-8"

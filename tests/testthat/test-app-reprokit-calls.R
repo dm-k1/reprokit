@@ -39,8 +39,8 @@ test_that("nothing in the app uses ::: or getFromNamespace()", {
     }
     tokens <- parse_tokens(file)
     tokens <- tokens[tokens$terminal, ]
-    bad <- tokens[tokens$text %in% c("getFromNamespace", "get", "getAnywhere", "asNamespace",
-                                      "loadNamespace") &
+    internals <- c("getFromNamespace", "get", "getAnywhere", "asNamespace", "loadNamespace")
+    bad <- tokens[tokens$text %in% internals &
                     tokens$token %in% c("SYMBOL_FUNCTION_CALL", "SYMBOL", "STR_CONST"), ]
     if (nrow(bad) > 0L) {
       hits <- c(hits, paste0(basename(file), ":", bad$line1, ": ", bad$text, "()"))
