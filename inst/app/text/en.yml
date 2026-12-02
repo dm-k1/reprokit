@@ -316,7 +316,10 @@ share:
   choices_none: This test has no choices to declare.
   convention_label: Effect size you reported
   ss_type_label: Sums of squares
-  ss_type_help: Only matters for unequal group sizes. Default type III.
+  ss_type_help: >-
+    Only matters for unequal group sizes. Type III is reprokit's default; pick
+    another type if that is the one you used.
+  default_label: default
   ci_level_label: Confidence level in your paper
   not_declared: Not declared yet
   appendix_wait: Choose your effect size on the left to see the appendix.

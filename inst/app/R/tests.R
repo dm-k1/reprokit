@@ -113,10 +113,24 @@ variant_label <- function(codes) {
 }
 
 # The conventions a handler accepts, as choices for a drop-down menu.
-convention_choices <- function(handler, choice = "convention") {
+# The code reprokit marks as the default is labelled so; `default_label` is the
+# word to add. With none marked, the labels stay as they are.
+convention_choices <- function(handler, choice = "convention",
+                               default_label = NULL) {
   rows <- reprokit::conventions(handler)
   rows <- rows[rows$choice == choice, , drop = FALSE]
-  stats::setNames(rows$code, rows$label)
+  labels <- rows$label
+  if (!is.null(default_label)) {
+    labels[rows$default] <- paste0(labels[rows$default], " (", default_label, ")")
+  }
+  stats::setNames(rows$code, labels)
+}
+
+# The code reprokit marks as the default for a choice, or "" when it marks none.
+convention_default <- function(handler, choice = "convention") {
+  rows <- reprokit::conventions(handler)
+  rows <- rows[rows$choice == choice & rows$default, , drop = FALSE]
+  if (nrow(rows) == 1L) rows$code else ""
 }
 
 # "p_from_t:wt; t_from_b_se:wt (needs se)" in words: one relation per part,

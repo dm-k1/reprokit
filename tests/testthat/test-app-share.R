@@ -187,3 +187,26 @@ test_that("a saved model is checked with the chosen threshold", {
     expect_identical(share_view(result())$disclosure$threshold, 11)
   })
 })
+
+test_that("the sums of squares menu preselects reprokit's default and has no blank option", {
+  rows <- reprokit::conventions("anova_factorial")
+  rows <- rows[rows$choice == "ss_type", ]
+  default <- rows$code[rows$default]
+  expect_identical(default, "III")
+  expect_identical(convention_default("anova_factorial", "ss_type"), default)
+  # Handlers without a default (effect-size conventions with several codes) select nothing.
+  expect_identical(convention_default("t_paired"), "")
+  words <- txt("share")
+  specs <- appendix_choice_specs("anova_factorial")
+  html <- as.character(appendix_choice_inputs(NS("s"), "anova_factorial", specs, words))
+  menu <- regmatches(html, regexpr("<select id=\"s-ss_type\".*?</select>", html))
+  expect_length(menu, 1L)
+  expect_false(grepl(words$not_declared, menu, fixed = TRUE))
+  expect_false(grepl("value=\"\"", menu, fixed = TRUE))
+  expect_match(menu, paste0("<option value=\"III\" selected>[^<]*(", words$default_label, ")"))
+  expect_equal(lengths(regmatches(menu, gregexpr("selected", menu))), 1L)
+  # The effect-size menu still starts at "not declared".
+  expect_match(html, paste0("value=\"\" selected>", words$not_declared))
+  labels <- names(convention_choices("anova_factorial", "ss_type", words$default_label))
+  expect_identical(sum(grepl(words$default_label, labels)), 1L)
+})
