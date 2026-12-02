@@ -246,7 +246,7 @@ lm_overlap_why <- paste("the coefficients depend on how the predictors overlap,"
 
 register_lm_family <- function() {
   shared <- list(
-    family = "Regression",
+    family = "Relationships",
     verdict = "apa_suffices",
     catch = "declare the contrasts; an offset is stored as outcome minus offset",
     lost = c("residual diagnostics (normality, outliers, influence)",

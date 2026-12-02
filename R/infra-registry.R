@@ -7,7 +7,8 @@
 #' Register a model handler
 #'
 #' @param name Unique id, e.g. `"t_independent"`.
-#' @param family,analysis Labels for the coverage table.
+#' @param family,analysis Labels for the coverage table: the group the test belongs to
+#'   (as in the app's menus, e.g. "Compare means") and the analysis.
 #' @param verdict `"needs_raw_data"`, or `"apa_suffices"` for a handler that can reproduce the
 #'   analysis exactly from summaries. The stored verdict of the latter is computed from
 #'   `additions`: `apa_suffices` when every addition is covered by an exact identity,

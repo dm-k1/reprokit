@@ -85,6 +85,7 @@ help:
   levels_title: Coverage level
   verdicts_title: Verdicts for authors
   coverage_text: |
+    - **group:** the kind of test, as in the test menus.
     - **apa:** what APA style asks a paper to report.
     - **sufficient:** what a reader needs to recompute the result.
     - **missing:** what an APA-style paper leaves out.

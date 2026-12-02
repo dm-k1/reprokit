@@ -9,7 +9,7 @@
 register_chisq_independence <- function() {
   register_handler(
     name = "chisq_independence",
-    family = "Simple tests",
+    family = "Counts",
     analysis = "Chi-squared test of independence",
     verdict = "apa_suffices",
     needs = "the contingency table of counts",
@@ -42,7 +42,7 @@ register_chisq_independence <- function() {
 register_chisq_gof <- function() {
   register_handler(
     name = "chisq_gof",
-    family = "Simple tests",
+    family = "Counts",
     analysis = "Chi-squared goodness of fit",
     verdict = "apa_suffices",
     needs = "the observed counts and the H0 proportions",

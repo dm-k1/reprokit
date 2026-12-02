@@ -7,8 +7,10 @@
 coverage_table()
 }
 \value{
-A data frame of character columns, one row per test:
+A data frame of character columns, one row per test, grouped as the app's
+menus are (Compare means, Relationships, Counts) and in the same order:
 \itemize{
+\item \code{group}: the kind of test;
 \item \code{test}: the analysis;
 \item \code{verdict}: the tier the analysis reaches, one of \code{\link[=verdicts]{verdicts()}}: \code{apa_suffices} when the
 APA numbers determine every summary the analysis needs, \code{apa_plus_suffices} when a

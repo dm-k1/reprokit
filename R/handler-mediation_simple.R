@@ -20,7 +20,7 @@ mediation_paths <- function() c("a", "b", "c", "c_prime")
 register_mediation_simple <- function() {
   register_handler(
     name = "mediation_simple",
-    family = "Regression",
+    family = "Relationships",
     analysis = "Simple mediation",
     verdict = "apa_suffices",
     needs = "n, means and covariance matrix of X, M and Y",
