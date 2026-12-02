@@ -22,6 +22,7 @@
     <li><a class="dropdown-item" href="../articles/validation.html">Validation</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
+<li class="nav-item"><a class="nav-link" href="https://dm-k1.github.io/reprokit/app/">App</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><a class="external-link nav-link" href="https://github.com/dm-k1/reprokit/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
@@ -92,11 +93,11 @@
 </ul></div>
 <div class="section level3">
 <h3 id="app-0-1-0">App<a class="anchor" aria-label="anchor" href="#app-0-1-0"></a></h3>
-<ul><li>
-<code><a href="../reference/run_app.html">run_app()</a></code> starts the reprokit Shiny app, which now ships inside the package (in <code>inst/app</code>). The app has a share tab, a check tab and practice cases, and calls only exported reprokit functions. shiny, bslib, commonmark, fontawesome, yaml and htmltools are imported, so one install runs it.</li>
-<li>The app also runs in the browser, with nothing to install, at <a href="https://dm-k1.github.io/reprokit/app/" class="uri">https://dm-k1.github.io/reprokit/app/</a> (shinylive; uploaded files stay on the user’s computer). A GitHub Actions workflow builds a WebAssembly copy of reprokit and publishes it with the app; reprokit itself is still not on CRAN or r-universe.</li>
-<li>In the app, the reason for not sharing is optional. Without one, the verdict and the appendix still come, and reprokit’s warning that no reason was stated is shown next to the download. The practice cases no longer fill in a reason, and the guide to judging a reason moved from the share form to the practice cards.</li>
-<li>In the app, the sums of squares menu for a factorial ANOVA starts at type III, labelled as reprokit’s default, with no “not declared” option.</li>
+<ul><li><p>Documentation: the README opens with how to start the app, in the browser or with <code><a href="../reference/run_app.html">run_app()</a></code>; the website has an App link.</p></li>
+<li><p><code><a href="../reference/run_app.html">run_app()</a></code> starts the reprokit Shiny app, which now ships inside the package (in <code>inst/app</code>). The app has a share tab, a check tab and practice cases, and calls only exported reprokit functions. shiny, bslib, commonmark, fontawesome, yaml and htmltools are imported, so one install runs it.</p></li>
+<li><p>The app also runs in the browser, with nothing to install, at <a href="https://dm-k1.github.io/reprokit/app/" class="uri">https://dm-k1.github.io/reprokit/app/</a> (shinylive; uploaded files stay on the user’s computer). A GitHub Actions workflow builds a WebAssembly copy of reprokit and publishes it with the app; reprokit itself is still not on CRAN or r-universe.</p></li>
+<li><p>In the app, the reason for not sharing is optional. Without one, the verdict and the appendix still come, and reprokit’s warning that no reason was stated is shown next to the download. The practice cases no longer fill in a reason, and the guide to judging a reason moved from the share form to the practice cards.</p></li>
+<li><p>In the app, the sums of squares menu for a factorial ANOVA starts at type III, labelled as reprokit’s default, with no “not declared” option.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="coverage-0-1-0">Coverage<a class="anchor" aria-label="anchor" href="#coverage-0-1-0"></a></h3>
