@@ -67,11 +67,11 @@ Useful links:
 
 ## Author
 
-**Maintainer**: D.M. Kloppenburg
+**Maintainer**: Diemithry Kloppenburg
 <192165061+dm-k1@users.noreply.github.com>
 
 Authors:
 
-- D.M. Kloppenburg <192165061+dm-k1@users.noreply.github.com>
+- Diemithry Kloppenburg <192165061+dm-k1@users.noreply.github.com>
 
 - Rayane Prado Nunes

@@ -1,6 +1,6 @@
 # MIT License
 
-Copyright (c) 2026 D.M. Kloppenburg and Rayane Prado Nunes
+Copyright (c) 2026 Diemithry Kloppenburg and Rayane Prado Nunes
 
 Permission is hereby granted, free of charge, to any person obtaining a
 copy of this software and associated documentation files (the

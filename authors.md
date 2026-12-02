@@ -2,7 +2,7 @@
 
 ## Authors
 
-- **D.M. Kloppenburg**. Author, maintainer.
+- **Diemithry Kloppenburg**. Author, maintainer.
 
 - **Rayane Prado Nunes**. Author.
 
@@ -17,7 +17,7 @@ Results When Raw Data Cannot be Shared*. R package version 0.1.0,
 
     @Manual{,
       title = {reprokit: Reproduce and Check Results When Raw Data Cannot be Shared},
-      author = {D.M. Kloppenburg and Rayane {Prado Nunes}},
+      author = {Diemithry Kloppenburg and Rayane {Prado Nunes}},
       year = {2026},
       note = {R package version 0.1.0},
       url = {https://github.com/dm-k1/reprokit},
