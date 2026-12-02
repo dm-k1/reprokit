@@ -144,6 +144,8 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
 
 ## App
 
+* Documentation: the README opens with how to start the app, in the browser or with `run_app()`; the website has an App link.
+
 * `run_app()` starts the reprokit Shiny app, which now ships inside the package (in
   `inst/app`). The app has a share tab, a check tab and practice cases, and calls only
   exported reprokit functions. shiny, bslib, commonmark, fontawesome, yaml and htmltools are
