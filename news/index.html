@@ -91,6 +91,13 @@
 <code><a href="../reference/appendix.html">appendix()</a></code> for the regression rows asks for the confidence level of the intervals and, for the three lm rows, the R squared convention (R squared or adjusted R squared): <code>choices = list(level = "0.95", convention = "r2")</code>. Mediation asks for the level only. Both appear in block C, “not declared” when not given.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="app-0-1-0">App<a class="anchor" aria-label="anchor" href="#app-0-1-0"></a></h3>
+<ul><li>
+<code><a href="../reference/run_app.html">run_app()</a></code> starts the reprokit Shiny app, which now ships inside the package (in <code>inst/app</code>). The app has a share tab, a check tab and practice cases, and calls only exported reprokit functions. shiny, bslib, commonmark, fontawesome, yaml and htmltools are imported, so one install runs it.</li>
+<li>In the app, the reason for not sharing is optional. Without one, the verdict and the appendix still come, and reprokit’s warning that no reason was stated is shown next to the download. The practice cases no longer fill in a reason, and the guide to judging a reason moved from the share form to the practice cards.</li>
+<li>In the app, the sums of squares menu for a factorial ANOVA starts at type III, labelled as reprokit’s default, with no “not declared” option.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="coverage-0-1-0">Coverage<a class="anchor" aria-label="anchor" href="#coverage-0-1-0"></a></h3>
 <ul><li>Independent-samples t-test (Student and Welch), paired-samples t-test, one-sample t-test, Pearson correlation, one-way and two-factor between-subjects ANOVA, chi-squared tests of independence and goodness of fit, simple, multiple and moderation regression, and simple mediation.</li>
 <li>

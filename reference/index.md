@@ -14,6 +14,11 @@
 - [`check_reported()`](https://dm-k1.github.io/reprokit/reference/check_reported.md)
   : Check reported statistics against each other
 
+## Run the app
+
+- [`run_app()`](https://dm-k1.github.io/reprokit/reference/run_app.md) :
+  Run the reprokit app
+
 ## Reference
 
 - [`coverage_table()`](https://dm-k1.github.io/reprokit/reference/coverage_table.md)
