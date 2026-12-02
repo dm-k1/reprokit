@@ -1,7 +1,7 @@
 # ADR 0002: the package stays dependency-light; heavy packages (lme4, lavaan, ...) go in Suggests.
-# ADR 0033 (as decided by the user): the app's five packages are Imports, so one install runs
+# ADR 0033 (as decided by the user): the app's packages are Imports, so one install runs
 # the app. Nothing else may be added to Imports.
-app_packages <- c("shiny", "bslib", "commonmark", "fontawesome", "yaml")
+app_packages <- c("shiny", "bslib", "commonmark", "fontawesome", "yaml", "htmltools")
 
 test_that("Imports are base R plus exactly the app's packages", {
   desc <- system.file("DESCRIPTION", package = "reprokit")

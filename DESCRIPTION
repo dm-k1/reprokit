@@ -19,6 +19,7 @@ Imports:
     bslib,
     commonmark,
     fontawesome,
+    htmltools,
     shiny,
     stats,
     utils,

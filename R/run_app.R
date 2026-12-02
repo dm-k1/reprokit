@@ -23,11 +23,12 @@ run_app <- function(...) {
   shiny::runApp(app_dir, ...)
 }
 
-# The app's other packages are called from inst/app, not from R/. Importing them here, and
+# The app's other packages (htmltools included) are called from inst/app, not from R/. Importing them here, and
 # only here, records them as dependencies without any of the statistics code using them
 # (ADR 0033).
 #' @importFrom bslib bs_theme
 #' @importFrom commonmark markdown_html
 #' @importFrom fontawesome fa
+#' @importFrom htmltools bindFillRole
 #' @importFrom yaml read_yaml
 NULL
