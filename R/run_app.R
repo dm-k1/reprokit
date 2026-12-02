@@ -10,7 +10,7 @@
 #'
 #' The app is installed with the package, in the `app` folder of the installation. Installing
 #' reprokit installs the packages it needs. A browser version, with nothing to install, runs at
-#' <https://dm-k1.github.io/reprokit/app/>; the first load takes a while.
+#' <https://dm-k1.github.io/reprokit/app/>; starting it takes about 1 to 2 minutes.
 #'
 #' @param ... Passed on to [shiny::runApp()], for example `port` or `launch.browser`.
 #' @return Does not return while the app runs; see [shiny::runApp()].

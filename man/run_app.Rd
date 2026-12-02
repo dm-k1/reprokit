@@ -24,7 +24,7 @@ its own.
 \details{
 The app is installed with the package, in the \code{app} folder of the installation. Installing
 reprokit installs the packages it needs. A browser version, with nothing to install, runs at
-\url{https://dm-k1.github.io/reprokit/app/}; the first load takes a while.
+\url{https://dm-k1.github.io/reprokit/app/}; starting it takes about 1 to 2 minutes.
 }
 \examples{
 if (interactive()) {
