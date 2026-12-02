@@ -8,6 +8,14 @@ result exactly.
 
 Sharing raw data remains the standard; reprokit never replaces it.
 
+If you would rather not write R, the same functions are available in an
+app:
+[`reprokit::run_app()`](https://dm-k1.github.io/reprokit/reference/run_app.md)
+starts it, and a browser version needs no installation
+(<https://dm-k1.github.io/reprokit/app/>). The app has Check Paper,
+Publish data and Help (with practice examples). This vignette uses the R
+functions.
+
 This vignette walks through one example for each half. The terms it uses
 (sufficient set, coverage level and so on) are defined where they first
 appear and collected in
