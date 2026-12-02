@@ -106,17 +106,37 @@ test_that("a version left over from another test is ignored", {
   })
 })
 
-test_that("no verdict without a stated reason, then a verdict with one", {
+test_that("the verdict comes without a reason, and with one", {
   testServer(mod_share_server, args = list(datasets = practice$share), {
     session$setInputs(source = "demo", demo = "share-01-school-anxiety",
                       test = "oneway", col_outcome = "anxiety_after",
                       col_group = "programme", sharing_reason = "",
                       threshold = 5, go = 1)
-    expect_false(fresh())
-    session$setInputs(sharing_reason = "No consent.", go = 2)
     expect_true(fresh())
     expect_true(appendix_possible(share_view(result())$verdict))
+    session$setInputs(sharing_reason = "No consent.", go = 2)
+    expect_true(fresh())
   })
+})
+
+test_that("the appendix comes without a reason and carries reprokit's warning", {
+  item <- practice$share[["share-01-school-anxiety"]]
+  s <- share_verdict(share_formula("oneway", unlist(item$analysis$columns)),
+                     list(data = item$data, test = "oneway"))
+  for (reason in list("", "   ", NULL)) {
+    lines <- share_appendix(s, reason, list(convention = "eta2"))
+    expect_s3_class(lines, "reprokit_appendix")
+    expect_true(any(grepl("not stated by the author", lines, fixed = TRUE)))
+    notes <- attr(lines, "reprokit_warnings")
+    expect_length(notes, 1L)
+    expect_match(notes, "sharing_reason", fixed = TRUE)
+    html <- as.character(appendix_warnings_ui(lines, txt("share")))
+    expect_match(html, notes, fixed = TRUE)
+  }
+  stated <- share_appendix(s, "Consent did not cover sharing.",
+                           list(convention = "eta2"))
+  expect_length(attr(stated, "reprokit_warnings"), 0L)
+  expect_null(appendix_warnings_ui(stated, txt("share")))
 })
 
 test_that("a semicolon CSV with decimal commas is read", {

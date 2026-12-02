@@ -2,9 +2,10 @@
 # Layout: before a check, only the three steps show (data, analysis,
 # reason). After a check, the steps sit on the left and the results fill the
 # rest of the screen, with three result boxes underneath; other data or
-# another test goes back to the steps alone. The reason is required before
-# anything is produced (plan section 1: the tool must not become a
-# respectable excuse for not sharing). Every number shown comes from
+# another test goes back to the steps alone. The reason for not sharing is
+# optional (ADR 0030): the verdict and the appendix come without one, and
+# reprokit's warning about the missing reason is shown with the appendix.
+# Every number shown comes from
 # reprokit, read through reprokit_output.R; the app only builds the formula
 # from the columns the user picks.
 #
@@ -344,11 +345,6 @@ mod_share_server <- function(id, datasets) {
     }
 
     observeEvent(input$go, {
-      if (!nzchar(trimws(input$sharing_reason %||% ""))) {
-        showNotification(words$need_reason, type = "error")
-        accordion_panel_open("steps", "reason")
-        return()
-      }
       call <- share_call()
       if (inherits(call, "error")) {
         showNotification(conditionMessage(call), type = "error")
@@ -438,6 +434,7 @@ mod_share_server <- function(id, datasets) {
       a <- appendix_lines()
       if (inherits(a, "error")) return(error_box(a))
       tagList(
+        appendix_warnings_ui(a, words),
         downloadButton(ns("download"), words$download,
                        class = "btn-primary mb-3"),
         div(class = "appendix-preview", md(a))
@@ -587,6 +584,18 @@ share_lost_ui <- function(v, words) {
       tags$ol(lapply(unlist(words$instead), tags$li)),
       icon_name = "signs-post"
     )
+  )
+}
+
+# What reprokit warned about while writing the appendix (for example that no
+# reason was given), in its own words, next to the download.
+appendix_warnings_ui <- function(appendix, words) {
+  notes <- attr(appendix, "reprokit_warnings")
+  if (length(notes) == 0L) return(NULL)
+  div(
+    class = "alert alert-warning", role = "alert",
+    tags$b(words$appendix_notes_title),
+    lapply(notes, p, class = "mb-0 mt-1")
   )
 }
 

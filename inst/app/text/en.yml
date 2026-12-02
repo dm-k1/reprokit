@@ -295,7 +295,7 @@ share:
   threshold_help: >-
     Summaries of tiny groups are almost the raw data. Default 5; the total
     must be at least twice this.
-  need_reason: "Step 3: say why the data cannot be shared."
+  appendix_notes_title: "reprokit notes:"
   need_model: "Step 1: open a fitted model (.rds)."
   need_columns: Choose your data and columns first.
   read_error: The file could not be read as a table.

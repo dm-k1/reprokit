@@ -17,17 +17,29 @@ share_verdict <- function(x, args = list(), threshold = 5) {
   )
 }
 
-# The Markdown appendix, or the error object when it cannot be written.
+# The Markdown appendix, or the error object when it cannot be written. The
+# reason is passed on as it is, empty or not (ADR 0030): without one reprokit
+# warns and the appendix says none was stated. The warnings come back with the
+# appendix, in attr(, "reprokit_warnings"), so the app can show them.
 share_appendix <- function(stats, sharing_reason, choices = list()) {
   choices <- Filter(\(value) !is.null(value) && nzchar(value), choices)
-  tryCatch(
-    reprokit::appendix(
-      stats,
-      sharing_reason = sharing_reason,
-      choices = choices
+  caught <- character()
+  out <- withCallingHandlers(
+    tryCatch(
+      reprokit::appendix(
+        stats,
+        sharing_reason = sharing_reason,
+        choices = choices
+      ),
+      error = identity
     ),
-    error = identity
+    warning = function(w) {
+      caught <<- c(caught, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
   )
+  if (!inherits(out, "error")) attr(out, "reprokit_warnings") <- caught
+  out
 }
 
 # The appendix choices an author still has to make for a handler: the
