@@ -611,7 +611,7 @@ appendix_choice_inputs <- function(ns, handler, specs, words) {
         label_with_help(words$ss_type_label, words$ss_type_help),
         choices = convention_choices(handler, "ss_type",
                                      default_label = words$default_label),
-        selected = convention_default(handler, "ss_type"),
+        selected = "",
         width = "100%"
       )
     },

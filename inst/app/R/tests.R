@@ -113,20 +113,25 @@ variant_label <- function(codes) {
 }
 
 # The conventions a handler accepts, as choices for a drop-down menu.
-# The code reprokit marks as the default is labelled so; `default_label` is the
-# word to add. With none marked, the labels stay as they are.
+# With `default_label` (the word for "reprokit's default") and a code that
+# reprokit marks as the default, the menu starts with an entry for that code
+# whose value is "" (the author declared nothing, so the appendix says the
+# default was reprokit's, ADR 0025), followed by every code as an explicit
+# declaration. Without it the labels stay as they are.
 convention_choices <- function(handler, choice = "convention",
                                default_label = NULL) {
   rows <- reprokit::conventions(handler)
   rows <- rows[rows$choice == choice, , drop = FALSE]
-  labels <- rows$label
-  if (!is.null(default_label)) {
-    labels[rows$default] <- paste0(labels[rows$default], " (", default_label, ")")
+  choices <- stats::setNames(rows$code, rows$label)
+  if (!is.null(default_label) && any(rows$default)) {
+    label <- paste0(rows$label[rows$default], " (", default_label, ")")
+    choices <- c(stats::setNames("", label), choices)
   }
-  stats::setNames(rows$code, labels)
+  choices
 }
 
 # The code reprokit marks as the default for a choice, or "" when it marks none.
+# (The menu's preselected entry is "": "not declared", see convention_choices.)
 convention_default <- function(handler, choice = "convention") {
   rows <- reprokit::conventions(handler)
   rows <- rows[rows$choice == choice & rows$default, , drop = FALSE]
