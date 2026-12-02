@@ -2,8 +2,10 @@
 # not changed. webR cannot install from source, so reprokit comes from the
 # WebAssembly repository that the deploy-app workflow publishes next to the app.
 # Its dependencies are resolved from that repository and repo.r-wasm.org.
+# system.file(), not requireNamespace(): in shinylive webR replaces requireNamespace()
+# with a version that installs from repo.r-wasm.org only and returns NULL on failure.
 if (identical(R.version$os, "emscripten") &&
-      !requireNamespace("reprokit", quietly = TRUE)) {
+      !nzchar(system.file(package = "reprokit"))) {
   # Looked up by name so that shinylive::export() does not try to bundle webr.
   get("install", envir = asNamespace("webr"))(
     "reprokit",
