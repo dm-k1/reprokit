@@ -27,13 +27,14 @@ jobs:
       - uses: actions/checkout@v4
 
       # The webR image is pinned to the webR version that the shinylive assets use
-      # (shinylive 0.5.0 ships webR 0.6.0, R 4.6). Change both together.
+      # (shinylive 0.5.0 ships webR 0.6.0, R 4.6). v0.6.1 has the same R minor and the
+      # pkgdepends fix the v0.6.0 image lacks ("nrow(out) must equal 1"). Change both together.
       - name: Build reprokit for WebAssembly
         uses: r-wasm/actions/build-rwasm@v3
         with:
           packages: local::.
           repo-path: wasm-repo
-          webr-image: ghcr.io/r-wasm/webr:v0.6.0
+          webr-image: ghcr.io/r-wasm/webr:v0.6.1
 
       - uses: r-lib/actions/setup-r@v2
         with:
