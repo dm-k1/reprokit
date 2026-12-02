@@ -127,6 +127,8 @@ share_view <- function(s) {
       threshold = get_field(disclosure, "threshold", NA)
     ),
     choices_read = get_field(s, "choices_read", list()),
+    # Typed numbers: no data, so no disclosure check and no appendix.
+    typed = identical(get_field(get_field(s, "meta", list()), "route"), "typed"),
     other = other_fields(s, share_known)
   )
 }

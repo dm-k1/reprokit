@@ -317,3 +317,84 @@ test_that("ticked extras reach the preview, and stale ones are dropped", {
     expect_false(any(grepl("Additional numbers", appendix_lines(), fixed = TRUE)))
   })
 })
+
+# Typed numbers ------------------------------------------------------------------
+
+typed_inputs <- list(
+  source = "typed", typed_test = "paired", cell_n_1 = "30",
+  cell_m_1 = "5.1", cell_m_2 = "4.6", cell_sd_1 = "1.2", cell_sd_2 = "1.3"
+)
+
+test_that("typed numbers are offered as a source, with the check form", {
+  expect_true("typed" %in% names(txt("share", "sources")))
+  testServer(mod_share_server, args = list(datasets = practice$share), {
+    session$setInputs(source = "typed", typed_test = "paired")
+    expect_identical(typed_code(), "paired")
+    expect_true("cells" %in% names(typed_spec()))
+    expect_match(as.character(output$typed_form$html), "cell_m_1", fixed = TRUE)
+  })
+})
+
+test_that("typed numbers give reprokit's verdict and additions, as strings", {
+  testServer(mod_share_server, args = list(datasets = practice$share), {
+    do.call(session$setInputs, c(typed_inputs, list(threshold = 5, go = 1)))
+    expect_true(fresh())
+    s <- result()
+    expect_false(inherits(s, "error"))
+    expected <- reprokit::sufficient_stats(
+      test = "paired", n = "30", m = c("5.1", "4.6"), sd = c("1.2", "1.3")
+    )
+    expect_identical(s$verdict, expected$verdict)
+    v <- view()
+    expect_true(v$typed)
+    expect_identical(v$verdict, expected$verdict)
+    expect_identical(sort(v$additions$quantity), sort(names(expected$additions)))
+    expect_match(as.character(output$verdict$html), "Also publish", fixed = TRUE)
+  })
+})
+
+test_that("typed numbers have no appendix and no download, and say why", {
+  testServer(mod_share_server, args = list(datasets = practice$share), {
+    do.call(session$setInputs, c(typed_inputs, list(threshold = 5, go = 1)))
+    html <- as.character(output$appendix$html)
+    expect_match(html, "needs your data or a fitted model", fixed = TRUE)
+    expect_false(grepl("download", html, fixed = TRUE))
+    expect_false(grepl("extra", html, fixed = TRUE))
+    expect_match(as.character(output$verdict$html), "An appendix needs your data",
+                 fixed = TRUE)
+    # No data, so no disclosure check is claimed.
+    expect_false(grepl("Passed", as.character(output$boxes$html), fixed = TRUE))
+  })
+})
+
+test_that("the typed route needs numbers, and says when one is incomplete", {
+  testServer(mod_share_server, args = list(datasets = practice$share), {
+    session$setInputs(source = "typed", typed_test = "paired", go = 1)
+    expect_false(fresh())
+    call <- share_call()
+    expect_s3_class(call, "step_error")
+    expect_identical(call$step, "analysis")
+    session$setInputs(cell_m_1 = "5.1", cell_m_2 = "", go = 2)
+    expect_false(fresh())
+  })
+})
+
+test_that("typed Student and Welch follow the version the paper names", {
+  testServer(mod_share_server, args = list(datasets = practice$share), {
+    session$setInputs(source = "typed", typed_test = "independent")
+    expect_identical(typed_code(), "student")
+    session$setInputs(typed_version = "welch")
+    expect_identical(typed_code(), "welch")
+  })
+})
+
+test_that("data and model sources still give an appendix", {
+  testServer(mod_share_server, args = list(datasets = practice$share), {
+    session$setInputs(source = "demo", demo = "share-01-school-anxiety",
+                      test = "oneway", col_outcome = "anxiety_after",
+                      col_group = "programme", threshold = 5, go = 1)
+    expect_false(view()$typed)
+    expect_false(grepl("needs your data or a fitted model",
+                       as.character(output$appendix$html), fixed = TRUE))
+  })
+})

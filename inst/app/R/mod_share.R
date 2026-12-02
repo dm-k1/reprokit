@@ -59,7 +59,14 @@ mod_share_ui <- function(id, datasets) {
           step_title(2, words$steps$analysis),
           value = "analysis",
           conditionalPanel(
-            "input.source != 'rds'", ns = ns,
+            "input.source == 'typed'", ns = ns,
+            selectInput(ns("typed_test"), words$test_label,
+                        choices = test_choices("check"), width = "100%"),
+            p(class = "small text-muted", words$typed_numbers),
+            uiOutput(ns("typed_form"))
+          ),
+          conditionalPanel(
+            "input.source == 'csv' || input.source == 'demo'", ns = ns,
             selectInput(ns("test"), words$test_label,
                         choices = test_choices("share"), width = "100%"),
             uiOutput(ns("columns")),
@@ -160,7 +167,8 @@ mod_share_server <- function(id, datasets) {
     # The results show only when there is a verdict for these data.
     observe(set_tool_state(session, fresh()))
     observeEvent(list(input$source, input$demo, csv_file(), model_file(),
-                      input$test), fresh(FALSE), ignoreInit = TRUE)
+                      input$test, input$typed_test), fresh(FALSE),
+                 ignoreInit = TRUE)
     # Picking a practice dataset also picks the analysis its authors ran (only
     # while practice data are the source). Their reason for not sharing stays on
     # the card; the reason box starts empty.
@@ -198,6 +206,9 @@ mod_share_server <- function(id, datasets) {
     })
 
     output$data <- renderUI({
+      if (identical(input$source, "typed")) {
+        return(explain(md(words$typed_explain), icon_name = "circle-info"))
+      }
       if (identical(input$source, "rds")) {
         return(explain(md(words$rds_explain), icon_name = "circle-info"))
       }
@@ -215,6 +226,29 @@ mod_share_server <- function(id, datasets) {
       )
     })
     output$head <- renderTable(utils::head(dataset(), 8L))
+
+    # Step 2, typed numbers: the form of the Check Paper tab (check_form.R),
+    # filled in from what the paper reports.
+    typed_spec <- reactive(test_entry(req(input$typed_test))$check)
+    typed_shape <- reactive(form_shape(typed_spec(), input))
+    typed_value <- function(id, from_fill, default = "") {
+      isolate(input[[id]]) %||% default
+    }
+    output$typed_form <- renderUI({
+      spec <- typed_spec()
+      tagList(
+        if (length(unlist(spec$tests)) > 1L) {
+          radioButtons(ns("typed_version"), words$version_label,
+                       choices = invert(txt("check", "version_choices")[-1L]))
+        },
+        check_form_ui(ns, spec, typed_shape(), typed_value, input$typed_test)
+      )
+    })
+    # The test code reprokit gets: the one the paper names, else the first.
+    typed_code <- function() {
+      codes <- unlist(typed_spec()$tests)
+      if (isTRUE(input$typed_version %in% codes)) input$typed_version else codes[[1L]]
+    }
 
     # Step 2: the analysis ---------------------------------------------------
     entry <- reactive(test_entry(req(input$test)))
@@ -320,6 +354,18 @@ mod_share_server <- function(id, datasets) {
         structure(class = c("step_error", "error", "condition"),
                   list(message = message, call = NULL, step = step))
       }
+      if (identical(input$source, "typed")) {
+        collected <- collect_form(input, typed_spec(), typed_shape(),
+                                  input$typed_test)
+        if (!is.null(collected$problem)) {
+          return(step_error(collected$problem, "analysis"))
+        }
+        if (length(collected$reported) == 0L) {
+          return(step_error(txt("check", "need_numbers"), "analysis"))
+        }
+        return(list(x = typed_code(),
+                    args = c(collected$reported, collected$args)))
+      }
       if (identical(input$source, "rds")) {
         if (is.null(model_file())) {
           return(step_error(words$need_model, "data"))
@@ -384,7 +430,7 @@ mod_share_server <- function(id, datasets) {
     # every test that has more than one: readers need it.
     choice_specs <- reactive({
       v <- view()
-      req(appendix_possible(v$verdict))
+      req(appendix_possible(v$verdict), !v$typed)
       appendix_choice_specs(v$handler)
     })
     convention_missing <- reactive({
@@ -394,7 +440,7 @@ mod_share_server <- function(id, datasets) {
     # The further numbers this result offers. Shiny keeps the last value of an
     # input that is no longer shown, so only the ones on offer count.
     extras_offered <- reactive({
-      req(appendix_possible(view()$verdict))
+      req(appendix_possible(view()$verdict), !view()$typed)
       appendix_extra_choices(shown())
     })
     appendix_lines <- reactive({
@@ -411,6 +457,9 @@ mod_share_server <- function(id, datasets) {
 
     output$appendix <- renderUI({
       v <- view()
+      if (v$typed) {
+        return(explain(md(words$appendix_typed), icon_name = "lock"))
+      }
       if (!appendix_possible(v$verdict)) {
         return(explain(p(words$appendix_refused), icon_name = "lock"))
       }
@@ -451,7 +500,8 @@ mod_share_server <- function(id, datasets) {
 
     # Steps may be folded away and the results hidden; their inputs and
     # outputs must exist anyway.
-    for (name in c("csv_input", "model_input", "columns", "options", "data",
+    for (name in c("csv_input", "model_input", "typed_form", "columns",
+                   "options", "data",
                    "head", "verdict", "appendix", "lost", "boxes")) {
       outputOptions(output, name, suspendWhenHidden = FALSE)
     }
@@ -486,14 +536,18 @@ share_boxes <- function(v, words) {
     result_box(boxes$verdict, verdict$short, NULL, verdict$icon,
                paste0("box-", verdict$class)),
     result_box(boxes$publish, share_publish_text(v, words), NULL, "file-lines"),
-    result_box(
-      boxes$disclosure,
-      if (passed) words$disclosure_passed else words$disclosure_flagged,
-      paste(unique(c(v$disclosure$checked, v$disclosure$problems)),
-            collapse = "; "),
-      if (passed) "shield-halved" else "triangle-exclamation",
-      if (passed) NULL else "box-warning"
-    )
+    if (v$typed) {
+      result_box(boxes$disclosure, words$disclosure_none, NULL, "shield-halved")
+    } else {
+      result_box(
+        boxes$disclosure,
+        if (passed) words$disclosure_passed else words$disclosure_flagged,
+        paste(unique(c(v$disclosure$checked, v$disclosure$problems)),
+              collapse = "; "),
+        if (passed) "shield-halved" else "triangle-exclamation",
+        if (passed) NULL else "box-warning"
+      )
+    }
   )
 }
 
@@ -516,7 +570,9 @@ share_verdict_ui <- function(v, words) {
         }
       ),
       share_additions_ui(v$additions, words),
-      if (appendix_possible(v$verdict)) {
+      if (v$typed) {
+        explain(md(words$typed_next), icon_name = "arrow-right")
+      } else if (appendix_possible(v$verdict)) {
         explain(md(words$suffice_next), icon_name = "arrow-right")
       } else {
         explain(
@@ -527,19 +583,21 @@ share_verdict_ui <- function(v, words) {
       }
     ),
     div(
-      explain(
-        title = words$boxes$disclosure,
-        p(fill_in(words$disclosure_text,
-                  threshold = as_text(v$disclosure$threshold))),
-        if (length(v$disclosure$checked) > 0L) {
-          p(fill_in(words$disclosure_checked,
-                    checked = paste(v$disclosure$checked, collapse = "; ")))
-        },
-        if (length(v$disclosure$problems) > 0L) {
-          tags$ul(lapply(v$disclosure$problems, tags$li))
-        },
-        icon_name = "shield-halved"
-      ),
+      if (!v$typed) {
+        explain(
+          title = words$boxes$disclosure,
+          p(fill_in(words$disclosure_text,
+                    threshold = as_text(v$disclosure$threshold))),
+          if (length(v$disclosure$checked) > 0L) {
+            p(fill_in(words$disclosure_checked,
+                      checked = paste(v$disclosure$checked, collapse = "; ")))
+          },
+          if (length(v$disclosure$problems) > 0L) {
+            tags$ul(lapply(v$disclosure$problems, tags$li))
+          },
+          icon_name = "shield-halved"
+        )
+      },
       explain(p(txt("reminders", "standard")), icon_name = "scale-balanced"),
       other_fields_ui(v$other)
     )

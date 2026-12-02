@@ -243,6 +243,7 @@ share:
   sources:
     csv: CSV file
     rds: Model saved from R (.rds)
+    typed: Reported numbers only (no data)
     demo: Practice dataset
   demo_label: Practice dataset
   csv_label: CSV file
@@ -258,6 +259,18 @@ share:
   rds_explain: >-
     reprokit reads the analysis from the model: `lm()`, `aov()` or
     `chisq.test()`. Other models still get a verdict, with the reason.
+  typed_explain: >-
+    Type the numbers a paper reports. reprokit says whether they are enough
+    to check the result, and which further numbers to publish.
+  typed_numbers: Type what the paper reports, as it is printed.
+  typed_next: >-
+    This verdict comes from the numbers alone. An appendix needs your data or
+    a fitted model.
+  appendix_typed: >-
+    No appendix from typed numbers: an appendix needs your data or a fitted
+    model, because typed numbers hold no summaries to write from. Choose
+    **CSV file** or **Model saved from R** in step 1 to get one.
+  disclosure_none: No data, nothing to check
   rds_no_analysis: The model says which analysis it is; go on to the reason.
   test_label: Test
   columns_note: Rows with a missing value in these columns are left out.

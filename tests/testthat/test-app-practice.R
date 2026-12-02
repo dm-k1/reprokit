@@ -151,7 +151,7 @@ test_that("unconfirmed is neutral grey, not the green-tinted slate", {
 
 test_that("the data sources are plain nouns, practice dataset last", {
   sources <- txt("share", "sources")
-  expect_identical(names(sources), c("csv", "rds", "demo"))
+  expect_identical(names(sources), c("csv", "rds", "typed", "demo"))
   expect_false(any(grepl("^(A|An) ", unlist(sources))))
 })
 
