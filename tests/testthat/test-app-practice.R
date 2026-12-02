@@ -152,3 +152,18 @@ test_that("every card keeps the authors' reason in its scenario, under scenario_
     }
   }
 })
+
+test_that("the reason guide is in the practice cards, not in the Publish data form", {
+  guide <- txt("practice")$reason_guide_title
+  for (item in c(practice$check, practice$share)) {
+    html <- as.character(example_card(item, txt("practice"), NS("p")))
+    expect_identical(grepl(guide, html, fixed = TRUE), is.null(item$plan), info = item$id)
+  }
+  form <- as.character(mod_share_ui("s", practice$share))
+  expect_match(form, "sharing_reason", fixed = TRUE)
+  expect_false(grepl(guide, form, fixed = TRUE))
+  expect_false(grepl("Usually good|second look|placeholder", form))
+  expect_null(txt("share")$reason_placeholder)
+  expect_null(txt("share")$reason_help)
+  expect_match(form, txt("share")$reason_optional, fixed = FALSE)
+})

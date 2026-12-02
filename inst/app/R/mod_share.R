@@ -74,14 +74,8 @@ mod_share_ui <- function(id, datasets) {
         accordion_panel(
           step_title(3, words$steps$reason),
           value = "reason",
-          textAreaInput(ns("sharing_reason"), NULL, width = "100%", rows = 4,
-                        placeholder = words$reason_placeholder),
-          # A plain fold-out, so opening it never closes step 3.
-          tags$details(
-            class = "fold",
-            tags$summary(words$reason_help_title),
-            md(words$reason_help)
-          ),
+          textAreaInput(ns("sharing_reason"), NULL, width = "100%", rows = 4),
+          p(class = "form-text", words$reason_optional),
           numericInput(
             ns("threshold"),
             label_with_help(words$threshold_label, words$threshold_help),

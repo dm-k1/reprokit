@@ -84,7 +84,8 @@ example_card <- function(item, words, ns) {
         tagList(
           tags$h6(words$as_printed),
           tags$figure(class = "as-printed", item$as_printed),
-          quote_block(words$reason, item$scenario_reason)
+          quote_block(words$reason, item$scenario_reason),
+          reason_guide(words)
         )
       } else {
         tagList(
@@ -97,7 +98,10 @@ example_card <- function(item, words, ns) {
             })
           ),
           quote_block(item$reason_label,
-                      item$plan %||% quoted(item$scenario_reason))
+                      item$plan %||% quoted(item$scenario_reason)),
+          # Judging the reason is part of the exercise; a card about authors who
+          # do share has no reason to judge.
+          if (is.null(item$plan)) reason_guide(words)
         )
       },
       tags$h6(icon("pen"), words$task),
@@ -115,6 +119,16 @@ example_card <- function(item, words, ns) {
 }
 
 quoted <- function(text) paste0("\u201c", trimws(text), "\u201d")
+
+# How to judge a reason for not sharing, folded under the reason. A plain
+# fold-out, so opening it never closes anything else.
+reason_guide <- function(words) {
+  tags$details(
+    class = "fold",
+    tags$summary(words$reason_guide_title),
+    md(words$reason_guide)
+  )
+}
 
 quote_block <- function(label, text) {
   tagList(tags$h6(label), tags$blockquote(class = "example-quote", text))

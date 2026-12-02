@@ -233,7 +233,7 @@ share:
   steps:
     data: Your data
     analysis: Your analysis
-    reason: Why can't the data be shared?
+    reason: Why can't the data be shared? (optional)
   next_step: Next
   go: Check this dataset
   clear: Clear the dataset
@@ -276,21 +276,9 @@ share:
   p0_help: >-
     One per category, in order, comma-separated (e.g. 0.2, 0.3, 0.5). Empty
     means equally likely.
-  reason_placeholder: e.g. Participants did not consent to sharing.
-  reason_help_title: What counts as a good reason?
-  reason_help: >-
-    Your reason is printed in the appendix, next to what readers lose, so the
-    app cannot become a polite excuse for not sharing.
-
-
-    **Usually good:** no consent for sharing; people could be identified
-    (small groups, rare combinations); a contract forbids it.
-
-
-    **Worth a second look:** "too much work", "others might find mistakes",
-    "the data are ours". Reluctance to share goes with weaker evidence and
-    more reporting errors (Wicherts et al., 2011). Could a data-use agreement
-    work instead?
+  reason_optional: >-
+    Optional, in your own words. It is printed in the appendix. If you leave it
+    empty, the appendix says that no reason was stated.
   threshold_label: Smallest safe group size
   threshold_help: >-
     Summaries of tiny groups are almost the raw data. Default 5; the total
@@ -369,6 +357,19 @@ practice:
     share: Datasets
   pick_label: Example
   reason: Their reason for not sharing the data
+  reason_guide_title: What counts as a good reason?
+  reason_guide: >-
+    When you judge a reason for not sharing the raw data, ask who it protects.
+
+
+    **Usually good:** no consent for sharing; people could be identified
+    (small groups, rare combinations); a contract forbids it.
+
+
+    **Worth a second look:** "too much work", "others might find mistakes",
+    "the data are ours". Reluctance to share goes with weaker evidence and
+    more reporting errors (Wicherts et al., 2011). Could a data-use agreement
+    work instead?
   as_printed: As printed in the paper
   rows: "In the file ({rows} rows)"
   task: Your task
