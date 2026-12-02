@@ -11,76 +11,72 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 [![lint](https://github.com/dm-k1/reprokit/actions/workflows/lint.yaml/badge.svg)](https://github.com/dm-k1/reprokit/actions/workflows/lint.yaml)
 <!-- badges: end -->
 
-Sometimes the raw data behind a paper cannot be shared, for example
-because participants did not consent to it. Readers then have no way to
-reproduce the results, and no way to tell whether the reported numbers
-fit together. reprokit helps from both sides, using the same summary
-statistics. If you are the author, it tells you whether summary
-statistics are enough for readers to reproduce your result exactly,
-stores them, and writes an appendix that lists them and what readers
-lose by not having the raw data. If you are the reader, it tests whether
-the reported numbers are consistent with each other, taking rounding
-into account.
+reprokit is an R package and a Shiny app for results whose raw data
+cannot be shared. As an author, you find out which summary statistics
+let readers reproduce your analysis exactly. As a reader, you check
+whether a paper’s reported numbers fit together, taking rounding into
+account.
 
-Sharing raw data remains the standard. `appendix()` records the reason
-you give for not sharing the raw data; without one, it says the author
-did not state one, and reprokit never suggests a reason. reprokit does
-not make withholding data easier to justify; it makes the minimum you
-owe your readers explicit.
+## Open the app
 
-reprokit needs R \>= 4.1 and depends only on base R (`stats`, `utils`).
+**In the browser, nothing to install:**
+<https://dm-k1.github.io/reprokit/app/>. It runs R inside your browser
+(webR), so a data file you open is never uploaded. The first load
+downloads R and the packages and takes a while.
 
-Documentation: <https://dm-k1.github.io/reprokit/>
-
-## Installation
-
-reprokit is not on CRAN. Install the development version from GitHub:
+**On your computer:** reprokit is not on CRAN. Install it from GitHub,
+which also installs shiny, bslib and the other packages the app needs,
+then start the app:
 
 ``` r
-# install.packages("pak")
-pak::pak("dm-k1/reprokit")
-
-# or
 # install.packages("remotes")
 remotes::install_github("dm-k1/reprokit")
+# or: install.packages("pak"); pak::pak("dm-k1/reprokit")
+
+reprokit::run_app()
 ```
+
+The app has three parts:
+
+- **Check Paper**: you are reading a paper. Pick its test, type the
+  numbers as printed, and see whether they fit together, how much could
+  be checked and what is missing.
+- **Publish data**: you cannot share your raw data. Open a CSV file, a
+  model saved from R (`.rds`) or a practice dataset, or type only the
+  reported numbers, and find out which summary numbers make your
+  analysis reproducible. You get a verdict, what to publish, what
+  readers lose and an appendix to paste into your paper, with optional
+  further numbers.
+- **Help**: practice examples (the first is the sample table from the
+  APA Publication Manual, Table 7.8), how it works, results, words,
+  coverage, APA and data safety.
+
+The app does no statistics of its own; every number comes from the
+package functions below.
+
+Sharing raw data remains the standard. `appendix()` records the reason
+you give for not sharing; without one, it says the author did not state
+one, and reprokit never suggests a reason. reprokit does not make
+withholding data easier to justify; it makes the minimum you owe your
+readers explicit.
+
+## Installation and documentation
+
+reprokit needs R \>= 4.1. Its statistics use only base R (`stats`,
+`utils`); the other imports are for the app. Install as above. The
+website is <https://dm-k1.github.io/reprokit/>.
 
 The vignettes are not built by default. To get them, install with:
 
 ``` r
-pak::pak("dm-k1/reprokit", dependencies = TRUE, build_vignettes = TRUE)
-# or
 remotes::install_github("dm-k1/reprokit", build_vignettes = TRUE)
+# or
+pak::pak("dm-k1/reprokit", dependencies = TRUE, build_vignettes = TRUE)
 ```
 
-Then open them with `vignette("reprokit")`. Without installing, read
-them on the [website](https://dm-k1.github.io/reprokit/) or as sources
-on GitHub:
-[reprokit.Rmd](https://github.com/dm-k1/reprokit/blob/main/vignettes/reprokit.Rmd),
-[concepts.Rmd](https://github.com/dm-k1/reprokit/blob/main/vignettes/concepts.Rmd),
-[validation.Rmd](https://github.com/dm-k1/reprokit/blob/main/vignettes/validation.Rmd).
+Then open them with `vignette("reprokit")`, or read them on the website.
 
-## Run the app
-
-reprokit installs a small Shiny app that wraps the same functions for
-people who would rather not write R. It has a tab for authors who cannot
-share their raw data, a tab for checking a published result, and
-practice cases. Start it with:
-
-``` r
-reprokit::run_app()
-```
-
-The app does no statistics of its own; every number comes from the
-functions above.
-
-You can also try it in the browser, with nothing to install, at
-<https://dm-k1.github.io/reprokit/app/>. It runs entirely in your
-browser (through WebAssembly), so a data file you load is not sent to
-any server. The first start downloads R and the packages and takes a
-while.
-
-## Author path: you cannot share the raw data
+## In R: author path, you cannot share the raw data
 
 `sufficient_stats()` says whether summaries suffice. It never errors on
 the verdict, which is one of:
@@ -241,7 +237,7 @@ which test, which effect-size convention), the numbers a reader cannot
 check from these statistics, why the raw data are not shared, what
 readers lose, and a disclosure check on small groups.
 
-## Reader path: you are reading a paper
+## In R: reader path, you are reading a paper
 
 Pass the reported numbers as **strings**, so the decimals count:
 `"2.85"` means anything from 2.845 to 2.855.
@@ -315,16 +311,15 @@ different rounding or a real mistake all look the same.
 ## Documentation
 
 The [reference](https://dm-k1.github.io/reprokit/reference/) and these
-articles are on the package website.
+articles are on the website.
 
 - [Get
   started](https://dm-k1.github.io/reprokit/articles/reprokit.html), or
-  `vignette("reprokit")`: getting started, one worked example for
-  authors and one for readers.
+  `vignette("reprokit")`: one worked example for authors and one for
+  readers.
 - [Concepts and
   terms](https://dm-k1.github.io/reprokit/articles/concepts.html), or
-  `vignette("concepts")`: what the terms mean (sufficient set, APA set,
-  coverage level, verdicts, rounding intervals, and so on).
+  `vignette("concepts")`: what the terms mean.
 - [Validation](https://dm-k1.github.io/reprokit/articles/validation.html),
   or `vignette("validation")`: the evidence behind the claims, and the
   scripts that produce it.
