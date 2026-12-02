@@ -178,7 +178,7 @@ omega squared, R squared, standardized betas, and so on) are added with
 `extra`: names, or `"all"`.
 
 ``` r
-x <- strsplit(paste(appendix(s, choices = list(convention = "pooled"), extra = c("r2", "omega2"),
+x <- strsplit(paste(appendix(s, choices = list(convention = "pooled"), extra = c("eta2", "omega2"),
                   sharing_reason = "Consent did not cover public sharing."), collapse = "\n"), "\n")[[1]]
 cat(x[seq(grep("Additional numbers", x), grep("Raw data", x) - 1)], sep = "\n")
 #> ### Additional numbers
@@ -187,7 +187,7 @@ cat(x[seq(grep("Additional numbers", x), grep("Raw data", x) - 1)], sep = "\n")
 #> 
 #> | Number | Value |
 #> | --- | --- |
-#> | R² | .16 |
+#> | η² | .16 |
 #> | ω² | .11 |
 ```
 
@@ -349,8 +349,8 @@ this README is built, so it is the reference, not a copy:
 
 | test | verdict | apa | sufficient | missing | covered | checkable | not_checkable | choices | extras |
 |:---|:---|:---|:---|:---|:---|:---|:---|:---|:---|
-| Pearson correlation test | apa_suffices | n, M, SD per variable, r, df, p, CI | n, r | — | — | df, p, CI | M, SD per variable (r does not depend on them) | tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%) | R², adjusted R² |
-| Paired-samples t-test | apa_plus_suffices | n, M, SD per condition, t, df, p, d, CI | n, M, SD per condition, r | r (the SD of the differences depends on the correlation between conditions; per-condition M and SD do not determine it) | — | t, df, p, d, CI | — | tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%); effect-size convention (d_z (SD of the differences), d_rm (repeated measures), d_av (average SD), g_av (average SD, Hedges’ correction), eta squared, omega squared); direction of the difference: first minus second in Pair(first, second) | eta2, R², omega2 |
+| Pearson correlation test | apa_suffices | n, M, SD per variable, r, df, p, CI | n, r | — | — | df, p, CI | M, SD per variable (r does not depend on them) | tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%) | R² |
+| Paired-samples t-test | apa_plus_suffices | n, M, SD per condition, t, df, p, d, CI | n, M, SD per condition, r | r (the SD of the differences depends on the correlation between conditions; per-condition M and SD do not determine it) | — | t, df, p, d, CI | — | tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%); effect-size convention (d_z (SD of the differences), d_rm (repeated measures), d_av (average SD), g_av (average SD, Hedges’ correction), eta squared, omega squared); direction of the difference: first minus second in Pair(first, second) | — |
 | Moderation | apa_plus_suffices | n, M, SD per variable, b, SE, t, p, CI, R², F, df1, df2, model p | n, M, SD per variable, the correlations, the X·Z moments | the correlations (coefficients depend on how the predictors overlap); the X·Z moments (cannot be derived from X and Z summaries) | — | b, SE, t, p, CI, R², F, df1, df2, model p | — | confidence level (90%, 95%, 99%); effect-size convention (R², adjusted R²); centering; coding | standardized beta |
 | Multiple regression | apa_plus_suffices | n, M, SD per variable, b, SE, t, p, CI, R², F, df1, df2, model p | n, M, SD per variable, the correlations | the correlations (coefficients depend on how the predictors overlap) | — | b, SE, t, p, CI, R², F, df1, df2, model p | — | confidence level (90%, 95%, 99%); effect-size convention (R², adjusted R²); factor coding | standardized beta |
 | Simple mediation | apa_plus_suffices | n, M, SD per variable, b, SE, t, p, CI, a·b and its CI | n, M, SD and correlations of X, M, Y | the correlations of X, M, Y | — | a, b, c, c′ (b, SE, t, p, CI each) | the CI of a·b (inferred by bootstrap, which resamples cases; summaries cannot) | confidence level (90%, 95%, 99%) | R², F |
@@ -358,9 +358,9 @@ this README is built, so it is the reference, not a copy:
 | Chi-squared goodness of fit | apa_plus_suffices | the observed counts, chisq, df, p, N | the observed counts, H0 proportions | H0 proportions (the expected counts depend on them; not needed when they are equal) | — | chisq, df, p, N | — | effect-size convention (Cohen’s w) | — |
 | Chi-squared test of independence | apa_suffices | the contingency table, chisq, df, p, N, V | the contingency table | — | — | chisq, df, p, N, V | — | test (Pearson chi-squared, Yates’ continuity correction); effect-size convention (Cramér’s V) | — |
 | Factorial ANOVA, two factors (between-subjects) | apa_suffices | n, M, SD per condition, F, df1, df2, p, partial eta2 | n, M, SD per condition | — | — | F, df1, df2, p, partial eta2 | — | SS type for unbalanced designs (type III, type II, type I); effect-size convention (partial eta squared, partial omega squared) | partial eta2, partial omega2 |
-| Independent-samples t-test (Student, Welch) | apa_suffices | n, M, SD per condition, t, df, p, d, CI | n, M, SD per condition | — | — | t, df, p, d, CI | — | tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%); test (Student’s t, Welch’s t); effect-size convention (Cohen’s d (pooled SD), Hedges’ g, Cohen’s d (root mean square of the SDs), Glass’s Δ (SD of the first group), Glass’s Δ (SD of the second group), eta squared, omega squared) | eta2, R², omega2 |
-| One-sample t-test | apa_suffices | n, M, SD, t, df, p, d, CI | n, M, SD | — | — | t, df, p, d, CI | — | tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%); effect-size convention (Cohen’s d, Hedges’ g, eta squared, omega squared); test value mu (default 0) | eta2, R², omega2 |
-| One-way ANOVA (between-subjects) | apa_suffices | n, M, SD per condition, F, df1, df2, p, eta2 | n, M, SD per condition | — | — | F, df1, df2, p, eta2 | — | effect-size convention (eta squared, omega squared); variance assumption: equal variances (classical F test, not Welch’s) | R², omega2 |
+| Independent-samples t-test (Student, Welch) | apa_suffices | n, M, SD per condition, t, df, p, d, CI | n, M, SD per condition | — | — | t, df, p, d, CI | — | tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%); test (Student’s t, Welch’s t); effect-size convention (Cohen’s d (pooled SD), Hedges’ g, Cohen’s d (root mean square of the SDs), Glass’s Δ (SD of the first group), Glass’s Δ (SD of the second group), eta squared, omega squared) | eta2, omega2 |
+| One-sample t-test | apa_suffices | n, M, SD, t, df, p, d, CI | n, M, SD | — | — | t, df, p, d, CI | — | tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%); effect-size convention (Cohen’s d, Hedges’ g, eta squared, omega squared); test value mu (default 0) | — |
+| One-way ANOVA (between-subjects) | apa_suffices | n, M, SD per condition, F, df1, df2, p, eta2 | n, M, SD per condition | — | — | F, df1, df2, p, eta2 | — | effect-size convention (eta squared, omega squared); variance assumption: equal variances (classical F test, not Welch’s) | eta2, omega2 |
 
 A one-way ANOVA is checked with `check_reported("oneway", ...)` (note
 the lowercase `f` for the statistic): per-group n, mean and SD, plus F,

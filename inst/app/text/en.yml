@@ -56,7 +56,7 @@ help:
   share_steps:
     - Open your data. It stays on your computer.
     - Pick the test you ran and its columns.
-    - Say why the raw data cannot be shared (required).
+    - Say why the raw data cannot be shared (optional).
     - >-
       Press **Check this dataset**: a verdict, what to publish, an appendix
       to paste into your paper, and what readers lose.

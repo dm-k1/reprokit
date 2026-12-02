@@ -121,8 +121,8 @@ test_that("check_reported() ends with one line saying what to report", {
 })
 
 test_that("the appendix extras use typeset symbols, eta squared first for a t test", {
-  labels <- vapply(t_extras(), function(e) e$label, character(1))
-  expect_identical(unname(labels), c("η²", "R²", "ω²"))
+  labels <- vapply(t_independent_extras(), function(e) e$label, character(1))
+  expect_identical(unname(labels), c("η²", "ω²"))
   out <- appendix(extra ~ group, data = sleep, test = "welch", extra = c("omega2", "eta2"),
                   sharing_reason = "x")
   expect_match(paste(out, collapse = "\n"), "η²")

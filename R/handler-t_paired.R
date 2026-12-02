@@ -37,7 +37,7 @@ register_t_paired <- function() {
     )),
     domains = list(eta2 = c(-1, 1)),
     choices = "direction of the difference: first minus second in Pair(first, second)",
-    extras = t_extras(),
+    extras = list(),
     relations = t_paired_relations,
     example = function() {
       d <- base_data("sleep")

@@ -571,13 +571,13 @@ cat(if (all(checks6)) "\nPASS" else "\nFAIL",
     ": regression known answers (", sum(checks6), "/", length(checks6), ")\n", sep = "")
 
 
-# Appendix extras against base R (ADR 0031) ------------------------------------------------
+# Appendix extras against base R (ADR 0031, 0034) ------------------------------------------------
 # Case 7: the numbers `appendix(extra = "all")` prints are computed from the stored summaries.
 # They must equal an independent computation from the raw data with base R (stats::lm, aov,
 # cor, t.test), to the two decimals the appendix prints. Cases: lm standardised betas
-# (mtcars, mpg ~ wt + hp: the slope of lm() on scale()d columns), Student t test R squared and
-# eta squared (sleep: t^2 / (t^2 + df)), Pearson R squared and adjusted R squared
-# (mtcars mpg, wt), one-way R squared = SSb / SST and omega squared (PlantGrowth), factorial
+# (mtcars, mpg ~ wt + hp: the slope of lm() on scale()d columns), Student t test eta squared and
+# omega squared is not checked here; eta squared (sleep: t^2 / (t^2 + df)), Pearson R squared
+# (mtcars mpg, wt), one-way eta squared = SSb / SST and omega squared (PlantGrowth), factorial
 # partial eta squared per effect (ToothGrowth, type III by drop1 on sum contrasts) and the
 # mediation models' R squared and F (mtcars, wt -> hp -> mpg).
 # PASS: every printed extra equals the base R value.
@@ -622,12 +622,9 @@ sm_c <- summary(lm(mpg ~ wt, mt))
 checks7 <- c(
   `lm beta (wt)` = identical(extra_value(lm_txt, "β (standardized), wt"), unbounded2(beta_ref[["scale(wt)"]])),
   `lm beta (hp)` = identical(extra_value(lm_txt, "β (standardized), hp"), unbounded2(beta_ref[["scale(hp)"]])),
-  `Student R2` = identical(extra_value(t_txt, "R²"), apa2(t2 / (t2 + unname(st$parameter)))),
   `Student eta2` = identical(extra_value(t_txt, "η²"), apa2(t2 / (t2 + unname(st$parameter)))),
   `Pearson R2` = identical(extra_value(p_txt, "R²"), apa2(r2)),
-  `Pearson adjusted R2` = identical(extra_value(p_txt, "adjusted R²"),
-                                    apa2(1 - (1 - r2) * (nrow(mt) - 1) / (nrow(mt) - 2))),
-  `one-way R2` = identical(extra_value(o_txt, "R²"), apa2(ssb / sst)),
+  `one-way eta2` = identical(extra_value(o_txt, "η²"), apa2(ssb / sst)),
   `one-way omega2` = identical(extra_value(o_txt, "ω²"),
                                apa2((ssb - aov1[1L, "Df"] * aov1[2L, "Mean Sq"]) / (sst + aov1[2L, "Mean Sq"]))),
   `factorial partial eta2 (supp)` = grepl(apa2(dr["supp", "Sum of Sq"] / (dr["supp", "Sum of Sq"] + sse)), f_txt, fixed = TRUE),

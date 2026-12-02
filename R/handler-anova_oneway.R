@@ -38,7 +38,7 @@ register_anova_oneway <- function() {
     # Omega squared is negative when F < 1, unlike eta squared (ADR 0022).
     domains = list(eta2 = c(-1, 1)),
     extras = list(
-      r2 = appendix_extra("R\u00b2", function(s, answers, digits) {
+      eta2 = appendix_extra("\u03b7\u00b2", function(s, answers, digits) {
         oneway_effect_sizes(s)[["eta2"]]
       }, TRUE),
       omega2 = appendix_extra("\u03c9\u00b2", function(s, answers, digits) {

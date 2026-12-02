@@ -52,12 +52,16 @@ itself keeps full precision.}
 \item{threshold}{Passed to \code{\link[=sufficient_stats]{sufficient_stats()}} when it is called here.}
 
 \item{extra}{Names of further numbers to add after block D, or \code{"all"}. They are
-quantities of the test that APA style does not ask for and that the stored summaries
-determine: the R-squared family (\code{"r2"}, \code{"adj_r2"}, \code{"eta2"}, \code{"omega2"},
-\code{"partial_eta2"}, \code{"partial_omega2"}), the F of each mediation model, or \code{"beta"} for
-the standardized coefficients of a regression. \code{coverage_table()} lists them per test
-(column \code{extras}). A name the test does not offer is an error that lists the ones it
-does. The default adds nothing, and the rest of the appendix does not change.}
+statistics conventionally reported for the test, beyond what APA style asks for, that
+the stored summaries determine: \code{"eta2"} and \code{"omega2"} for an independent t test or a
+one-way ANOVA, \code{"partial_eta2"} and \code{"partial_omega2"} for a factorial ANOVA, \code{"r2"} for
+a Pearson correlation, the R-squared and F of each mediation model, or \code{"beta"} for the
+standardized coefficients of a regression. Paired and one-sample t tests offer none.
+This can be narrower than what \code{\link[=check_reported]{check_reported()}} accepts: a paper may print, say, an
+eta squared for a paired t test and it can still be checked, but it is not offered here.
+\code{coverage_table()} lists the extras per test (column \code{extras}). A name the test does
+not offer is an error that lists the ones it does. The default adds nothing, and the rest
+of the appendix does not change.}
 }
 \value{
 A character vector of markdown lines, class \code{reprokit_appendix}. Refuses with an

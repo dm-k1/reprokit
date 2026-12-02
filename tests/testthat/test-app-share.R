@@ -249,8 +249,10 @@ test_that("the extras offered are the ones the registry declares, with coverage 
                        info = handler)
     }
   }
-  s <- example_stats("t_paired")
-  expect_identical(names(appendix_extra_choices(s)), c("eta2", "R²", "omega2"))
+  expect_identical(names(appendix_extra_choices(example_stats("t_independent"))),
+                   c("eta2", "omega2"))
+  expect_length(appendix_extra_choices(example_stats("t_paired")), 0L)
+  expect_length(appendix_extra_choices(example_stats("t_one_sample")), 0L)
   expect_length(appendix_extra_choices(example_stats("chisq_independence")), 0L)
 })
 
@@ -283,7 +285,7 @@ test_that("the extras are checkboxes beside the choices, hidden when there are n
   ))
   expect_match(html, "id=\"s-extra\"", fixed = TRUE)
   expect_match(html, words$extras_label, fixed = TRUE)
-  expect_equal(lengths(regmatches(html, gregexpr("type=\"checkbox\"", html))), 3L)
+  expect_equal(lengths(regmatches(html, gregexpr("type=\"checkbox\"", html))), 2L)
   # A test that offers no extras shows no box, and no label.
   none <- as.character(appendix_choice_inputs(
     NS("s"), "chisq_independence", appendix_choice_specs("chisq_independence"), words,
@@ -291,6 +293,13 @@ test_that("the extras are checkboxes beside the choices, hidden when there are n
   ))
   expect_false(grepl("s-extra", none, fixed = TRUE))
   expect_false(grepl(words$extras_label, none, fixed = TRUE))
+  # Paired t: no extras and no choices (the label never appears).
+  paired <- as.character(appendix_choice_inputs(
+    NS("s"), "t_paired", appendix_choice_specs("t_paired"), words,
+    appendix_extra_choices(example_stats("t_paired"))
+  ))
+  expect_false(grepl("s-extra", paired, fixed = TRUE))
+  expect_false(grepl(words$extras_label, paired, fixed = TRUE))
   # A test with extras but no choices still shows the extras.
   lm_html <- as.character(appendix_choice_inputs(
     NS("s"), "lm_multiple", list(), words,

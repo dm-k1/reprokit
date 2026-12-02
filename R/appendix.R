@@ -51,12 +51,16 @@
 #'   itself keeps full precision.
 #' @param threshold Passed to [sufficient_stats()] when it is called here.
 #' @param extra Names of further numbers to add after block D, or `"all"`. They are
-#'   quantities of the test that APA style does not ask for and that the stored summaries
-#'   determine: the R-squared family (`"r2"`, `"adj_r2"`, `"eta2"`, `"omega2"`,
-#'   `"partial_eta2"`, `"partial_omega2"`), the F of each mediation model, or `"beta"` for
-#'   the standardized coefficients of a regression. `coverage_table()` lists them per test
-#'   (column `extras`). A name the test does not offer is an error that lists the ones it
-#'   does. The default adds nothing, and the rest of the appendix does not change.
+#'   statistics conventionally reported for the test, beyond what APA style asks for, that
+#'   the stored summaries determine: `"eta2"` and `"omega2"` for an independent t test or a
+#'   one-way ANOVA, `"partial_eta2"` and `"partial_omega2"` for a factorial ANOVA, `"r2"` for
+#'   a Pearson correlation, the R-squared and F of each mediation model, or `"beta"` for the
+#'   standardized coefficients of a regression. Paired and one-sample t tests offer none.
+#'   This can be narrower than what [check_reported()] accepts: a paper may print, say, an
+#'   eta squared for a paired t test and it can still be checked, but it is not offered here.
+#'   `coverage_table()` lists the extras per test (column `extras`). A name the test does
+#'   not offer is an error that lists the ones it does. The default adds nothing, and the rest
+#'   of the appendix does not change.
 #' @return A character vector of markdown lines, class `reprokit_appendix`. Refuses with an
 #'   error of class `reprokit_impossible` when summaries do not suffice.
 #' @export

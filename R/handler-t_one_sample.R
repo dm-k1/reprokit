@@ -23,7 +23,7 @@ register_t_one_sample <- function() {
     sufficient = c("n", "m", "sd"),
     domains = list(eta2 = c(-1, 1)),
     choices = "test value mu (default 0)",
-    extras = t_extras(),
+    extras = list(),
     relations = t_one_sample_relations,
     example = function() {
       list(x = extra ~ 1, args = list(data = base_data("sleep"), test = "one_sample", mu = 0.5))

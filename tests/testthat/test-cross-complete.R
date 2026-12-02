@@ -74,7 +74,8 @@ test_that("an honest Welch paper is not held to Student df", {
 test_that("the coverage table lists the extras from the registry", {
   tab <- coverage_table()
   expect_true("extras" %in% names(tab))
-  expect_match(tab$extras[tab$test == "Pearson correlation test"], "adjusted R")
+  expect_match(tab$extras[tab$test == "Pearson correlation test"], "R²")
+  expect_false(grepl("adjusted", tab$extras[tab$test == "Pearson correlation test"]))
 })
 
 test_that("appendix extras: names, 'all', formatting and the invalid-name error", {
@@ -87,7 +88,8 @@ test_that("appendix extras: names, 'all', formatting and the invalid-name error"
   expect_false(grepl("0.75", sub(".*Additional numbers", "", txt), fixed = TRUE))
   err <- tryCatch(appendix(s, sharing_reason = "r", extra = "nope"), error = function(e) e)
   expect_s3_class(err, "reprokit_error_input")
-  expect_match(conditionMessage(err), "Valid extras: `r2`, `adj_r2`", fixed = TRUE)
+  expect_match(conditionMessage(err), "Valid extras: `r2`, or \"all\".", fixed = TRUE)
+  expect_error(appendix(s, sharing_reason = "r", extra = "adj_r2"), class = "reprokit_error_input")
   expect_error(appendix(sufficient_stats(chisq.test(table(mtcars$am, mtcars$vs))),
                         sharing_reason = "r", extra = "r2"), class = "reprokit_error_input")
 })
@@ -113,4 +115,28 @@ test_that("every handler with extras prints them under 'all'", {
   txt <- paste(appendix(f, sharing_reason = "r", extra = "all", choices = list(ss_type = "III")),
                collapse = "\n")
   expect_match(txt, "partial \u03b7\u00b2", fixed = TRUE)
+})
+
+test_that("paired and one-sample t offer no extras, though check_reported() accepts eta2", {
+  paired <- sufficient_stats(Pair(extra[group == 1], extra[group == 2]) ~ 1,
+                             data = sleep, test = "paired")
+  one <- sufficient_stats(extra ~ 1, data = sleep, test = "one_sample")
+  for (s in list(paired, one)) {
+    expect_error(appendix(s, sharing_reason = "r", extra = "eta2"),
+                 class = "reprokit_error_input")
+    expect_identical(appendix(s, sharing_reason = "r", extra = "all"),
+                     appendix(s, sharing_reason = "r"))
+  }
+  tab <- coverage_table()
+  expect_true(all(tab$extras[tab$test %in% c(paired$analysis, one$analysis)] == "\u2014"))
+  expect_true("eta2" %in% reprokit:::applicable_quantities(reprokit:::get_handler("t_paired")))
+})
+
+test_that("the extras offered are the conventional ones per test", {
+  offered <- function(handler) names(reprokit:::get_handler(handler)$extras)
+  expect_identical(offered("t_independent"), c("eta2", "omega2"))
+  expect_identical(offered("anova_oneway"), c("eta2", "omega2"))
+  expect_identical(offered("cor_pearson"), "r2")
+  expect_length(offered("t_paired"), 0L)
+  expect_length(offered("t_one_sample"), 0L)
 })

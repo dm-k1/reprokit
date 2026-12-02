@@ -48,11 +48,13 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
   route). A formula with `data` and `test` still works for any covered test.
 * `appendix(x, ..., extra = character())` adds a section of further numbers, computed
   from the stored summaries and formatted as APA asks: pass names, or `"all"`. The
-  R squared family where the test has one (eta squared, omega squared, R squared,
-  adjusted R squared, partial effect sizes, per-model R squared and F of a mediation)
-  and standardized betas for a regression. Invalid names are an input error that lists
-  the valid extras; the default appendix is unchanged. `coverage_table()` has an
-  `extras` column.
+  statistics conventionally reported for the test (eta squared and omega squared for an
+  independent t test or one-way ANOVA, R squared for a Pearson correlation, partial
+  effect sizes for a factorial ANOVA, per-model R squared and F of a mediation, and
+  standardized betas for a regression). Paired and one-sample t tests offer none, though
+  `check_reported()` still checks any of these quantities. Invalid names are an input error
+  that lists the valid extras; the default appendix is unchanged. `coverage_table()` has
+  an `extras` column.
 * Given a model or a test result, `appendix()` prints the numbers the model itself holds
   (`summary()` of the `lm`, the `aov` table, the `htest` fields). Each is also
   recomputed from the stored summaries; a fit that differs by more than the round-trip

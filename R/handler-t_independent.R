@@ -36,7 +36,7 @@ register_t_independent <- function() {
     domains = list(eta2 = c(-1, 1)),
     sufficient = c("n", "m", "sd"),
     per_cell = c("n", "m", "sd"),
-    extras = t_extras(),
+    extras = t_independent_extras(),
     relations = t_independent_relations(),
     example = function() {
       list(x = extra ~ group, args = list(data = base_data("sleep"), test = "welch"))
@@ -212,9 +212,10 @@ t_zero_stationary <- function(what) {
   }
 }
 
-# Appendix extras of the t tests: the R squared family from t and df, which every t test
-# stores (reproduce() gives both).
-t_extras <- function() {
+# Appendix extras of the independent t test: eta squared and omega squared from t and df
+# (reproduce() gives both). The paired and one-sample tests offer none: there the same
+# formula is a partial eta squared, and the conventional effect size is d.
+t_independent_extras <- function() {
   from_t <- function(fn) {
     function(s, answers, digits) {
       r <- source_reproduce(s)
@@ -222,9 +223,7 @@ t_extras <- function() {
     }
   }
   list(
-    # For a t test eta squared and R squared are the same number; eta squared comes first.
     eta2 = appendix_extra("\u03b7\u00b2", from_t(function(t2, df) t2 / (t2 + df)), TRUE),
-    r2 = appendix_extra("R\u00b2", from_t(function(t2, df) t2 / (t2 + df)), TRUE),
     omega2 = appendix_extra("\u03c9\u00b2", from_t(function(t2, df) (t2 - 1) / (t2 + df + 1)), TRUE)
   )
 }

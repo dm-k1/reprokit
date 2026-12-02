@@ -27,9 +27,6 @@ register_cor_pearson <- function() {
     extras = list(
       r2 = appendix_extra("R\u00b2", function(s, answers, digits) {
         source_reproduce(s)[["r"]]^2
-      }, TRUE),
-      adj_r2 = appendix_extra("adjusted R\u00b2", function(s, answers, digits) {
-        1 - (1 - source_reproduce(s)[["r"]]^2) * (s$stats$n - 1) / (s$stats$n - 2)
       }, TRUE)
     ),
     relations = cor_pearson_relations(),

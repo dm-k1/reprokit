@@ -151,7 +151,7 @@ register_handler <- function(name, family, analysis, verdict, needs, catch = NA_
     is.null(labels) || (is.character(labels) && !is.null(names(labels))),
     is.null(appendix_table) || is.function(appendix_table),
     is.null(appendix_effects) || is.function(appendix_effects),
-    is.null(extras) || (is.list(extras) && !is.null(names(extras)) &&
+    is.null(extras) || (is.list(extras) && (length(extras) == 0L || !is.null(names(extras))) &&
                           all(vapply(extras, is_appendix_extra, logical(1)))),
     is.null(additions) || (is.list(additions) && !is.null(names(additions)) &&
                              all(vapply(additions, function(a) is.list(a) && !is.null(a$why),
