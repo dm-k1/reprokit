@@ -52,10 +52,10 @@ roundtrip_variants <- function(h, answers) {
   # relations to the adjusted variant would make f_from_r2 un-adjust a plain value and flag
   # a correct appendix.
   regression <- h$name %in% c("lm_simple", "lm_multiple", "lm_moderation", "mediation_simple")
-  # The same holds for the one-way ANOVA: it prints eta squared next to the convention's
-  # effect size (omega squared), and restricting the eta squared relation to omega squared
-  # would flag the correct eta squared.
-  no_convention <- regression || identical(h$name, "anova_oneway")
+  # The one-way ANOVA with omega squared as its convention prints eta squared next to it:
+  # restricting the eta squared relation to omega squared would flag the correct eta squared.
+  no_convention <- regression ||
+    (identical(h$name, "anova_oneway") && identical(unname(answers$convention), "omega2"))
   kinds <- c("tail", "level", if (!no_convention) "convention")
   codes <- unlist(answers[kinds])
   codes <- codes[!is.na(codes)]
