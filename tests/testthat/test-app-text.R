@@ -108,6 +108,15 @@ test_that("relations and quantities read as words", {
   expect_identical(checked_with_words("p_from_t:wt; t_from_b_se:wt"),
                    "p from t and df (wt); t from b and SE (wt)")
   expect_identical(quantity_label("b:wt"), "Coefficient (b), wt")
+  expect_identical(checked_with_words("p_from_t (via t_from_descriptives)"),
+                   "p from t and df, with t from n, M and SD")
+  expect_identical(
+    checked_with_words("p_from_chisq (via chisq_from_counts, df_from_dims)"),
+    paste("p from chi-squared and df, with chi-squared from the counts and",
+          "df from the table's shape")
+  )
+  expect_identical(checked_with_words("t_from_descriptives (needs r)"),
+                   "t recomputed from n, M and SD (needs r)")
 })
 
 test_that("every relation the worked examples use has words", {
@@ -117,9 +126,13 @@ test_that("every relation the worked examples use has words", {
     r <- check_numbers(id, parse_reported(ex$reported),
                        ex[intersect(names(ex), c("mu", "k", "effect"))])
     for (x in r$by_version) {
-      codes <- unlist(strsplit(check_view(x)$numbers$checked_against, "; "))
-      names <- sub(":.*$", "", sub(" .*$", "", codes))
-      missing <- c(missing, setdiff(names, names(app_store$text$relations)))
+      numbers <- check_view(x)$numbers
+      text <- c(numbers$checked_against, numbers$descriptives_against,
+                numbers$results_against)
+      # Every relation named, also inside "(via ...)" chains.
+      names <- unlist(regmatches(text, gregexpr("[a-z0-9]+(_[a-z0-9]+)*_(from|of)_[a-z0-9_]+",
+                                                text)))
+      missing <- c(missing, setdiff(sub(":.*$", "", names), names(app_store$text$relations)))
     }
   }
   expect_identical(setdiff(unique(missing), c("", NA)), character())

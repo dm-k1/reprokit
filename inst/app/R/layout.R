@@ -134,6 +134,8 @@ help_results <- function(words) {
   statuses <- txt("statuses")
   div(
     class = "help-section",
+    tags$h6(txt("check", "two_checks_title")),
+    p(txt("check", "two_checks_text")),
     tags$h6(words$statuses_title),
     tags$table(
       class = "table table-sm",

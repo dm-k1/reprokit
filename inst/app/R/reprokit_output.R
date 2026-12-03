@@ -193,14 +193,22 @@ check_known <- c("handler", "numbers", "level", "missing", "variants",
                  "relations", "implied", "implied_inputs", "checked", "notes",
                  "consistent")
 
+# The columns of the two checks of each number, per check: the outcome, the relations it was
+# checked against and the range they give.
+check_columns <- c("descriptives", "descriptives_against", "descriptives_range",
+                   "results", "results_against", "results_range")
+
 check_view <- function(x) {
-  numbers <- as_frame(get_field(x, "numbers"),
-                      c("quantity", "reported", "status", "checked_against"))
+  numbers <- as_frame(get_field(x, "numbers"), c("quantity", "reported", "status",
+                                                   "checked_against", check_columns))
   numbers$reported <- vapply(numbers$reported, as_text, character(1),
                              sep = ", ")
   numbers$status <- as.character(numbers$status)
-  numbers$checked_against <- vapply(numbers$checked_against, as_text,
-                                    character(1))
+  # The text columns: the two checks (outcome, relations used, derived range) are
+  # empty when reprokit has nothing to say, or is older than the two checks.
+  for (column in c("checked_against", check_columns)) {
+    numbers[[column]] <- vapply(numbers[[column]], as_text, character(1))
+  }
   missing <- as_frame(get_field(x, "missing"),
                       c("quantity", "would_reach_level", "implied_range",
                         "together"))

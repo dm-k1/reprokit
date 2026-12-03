@@ -85,6 +85,46 @@ status_badge <- function(status) {
   )
 }
 
+# The words, icon and colour of one check's outcome ("holds", "fails", ...); an empty or
+# unknown outcome reads "not checked".
+outcome_words <- function(outcome) {
+  known <- app_store$text$check$outcomes
+  if (is.na(outcome) || !nzchar(outcome)) return(known$none)
+  known[[outcome]] %||% list(label = code_words(outcome), icon = "minus", class = "secondary")
+}
+
+# One check of one number: a badge with the outcome and the reason in words, with the range
+# the other numbers give when it fails.
+check_cell <- function(outcome, against, range) {
+  info <- outcome_words(outcome)
+  reason <- check_reason(outcome, against, range)
+  tagList(
+    tags$span(class = paste0("badge status-badge text-bg-", info$class),
+              icon(info$icon), " ", info$label),
+    if (nzchar(reason)) tags$div(class = "check-reason", tags$small(reason))
+  )
+}
+
+# "p from t and df, with t from n, M and SD" and, for a failure, "gives 0.80 to 0.84".
+check_reason <- function(outcome, against, range) {
+  if (is.na(against) || !nzchar(against)) return("")
+  words <- if (identical(outcome, "not reproducible")) {
+    # "no convention tried reproduces it (d_from_t; d_from_descriptives)"
+    parts <- regmatches(against, regexec("^(.*) \\((.*)\\)$", against))[[1L]]
+    if (length(parts) == 3L) {
+      paste0(parts[[2L]], " (", checked_with_words(parts[[3L]]), ")")
+    } else {
+      against
+    }
+  } else {
+    checked_with_words(against)
+  }
+  if (identical(outcome, "fails") && !is.na(range) && nzchar(range)) {
+    words <- paste(words, txt("check", "gives"), range)
+  }
+  words
+}
+
 # The 0-3 coverage ladder with the current level highlighted.
 level_ladder <- function(level) {
   steps <- unlist(txt("levels"))

@@ -443,18 +443,19 @@ check_numbers_table <- function(numbers) {
     tags$table(
       class = "table table-sm numbers-table",
       tags$thead(tags$tr(lapply(
-        c(words$number, words$reported, words$status, words$meaning,
-          words$checked_with),
+        c(words$number, words$reported, words$descriptives, words$results),
         tags$th
       ))),
       tags$tbody(lapply(seq_len(nrow(numbers)), function(i) {
-        status <- numbers$status[i]
         tags$tr(
-          tags$td(quantity_label(numbers$quantity[i])),
+          # The overall status sits under the number, as a badge.
+          tags$td(quantity_label(numbers$quantity[i]), tags$br(),
+                  status_badge(numbers$status[i])),
           tags$td(numbers$reported[i]),
-          tags$td(status_badge(status)),
-          tags$td(status_words(status)$meaning %||% ""),
-          tags$td(tags$small(checked_with_words(numbers$checked_against[i])))
+          tags$td(check_cell(numbers$descriptives[i], numbers$descriptives_against[i],
+                             numbers$descriptives_range[i])),
+          tags$td(check_cell(numbers$results[i], numbers$results_against[i],
+                             numbers$results_range[i]))
         )
       }))
     )
