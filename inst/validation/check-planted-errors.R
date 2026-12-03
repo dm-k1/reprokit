@@ -1310,6 +1310,49 @@ mom_oracle <- function(p) {
   if (r2digits) target <- pmin(pmax(target, 0), 1)
   verdict(overlap(range(vals), target))
 }
+# The "all" subset checks every printed number together, so a planted value is only allowed when it also
+# fits the printed numbers that were left unchanged: b with t * se and with the CI midpoint, se with the
+# CI half-width (critical t at the paper's level and df), r2 with F and adjusted r2, and for mediation
+# the indirect effect a * b and c = c' + a * b. Plain interval arithmetic on the rounding intervals;
+# "miss" in any relation means the whole paper cannot be consistent, whatever the descriptives allow.
+mom_rel <- function(p) {
+  paper <- p$paper
+  mul <- function(a, b) range(c(a[1L] * b[1L], a[1L] * b[2L], a[2L] * b[1L], a[2L] * b[2L]))
+  out <- character()
+  if (p$type == "r2") {
+    r2 <- pmin(pmax(interval(paper$r2), 0), 1)
+    df1 <- as.numeric(paper$df1)
+    df2 <- as.numeric(paper$df2)
+    out[["f"]] <- overlap((r2 / df1) / ((1 - r2) / df2), interval(paper$f))
+    out[["adj_r2"]] <- overlap(1 - (1 - r2) * (as.numeric(paper$n) - 1) / df2, interval(paper$adj_r2))
+    return(out)
+  }
+  med <- p$cls == "mediation"
+  nm <- if (med) p$path else p$term
+  b <- interval(paper$b[[nm]])
+  se <- interval(paper$se[[nm]])
+  lo <- interval(paper$ci_lower[[nm]])
+  hi <- interval(paper$ci_upper[[nm]])
+  df <- as.numeric(if (med) paper$df[[nm]] else paper$df2)
+  tc <- stats::qt(1 - (1 - attr(paper, "level")) / 2, df)
+  out[["b_t_se"]] <- overlap(b, mul(interval(paper$t[[nm]]), se))
+  out[["b_ci_mid"]] <- overlap(b, c((lo[1L] + hi[1L]) / 2, (lo[2L] + hi[2L]) / 2))
+  out[["se_ci_half"]] <- overlap(se * tc, c((hi[1L] - lo[2L]) / 2, (hi[2L] - lo[1L]) / 2))
+  if (med) {
+    ab <- mul(interval(paper$b[["a"]]), interval(paper$b[["b"]]))
+    out[["indirect_ab"]] <- overlap(interval(paper$indirect), ab)
+    cp <- interval(paper$b[["c_prime"]])
+    out[["c_cprime_ab"]] <- overlap(interval(paper$b[["c"]]), c(cp[1L] + ab[1L], cp[2L] + ab[2L]))
+  }
+  out
+}
+mom_oracle_all <- function(p, desc) {
+  rel <- mom_rel(p)
+  why <- paste0("descriptives ", desc, "; ", paste0(names(rel), " ", rel, collapse = ", "))
+  v <- if ("miss" %in% rel) "detectable" else if (desc != "detectable" && "edge" %in% rel) "edge" else desc
+  attr(v, "why") <- why
+  v
+}
 mom_check <- function(p, sub) {
   paper <- p$paper
   if (sub == "all") keys <- names(paper) else keys <- if (p$type == "r2") "r2" else p$type
@@ -1330,8 +1373,10 @@ for (i in seq_len(n_mom)) {
     if (!is.null(planted)) break
   }
   if (is.null(planted)) next
-  oracle <- mom_oracle(planted)
+  oracle_desc <- mom_oracle(planted)
   for (sub in c("target", "all")) {
+    oracle <- if (sub == "all") mom_oracle_all(planted, oracle_desc) else oracle_desc
+    why <- if (sub == "all") attr(oracle, "why") else ""
     res <- mom_check(planted, sub)
     outcome <- if (inherits(res, "error")) "error" else if (!res$consistent) "flagged" else "not flagged"
     detail <- ""
@@ -1343,8 +1388,8 @@ for (i in seq_len(n_mom)) {
                        paste0(bad$quantity, " = ", bad$reported, collapse = ", "))
     }
     mom_rows[[length(mom_rows) + 1L]] <- data.frame(case = i, cls = cell$cls, type = cell$type,
-                                                   subset = sub, outcome = outcome, oracle = oracle,
-                                                   detail = detail)
+                                                   subset = sub, outcome = outcome, oracle = as.vector(oracle),
+                                                   detail = detail, why = why)
   }
 }
 mom_results <- do.call(rbind, mom_rows)
@@ -1359,11 +1404,11 @@ print(as.data.frame(table(oracle = mom_cov$oracle, outcome = mom_cov$outcome, su
 mom_errors <- sum(mom_results$outcome == "error")
 mom_false <- sum(mom_cov$oracle == "undetectable" & mom_cov$outcome == "flagged")
 if (mom_false > 0L) {
-  cat("first oracle-allowed numbers that were flagged (design, subset, planted quantity, flagged):\n")
-  shown <- utils::head(mom_cov[mom_cov$oracle == "undetectable" & mom_cov$outcome == "flagged", ], 5L)
+  cat("every oracle-allowed number that was flagged (design, subset, planted quantity, flagged; oracle detail):\n")
+  shown <- mom_cov[mom_cov$oracle == "undetectable" & mom_cov$outcome == "flagged", ]
   for (k in seq_len(nrow(shown))) {
     cat("  design ", shown$case[k], " (", shown$cls[k], "), subset ", shown$subset[k], ": ",
-        shown$detail[k], "\n", sep = "")
+        shown$detail[k], "\n    oracle: ", shown$why[k], "\n", sep = "")
   }
 }
 mom_likely <- mom_cov[mom_cov$oracle == "detectable", ]
