@@ -134,7 +134,7 @@ moment_lower <- function(r, source, strip, positional) {
     }
     low <- r[at]
     up <- r[at[, 2:1, drop = FALSE]]
-    number <- function(z) suppressWarnings(as.numeric(gsub("−", "-", trimws(as.character(z)))))
+    number <- function(z) suppressWarnings(as.numeric(gsub("\u2212", "-", trimws(as.character(z)))))
     both <- !reported_blank(low) & !reported_blank(up) & !is.na(number(low)) & !is.na(number(up))
     if (any(abs(number(low)[both] - number(up)[both]) > 1e-9)) {
       abort_input("`r` is not symmetric: a correlation differs above and below the diagonal.")
