@@ -1,0 +1,31 @@
+type: share
+title: "Where do students study?"
+field: "Environmental psychology"
+story: >
+  A university library offers three study areas: the library hall, the atrium and a
+  basement room. Do students use them equally often? The library logged which area
+  120 students picked when they entered with their ID card in one week of the exam
+  period. The team compares the counts with equal use using a chi-squared goodness-of-fit
+  test.
+reason_label: "Their reason for not sharing the raw data"
+scenario_reason: >
+  The log is tied to student ID cards, and the library's privacy rules let only
+  aggregated counts leave the building.
+file: study-rooms.csv
+codebook:
+  student: "anonymous visit code"
+  room: "Library, Atrium or Basement (the area picked)"
+analysis:
+  test: gof
+  version: gof
+  columns:
+    category: room
+expected_verdict: apa_suffices
+question: >
+  In Publish data, choose the test the story names, then pick this practice dataset and run it. Assume equal use of the three areas. Is the reason for not sharing a good one? Would
+  summary statistics be enough, and what would readers still lose?
+answer: >
+  Summary statistics suffice: the count per area and the expected proportions give the
+  test and its effect size, and every count is well above the safe minimum. The reason is a
+  good one: the log is tied to ID cards. Readers lose the day and time of each visit,
+  so patterns over the week stay hidden.

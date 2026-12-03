@@ -12,11 +12,16 @@ groups:
 * A published example has no `scenario_reason` and shows no reason box.
   Name it `check-00-*` to list it first.
 * `share-*.yml` (`type: share`): a fictional dataset in `data/`, made by
-  `data-raw/make-practice-data.R` in the package root. It is offered in Publish data under
-  "Practice dataset"; picking it selects the analysis in `analysis` (`test`,
-  `version`, `columns`). Step 3 stays empty: the reason box is the student's own.
-  `expected_verdict` must be the verdict of `reprokit::sufficient_stats()`;
-  a test checks it.
+  `data-raw/make-practice-data.R` in the package root. There is exactly one per
+  test in the Check Paper menu, numbered `share-01` to `share-12` in menu order. It is
+  offered in Publish data under "Practice dataset"; picking it selects the analysis in
+  `analysis` (`test`, `version`, `columns`, and `mu` where the test has one). Step 3 stays empty: the reason box is
+  the student's own. `expected_verdict` must be the verdict of
+  `reprokit::sufficient_stats()`; a test checks it.
+* Sizes: every group or cell has at least 20 rows (goodness of fit: at least 25 per
+  category), the total at least 60 (paired: 40 pairs), so the data pass the disclosure
+  check at a threshold of 10. `answer` is under 70 words and, when the verdict is not
+  `apa_suffices`, does not blame a small sample.
 
 Rules:
 

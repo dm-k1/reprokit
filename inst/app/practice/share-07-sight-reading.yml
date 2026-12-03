@@ -1,0 +1,35 @@
+type: share
+title: "Practice makes fluent"
+field: "Music psychology"
+story: >
+  How much does practice help musicians read music at sight? A study at a conservatoire
+  asked 80 music students how many hours a week they practise their main instrument,
+  then gave them an unseen piece to play. Judges scored the performance from 0 to 100.
+  The team predicts the sight-reading score from weekly practice hours with a simple
+  linear regression.
+reason_label: "Their reason for not sharing the raw data"
+scenario_reason: >
+  The conservatoire is small, and years of lessons together with a practice-hours figure
+  make some students easy to recognise. Students consented to the study but not to
+  publication of their scores.
+file: practice-sight-reading.csv
+codebook:
+  student: "participant code"
+  years_of_lessons: "years of music lessons (2 to 12)"
+  practice_hours: "hours of practice per week"
+  sight_reading: "judges' sight-reading score (0 to 100)"
+analysis:
+  test: lm_simple
+  version: lm_simple
+  columns:
+    outcome: sight_reading
+    predictor: practice_hours
+expected_verdict: apa_suffices
+question: >
+  In Publish data, choose the test the story names, then pick this practice dataset and run it. Predict the sight-reading score from practice hours. Is the reason for not sharing a
+  good one? Would summary statistics be enough, and what would readers still lose?
+answer: >
+  Summary statistics suffice: n, the means and the covariance of the predictor and the
+  outcome reproduce every number in the regression. The reason is a good one: students in
+  a small school are easy to recognise and did not consent. Readers lose the residuals,
+  so they cannot check linearity or influential students.

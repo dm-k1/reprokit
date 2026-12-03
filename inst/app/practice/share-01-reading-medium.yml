@@ -1,0 +1,34 @@
+type: share
+title: "Paper or screen?"
+field: "Educational psychology"
+story: >
+  Do students understand a text better on paper than on a screen? A university teaching
+  lab gave 60 undergraduates the same 1,200-word article, printed for half of them and
+  on a tablet for the other half (30 per condition, assigned at random). Afterwards each
+  answered 20 comprehension questions; the score is the number correct. The team compares
+  the two conditions with an independent-samples t test.
+reason_label: "Their reason for not sharing the raw data"
+scenario_reason: >
+  The lab's data manager says the file is messy and that tidying it for release would
+  take too long, so the authors would rather publish the paper alone.
+file: reading-medium.csv
+codebook:
+  student: "participant code"
+  medium: "Paper or Screen"
+  age: "age in years (18 to 26)"
+  comprehension: "number of comprehension questions answered correctly (0 to 20)"
+analysis:
+  test: independent
+  version: welch
+  columns:
+    outcome: comprehension
+    group: medium
+expected_verdict: apa_suffices
+question: >
+  In Publish data, choose the test the story names, then pick this practice dataset and run it. Is the reason for not sharing a good one? Would summary statistics be enough, and
+  what would readers still lose?
+answer: >
+  Summary statistics suffice: n, mean and SD per group give the t test, the effect size
+  and the interval. The reason is weak, though. Lack of time protects nobody, and the file
+  holds nothing sensitive, so the raw data should be shared. Readers lose the individual
+  scores, so outliers and the shape of the distribution stay hidden.

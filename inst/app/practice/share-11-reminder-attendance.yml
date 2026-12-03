@@ -1,0 +1,32 @@
+type: share
+title: "Don't forget tutorial"
+field: "Educational psychology"
+story: >
+  Do reminder texts get students to turn up? In a statistics course, 160 students were
+  split at random into two groups of 80. One group got a text message the evening before
+  a tutorial, the other nothing. The team noted who attended that tutorial and
+  compares the two groups with a chi-squared test of independence.
+reason_label: "Their reason for not sharing the raw data"
+scenario_reason: >
+  The authors consider the file too plain and too specific for anyone to reuse, so they
+  would rather not spend time posting it.
+file: reminder-attendance.csv
+codebook:
+  student: "participant code"
+  reminder: "No reminder or Reminder text"
+  attendance: "Attended or Missed (the tutorial after the message)"
+analysis:
+  test: chisq
+  version: chisq
+  columns:
+    row: reminder
+    col: attendance
+expected_verdict: apa_suffices
+question: >
+  In Publish data, choose the test the story names, then pick this practice dataset and run it. Is the reason for not sharing a good one? Would summary statistics be enough, and
+  what would readers still lose?
+answer: >
+  Summary statistics suffice: the two-by-two table of counts gives the test and the
+  effect size, and no cell is small. The reason is weak: a file of two columns with
+  nothing sensitive in it should simply be shared. Counts alone lose which students
+  attended, so nobody can link attendance to other course records.

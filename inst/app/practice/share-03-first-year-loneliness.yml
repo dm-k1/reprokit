@@ -1,0 +1,34 @@
+type: share
+title: "Far from home"
+field: "Social psychology"
+story: >
+  Do first-year students feel lonelier than the scale's neutral point? A university
+  counselling service sent a short loneliness questionnaire to 48 first-year students in
+  their second month. Each item is answered from 1 to 7 and the score is the mean of the
+  items, so 4 is the midpoint. The team compares the average score with 4 using a
+  one-sample t test.
+reason_label: "Their reason for not sharing the raw data"
+scenario_reason: >
+  Students answered on the promise that nobody outside the research team would see
+  individual responses, and the ethics approval says the same. The file also holds
+  age, which is close to a quasi-identifier in one small cohort.
+file: first-year-loneliness.csv
+codebook:
+  student: "participant code"
+  age: "age in years (18 to 22)"
+  loneliness: "mean loneliness score (1 to 7; 4 is the scale midpoint)"
+analysis:
+  test: one_sample
+  version: one_sample
+  mu: 4
+  columns:
+    outcome: loneliness
+expected_verdict: apa_suffices
+question: >
+  In Publish data, choose the test the story names, then pick this practice dataset and run it. Use 4 as the test value. Is the reason for not sharing a good one? Would summary
+  statistics be enough, and what would readers still lose?
+answer: >
+  Summary statistics suffice: n, mean and SD give the t test, the effect size and the
+  interval. The reason is a good one, because the students were promised that individual
+  answers stay private. Readers lose the distribution of scores, so floor or ceiling
+  effects and skew cannot be judged.

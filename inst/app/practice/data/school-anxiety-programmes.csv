@@ -1,46 +1,76 @@
 "pupil","programme","age","anxiety_before","anxiety_after"
-"P01","CBT group",13,30,30
-"P02","CBT group",14,32,32
-"P03","CBT group",15,33,17
-"P04","CBT group",14,35,30
-"P05","CBT group",15,35,31
-"P06","CBT group",15,24,26
-"P07","CBT group",15,23,34
-"P08","CBT group",12,39,25
-"P09","CBT group",13,25,21
-"P10","CBT group",12,20,25
-"P11","CBT group",15,20,34
-"P12","CBT group",15,33,29
-"P13","CBT group",12,26,18
-"P14","CBT group",14,36,25
-"P15","CBT group",12,43,10
-"P16","Mindfulness",15,42,19
-"P17","Mindfulness",13,23,30
-"P18","Mindfulness",13,48,25
-"P19","Mindfulness",13,37,27
-"P20","Mindfulness",14,31,29
-"P21","Mindfulness",13,34,35
-"P22","Mindfulness",15,28,26
-"P23","Mindfulness",14,28,15
-"P24","Mindfulness",12,26,25
-"P25","Mindfulness",13,34,27
-"P26","Mindfulness",14,51,19
-"P27","Mindfulness",14,27,33
-"P28","Mindfulness",14,40,25
-"P29","Mindfulness",13,38,39
-"P30","Mindfulness",15,34,25
-"P31","Waiting list",13,26,29
-"P32","Waiting list",12,41,27
-"P33","Waiting list",13,45,43
-"P34","Waiting list",14,27,27
-"P35","Waiting list",15,37,25
-"P36","Waiting list",12,26,33
-"P37","Waiting list",15,38,36
-"P38","Waiting list",15,28,28
-"P39","Waiting list",12,27,35
-"P40","Waiting list",12,35,23
-"P41","Waiting list",14,32,24
-"P42","Waiting list",14,40,28
-"P43","Waiting list",12,36,33
-"P44","Waiting list",13,34,36
-"P45","Waiting list",13,42,37
+"P01","CBT group",15,29,32
+"P02","CBT group",13,30,23
+"P03","CBT group",13,30,24
+"P04","CBT group",14,37,7
+"P05","CBT group",15,30,26
+"P06","CBT group",12,34,27
+"P07","CBT group",12,37,29
+"P08","CBT group",13,39,32
+"P09","CBT group",14,33,20
+"P10","CBT group",15,32,24
+"P11","CBT group",14,33,39
+"P12","CBT group",15,19,23
+"P13","CBT group",13,20,21
+"P14","CBT group",14,30,30
+"P15","CBT group",13,30,30
+"P16","CBT group",15,39,26
+"P17","CBT group",15,43,14
+"P18","CBT group",13,35,34
+"P19","CBT group",14,25,27
+"P20","CBT group",15,42,34
+"P21","CBT group",12,27,28
+"P22","CBT group",13,34,24
+"P23","CBT group",12,33,21
+"P24","CBT group",14,33,17
+"P25","CBT group",12,20,24
+"P26","Mindfulness",12,26,22
+"P27","Mindfulness",12,35,37
+"P28","Mindfulness",13,33,29
+"P29","Mindfulness",13,37,32
+"P30","Mindfulness",14,28,38
+"P31","Mindfulness",14,44,22
+"P32","Mindfulness",12,42,11
+"P33","Mindfulness",14,45,27
+"P34","Mindfulness",15,29,28
+"P35","Mindfulness",15,17,25
+"P36","Mindfulness",14,34,43
+"P37","Mindfulness",14,31,24
+"P38","Mindfulness",12,48,35
+"P39","Mindfulness",12,25,22
+"P40","Mindfulness",13,34,18
+"P41","Mindfulness",13,53,17
+"P42","Mindfulness",14,38,33
+"P43","Mindfulness",14,26,24
+"P44","Mindfulness",14,30,36
+"P45","Mindfulness",12,18,21
+"P46","Mindfulness",15,37,37
+"P47","Mindfulness",14,28,26
+"P48","Mindfulness",15,40,25
+"P49","Mindfulness",15,41,16
+"P50","Mindfulness",14,31,27
+"P51","Waiting list",15,31,28
+"P52","Waiting list",12,27,44
+"P53","Waiting list",14,28,30
+"P54","Waiting list",15,22,34
+"P55","Waiting list",15,25,41
+"P56","Waiting list",13,30,34
+"P57","Waiting list",13,36,25
+"P58","Waiting list",14,26,18
+"P59","Waiting list",13,24,37
+"P60","Waiting list",15,30,16
+"P61","Waiting list",14,43,36
+"P62","Waiting list",13,29,27
+"P63","Waiting list",15,37,30
+"P64","Waiting list",12,43,37
+"P65","Waiting list",15,48,29
+"P66","Waiting list",12,41,25
+"P67","Waiting list",13,18,45
+"P68","Waiting list",13,31,21
+"P69","Waiting list",13,40,42
+"P70","Waiting list",12,39,33
+"P71","Waiting list",12,31,29
+"P72","Waiting list",14,34,42
+"P73","Waiting list",15,38,39
+"P74","Waiting list",13,34,33
+"P75","Waiting list",12,38,44
