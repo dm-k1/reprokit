@@ -201,3 +201,34 @@ test_that("the inconsistency caveat prints only when a number is inconsistent", 
   expect_true(any(bad$numbers$status == "inconsistent"))
   expect_true(any(grepl("An inconsistency shows", capture.output(print(bad)))))
 })
+
+test_that("the smallest joint set is the one a search over every combination finds", {
+  reference <- function(handler, reported, level, candidates) {
+    for (size in seq_len(min(4L, length(candidates)))[-1L]) {
+      sets <- utils::combn(candidates, size, simplify = FALSE)
+      reached <- vapply(sets, function(set) coverage_level(handler, c(reported, set)), integer(1))
+      if (any(reached > level)) {
+        best <- which(reached == max(reached))[1L]
+        return(list(set = sets[[best]], level = reached[[best]]))
+      }
+    }
+    NULL
+  }
+  set.seed(7)
+  for (name in handlers()) {
+    h <- get_handler(name)
+    named <- unlist(lapply(h$relations, function(r) c(r$inputs, r$output)))
+    pool <- unique(c(h$apa, h$sufficient, named))
+    for (i in 1:15) {
+      reported <- sample(pool, sample(0:min(4L, length(pool)), 1L))
+      level <- coverage_level(h, reported)
+      candidates <- setdiff(union(h$apa, h$sufficient), reported)
+      candidates <- c(intersect(h$sufficient, candidates), setdiff(candidates, h$sufficient))
+      # missing_numbers() asks for a joint set only when no single candidate raises the level
+      alone <- vapply(candidates, function(q) coverage_level(h, c(reported, q)), integer(1))
+      if (any(alone > level)) next
+      expect_identical(smallest_joint_set(h, reported, level, candidates),
+                       reference(h, reported, level, candidates))
+    }
+  }
+})

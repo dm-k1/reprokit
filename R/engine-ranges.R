@@ -917,9 +917,9 @@ missing_numbers <- function(handler, reported_names, level, implied) {
     }))
   }
   candidates <- setdiff(candidates, reported_names)
-  reach <- vapply(candidates, function(quantity) {
-    coverage_level(handler, c(reported_names, quantity))
-  }, integer(1))
+  plan <- coverage_plan(handler, reported_names, candidates)
+  alone <- matrix(seq_along(candidates), nrow = 1L)
+  reach <- stats::setNames(coverage_levels(plan, alone), candidates)
   singles <- candidates[reach > level]
   rows <- data.frame(
     quantity = singles,
@@ -944,18 +944,82 @@ missing_numbers <- function(handler, reported_names, level, implied) {
 }
 
 # The smallest set of candidates that raises the level together (sizes 2 to 4), or NULL.
+# The level of the reported names plus a set is the highest level among the "needs" it
+# completes (coverage_plan), so the sets that raise it are exactly the needs above `level`
+# and their supersets. Sizes are tried in order, so the smallest raising set is a need
+# itself; among those the highest level wins, then the first that utils::combn() would
+# list (the positions in `candidates` compared in order).
 smallest_joint_set <- function(handler, reported_names, level, candidates) {
+  plan <- coverage_plan(handler, reported_names, candidates)
+  sizes <- lengths(plan$needs)
+  # Needs of 0 or 1 names are left out: one of them raising the level means a single
+  # candidate raises it (or the level is already higher), and missing_numbers() only
+  # calls this when no single candidate does.
+  raising <- plan$weights > level & sizes >= 2L
   for (size in seq_len(min(4L, length(candidates)))[-1L]) {
-    sets <- utils::combn(candidates, size, simplify = FALSE)
-    reached <- vapply(sets, function(set) {
-      coverage_level(handler, c(reported_names, set))
-    }, integer(1))
-    if (any(reached > level)) {
-      best <- which(reached == max(reached))[1L]
-      return(list(set = sets[[best]], level = reached[[best]]))
-    }
+    here <- which(raising & sizes == size)
+    if (length(here) == 0L) next
+    top <- here[plan$weights[here] == max(plan$weights[here])]
+    positions <- do.call(rbind, plan$needs[top])
+    first <- top[do.call(order, as.data.frame(positions))[1L]]
+    return(list(set = candidates[plan$needs[[first]]], level = plan$weights[first]))
   }
   NULL
+}
+
+# What coverage_level() needs, worked out once for a list of candidate quantities: the
+# "needs", each the candidates (as sorted positions) that a relation, or the handler's
+# sufficient set, still lacks beyond the reported names, with the level reached when they
+# are all there (3 for the sufficient set, 2 for a relation whose output is a statistic
+# and one of whose inputs is a descriptive, else 1). A need that contains a name which is
+# no candidate can never be met and is dropped; needs that are equal are merged, keeping
+# the highest level.
+coverage_plan <- function(handler, reported_names, candidates) {
+  keys <- character()
+  needs <- list()
+  weights <- integer()
+  add <- function(required, weight) {
+    absent <- unique(required[!required %in% reported_names])
+    where <- match(absent, candidates)
+    if (anyNA(where)) return(invisible())
+    need <- sort(where)
+    key <- paste(need, collapse = ",")
+    at <- match(key, keys)
+    if (is.na(at)) {
+      keys <<- c(keys, key)
+      needs <<- c(needs, list(need))
+      weights <<- c(weights, weight)
+    } else if (weight > weights[at]) {
+      weights[at] <<- weight
+    }
+  }
+  if (!is.null(handler$sufficient)) add(handler$sufficient, 3L)
+  stat_out <- statistic_quantities()
+  descriptive <- descriptive_quantities()
+  for (rel in handler$relations) {
+    add(c(rel$inputs, rel$output),
+        if (rel$output %in% stat_out && any(rel$inputs %in% descriptive)) 2L else 1L)
+  }
+  list(n = length(candidates), needs = needs, weights = weights)
+}
+
+# The coverage level of the reported names plus each set of candidates (the columns of
+# `chosen`, positions in the plan's candidates): coverage_level() for all at once.
+coverage_levels <- function(plan, chosen) {
+  sets <- ncol(chosen)
+  size <- nrow(chosen)
+  if (sets == 0L) return(integer())
+  in_set <- matrix(FALSE, plan$n, sets)
+  in_set[cbind(as.vector(chosen), rep(seq_len(sets), each = size))] <- TRUE
+  levels <- integer(sets)
+  for (i in seq_along(plan$needs)) {
+    need <- plan$needs[[i]]
+    if (length(need) > size) next
+    ok <- rep(TRUE, sets)
+    for (position in need) ok <- ok & in_set[position, ]
+    levels <- pmax(levels, plan$weights[i] * ok)
+  }
+  levels
 }
 
 # The relations that can falsify, joined by the kinds of variant they share.
