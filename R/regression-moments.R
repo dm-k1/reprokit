@@ -35,10 +35,10 @@ lm_centred_fit <- function(sxx, sxy, tss, n, sum_w, m, y_mean) {
 
 # Every number of a regression from n, the means, the SDs and the correlation matrix `R`
 # (predictors first, the outcome last). Unweighted.
-moment_fit <- function(n, m, sd, R) {
+moment_fit <- function(n, m, sd, corr) {
   k <- length(m) - 1L
   x <- seq_len(k)
-  sscp <- (n - 1) * R * tcrossprod(sd)
+  sscp <- (n - 1) * corr * tcrossprod(sd)
   fit <- lm_centred_fit(sscp[x, x, drop = FALSE], sscp[x, k + 1L], sscp[k + 1L, k + 1L],
                         n, n, unname(m[x]), unname(m[[k + 1L]]))
   r2 <- fit$mss / (fit$mss + fit$rss)
@@ -77,17 +77,17 @@ moment_inputs <- function(spec) {
 # n, m, sd and R from named values (numbers) of the inputs.
 moment_unpack <- function(vals, spec) {
   v <- spec$vars
-  R <- diag(length(v))
+  corr <- diag(length(v))
   for (i in seq_along(v)[-1L]) {
-    for (j in seq_len(i - 1L)) R[i, j] <- R[j, i] <- vals[[moment_pair(spec, v[j], v[i])]]
+    for (j in seq_len(i - 1L)) corr[i, j] <- corr[j, i] <- vals[[moment_pair(spec, v[j], v[i])]]
   }
   list(n = vals$n, m = vapply(v, function(q) vals[[paste0("m:", q)]], numeric(1)),
-       sd = vapply(v, function(q) vals[[paste0("sd:", q)]], numeric(1)), R = R)
+       sd = vapply(v, function(q) vals[[paste0("sd:", q)]], numeric(1)), corr = corr)
 }
 
 # The value of one output at point values; NaN when the correlation matrix is singular.
 moment_value <- function(spec, kind, j, point) {
-  fit <- tryCatch(moment_fit(point$n, point$m, point$sd, point$R),
+  fit <- tryCatch(moment_fit(point$n, point$m, point$sd, point$corr),
                   error = function(e) NULL)
   if (is.null(fit)) return(NaN)
   out <- fit[[kind]]
@@ -101,11 +101,13 @@ iv_mul <- function(x, y) {
   p <- c(x[1L] * y[1L], x[1L] * y[2L], x[2L] * y[1L], x[2L] * y[2L])
   c(min(p), max(p))
 }
-iv_sum <- function(parts) c(sum(vapply(parts, `[`, numeric(1), 1L)),
-                            sum(vapply(parts, `[`, numeric(1), 2L)))
+iv_sum <- function(parts) {
+  c(sum(vapply(parts, `[`, numeric(1), 1L)), sum(vapply(parts, `[`, numeric(1), 2L)))
+}
 iv_clip <- function(x, lower, upper) c(max(lower, min(x[1L], upper)), min(upper, max(x[2L], lower)))
-iv_union <- function(parts) c(min(vapply(parts, `[`, numeric(1), 1L)),
-                              max(vapply(parts, `[`, numeric(1), 2L)))
+iv_union <- function(parts) {
+  c(min(vapply(parts, `[`, numeric(1), 1L)), max(vapply(parts, `[`, numeric(1), 2L)))
+}
 
 # The box --------------------------------------------------------------------------------
 
@@ -122,18 +124,18 @@ moment_box <- function(spec, intervals) {
   m <- lapply(paste0("m:", v), get)
   sd <- lapply(paste0("sd:", v), get)
   if (any(vapply(sd, function(b) !(b$lower > 0), logical(1)))) return(NULL)
-  Rlo <- Rhi <- diag(length(v))
+  r_lo <- r_hi <- diag(length(v))
   for (i in seq_along(v)[-1L]) {
     for (j in seq_len(i - 1L)) {
       b <- get(moment_pair(spec, v[j], v[i]))
       if (!(b$lower > -1 && b$upper < 1)) return(NULL)
-      Rlo[i, j] <- Rlo[j, i] <- b$lower
-      Rhi[i, j] <- Rhi[j, i] <- b$upper
+      r_lo[i, j] <- r_lo[j, i] <- b$lower
+      r_hi[i, j] <- r_hi[j, i] <- b$upper
     }
   }
   pick <- function(parts, side) vapply(parts, function(b) b[[side]], numeric(1))
   list(n = ns, k = k, mlo = pick(m, "lower"), mhi = pick(m, "upper"),
-       slo = pick(sd, "lower"), shi = pick(sd, "upper"), Rlo = Rlo, Rhi = Rhi)
+       slo = pick(sd, "lower"), shi = pick(sd, "upper"), r_lo = r_lo, r_hi = r_hi)
 }
 
 # Exact range for one predictor: the output is, for fixed n, a multilinear function of the
@@ -142,18 +144,18 @@ moment_box <- function(spec, intervals) {
 # smooth function over a box are at corners or at interior stationary points of its faces.
 # SE, R squared, F and the model p are functions of r^2 (stationary at 0), the intercept's SE
 # is a product of positive factors in (1 - r^2), m_x^2, SD_x and SD_y, each handled so.
-moment_range_one <- function(spec, kind, j, B) {
+moment_range_one <- function(spec, kind, j, bx) {
   zero <- function(lo, hi) if (lo < 0 && hi > 0) 0
-  axes <- list(mx = c(B$mlo[1L], B$mhi[1L], zero(B$mlo[1L], B$mhi[1L])),
-               my = c(B$mlo[2L], B$mhi[2L]), sx = c(B$slo[1L], B$shi[1L]),
-               sy = c(B$slo[2L], B$shi[2L]),
-               r = c(B$Rlo[1L, 2L], B$Rhi[1L, 2L], zero(B$Rlo[1L, 2L], B$Rhi[1L, 2L])),
-               n = B$n)
+  axes <- list(mx = c(bx$mlo[1L], bx$mhi[1L], zero(bx$mlo[1L], bx$mhi[1L])),
+               my = c(bx$mlo[2L], bx$mhi[2L]), sx = c(bx$slo[1L], bx$shi[1L]),
+               sy = c(bx$slo[2L], bx$shi[2L]),
+               r = c(bx$r_lo[1L, 2L], bx$r_hi[1L, 2L], zero(bx$r_lo[1L, 2L], bx$r_hi[1L, 2L])),
+               n = bx$n)
   grid <- do.call(expand.grid, c(axes, list(KEEP.OUT.ATTRS = FALSE)))
   values <- vapply(seq_len(nrow(grid)), function(i) {
     g <- grid[i, ]
     moment_value(spec, kind, j, list(n = g$n, m = c(g$mx, g$my), sd = c(g$sx, g$sy),
-                                     R = matrix(c(1, g$r, g$r, 1), 2L)))
+                                     corr = matrix(c(1, g$r, g$r, 1), 2L)))
   }, numeric(1))
   range(values)
 }
@@ -181,12 +183,12 @@ moment_range_one <- function(spec, kind, j, B) {
 
 # The extreme values of w1 beta1 + w2 beta2 over the box, for the corner weights `w`
 # (a list of c(w1, w2)).
-moment_two_sum <- function(w, B) {
+moment_two_sum <- function(w, bx) {
   ends <- function(lo, hi) unique(c(lo, hi))
-  a <- ends(B$Rlo[1L, 3L], B$Rhi[1L, 3L])
-  c2 <- ends(B$Rlo[2L, 3L], B$Rhi[2L, 3L])
-  rl <- B$Rlo[1L, 2L]
-  ru <- B$Rhi[1L, 2L]
+  a <- ends(bx$r_lo[1L, 3L], bx$r_hi[1L, 3L])
+  c2 <- ends(bx$r_lo[2L, 3L], bx$r_hi[2L, 3L])
+  rl <- bx$r_lo[1L, 2L]
+  ru <- bx$r_hi[1L, 2L]
   values <- unlist(lapply(w, function(wi) {
     unlist(lapply(a, function(av) {
       unlist(lapply(c2, function(cv) {
@@ -206,13 +208,13 @@ moment_two_sum <- function(w, B) {
   c(min(values), max(values))
 }
 
-moment_two_r2 <- function(B) {
-  al <- B$Rlo[1L, 3L]
-  au <- B$Rhi[1L, 3L]
-  cl <- B$Rlo[2L, 3L]
-  cu <- B$Rhi[2L, 3L]
-  rl <- B$Rlo[1L, 2L]
-  ru <- B$Rhi[1L, 2L]
+moment_two_r2 <- function(bx) {
+  al <- bx$r_lo[1L, 3L]
+  au <- bx$r_hi[1L, 3L]
+  cl <- bx$r_lo[2L, 3L]
+  cu <- bx$r_hi[2L, 3L]
+  rl <- bx$r_lo[1L, 2L]
+  ru <- bx$r_hi[1L, 2L]
   f <- function(a, c, r) (a^2 + c^2 - 2 * a * c * r) / (1 - r^2)
   corners <- expand.grid(a = c(al, au), c = c(cl, cu), r = c(rl, ru))
   values <- f(corners$a, corners$c, corners$r)
@@ -247,13 +249,13 @@ moment_two_r2 <- function(B) {
 # Everything else is interval arithmetic on beta = R^-1 r_y, R2 = r_y' beta (clipped to
 # [0, 1)), SEs and the intercept: sound, not tight. When rho >= 1, or Rm is not positive
 # definite, the range is not evaluable (NaN).
-moment_enclosure_parts <- function(B) {
-  k <- B$k
+moment_enclosure_parts <- function(bx) {
+  k <- bx$k
   x <- seq_len(k)
-  Rm <- (B$Rlo[x, x, drop = FALSE] + B$Rhi[x, x, drop = FALSE]) / 2
-  half <- (B$Rhi[x, x, drop = FALSE] - B$Rlo[x, x, drop = FALSE]) / 2
-  if (is.null(tryCatch(chol(Rm), error = function(e) NULL))) return(NULL)
-  inverse <- solve(Rm)
+  r_mid <- (bx$r_lo[x, x, drop = FALSE] + bx$r_hi[x, x, drop = FALSE]) / 2
+  half <- (bx$r_hi[x, x, drop = FALSE] - bx$r_lo[x, x, drop = FALSE]) / 2
+  if (is.null(tryCatch(chol(r_mid), error = function(e) NULL))) return(NULL)
+  inverse <- solve(r_mid)
   size <- norm(inverse, "I")
   d <- max(rowSums(half))
   rho <- size * d
@@ -263,55 +265,56 @@ moment_enclosure_parts <- function(B) {
   hi <- inverse + delta
   diag(lo) <- pmax(diag(lo), 0)
   entry <- function(i, j) c(lo[i, j], hi[i, j])
-  ry <- lapply(x, function(i) c(B$Rlo[i, k + 1L], B$Rhi[i, k + 1L]))
+  ry <- lapply(x, function(i) c(bx$r_lo[i, k + 1L], bx$r_hi[i, k + 1L]))
   beta <- lapply(x, function(i) iv_sum(lapply(x, function(j) iv_mul(entry(i, j), ry[[j]]))))
   r2 <- iv_clip(iv_sum(lapply(x, function(i) iv_mul(ry[[i]], beta[[i]]))), 0, 1)
   list(entry = entry, beta = beta, r2 = r2)
 }
 
 # The interval of w_i = m_i / SD_i over the box.
-moment_w <- function(B, i) {
-  p <- c(B$mlo[i] / B$slo[i], B$mlo[i] / B$shi[i], B$mhi[i] / B$slo[i], B$mhi[i] / B$shi[i])
+moment_w <- function(bx, i) {
+  p <- c(bx$mlo[i] / bx$slo[i], bx$mlo[i] / bx$shi[i], bx$mhi[i] / bx$slo[i], bx$mhi[i] / bx$shi[i])
   c(min(p), max(p))
 }
 
 # The pieces of the two-predictor case that are exact: R squared, the standardised
 # coefficients and the interval of sum_j w_j beta_j (for the intercept).
-moment_two_parts <- function(B) {
-  w1 <- unique(moment_w(B, 1L))
-  w2 <- unique(moment_w(B, 2L))
+moment_two_parts <- function(bx) {
+  w1 <- unique(moment_w(bx, 1L))
+  w2 <- unique(moment_w(bx, 2L))
   corners <- unlist(lapply(w1, function(a) lapply(w2, function(b) c(a, b))), recursive = FALSE)
-  list(r2 = moment_two_r2(B),
-       beta = list(moment_two_sum(list(c(1, 0)), B), moment_two_sum(list(c(0, 1)), B)),
-       sum = moment_two_sum(corners, B))
+  list(r2 = moment_two_r2(bx),
+       beta = list(moment_two_sum(list(c(1, 0)), bx), moment_two_sum(list(c(0, 1)), bx)),
+       sum = moment_two_sum(corners, bx))
 }
 
 # The enclosure's pieces plus the interval of sum_j w_j beta_j.
-moment_enclosure <- function(B) {
-  parts <- moment_enclosure_parts(B)
+moment_enclosure <- function(bx) {
+  parts <- moment_enclosure_parts(bx)
   if (is.null(parts)) return(NULL)
-  parts$sum <- iv_sum(lapply(seq_len(B$k), function(i) iv_mul(moment_w(B, i), parts$beta[[i]])))
+  parts$sum <- iv_sum(lapply(seq_len(bx$k), function(i) iv_mul(moment_w(bx, i), parts$beta[[i]])))
   parts
 }
 
 # Assemble one output from the parts for each whole n; the union over n is the range.
 # `parts` has r2, beta (per predictor), sum (the interval of sum_j w_j beta_j) and, for the
 # SEs only, entry(i, j), the interval of an entry of R^-1.
-moment_assemble <- function(kind, j, B, parts) {
-  k <- B$k
+moment_assemble <- function(kind, j, bx, parts) {
+  k <- bx$k
   y <- k + 1L
-  sy <- c(B$slo[y], B$shi[y])
-  scale <- function(i) iv_mul(sy, c(1 / B$shi[i], 1 / B$slo[i]))
+  sy <- c(bx$slo[y], bx$shi[y])
+  scale <- function(i) iv_mul(sy, c(1 / bx$shi[i], 1 / bx$slo[i]))
   one_n <- function(n) {
     rdf <- n - k - 1
     r2 <- parts$r2
     f <- (r2 / k) / ((1 - r2) / rdf)
-    switch(kind,
+    switch(
+      kind, # nolint: indentation_linter
       b = iv_mul(scale(j), parts$beta[[j]]),
       beta = parts$beta[[j]],
       b0 = {
         s <- iv_mul(sy, parts$sum)
-        c(B$mlo[y] - s[2L], B$mhi[y] - s[1L])
+        c(bx$mlo[y] - s[2L], bx$mhi[y] - s[1L])
       },
       r2 = r2,
       adj_r2 = 1 - (1 - r2) * (n - 1) / rdf,
@@ -324,29 +327,29 @@ moment_assemble <- function(kind, j, B, parts) {
       se0 = {
         q <- iv_sum(lapply(seq_len(k), function(i) {
           iv_sum(lapply(seq_len(k), function(l) {
-            iv_mul(iv_mul(moment_w(B, i), moment_w(B, l)), parts$entry(i, l))
+            iv_mul(iv_mul(moment_w(bx, i), moment_w(bx, l)), parts$entry(i, l))
           }))
         }))
-        var <- iv_mul(iv_mul(c(1 - r2[2L], 1 - r2[1L]), sy^2),
-                      (n - 1) / n + c(max(q[1L], 0), max(q[2L], 0)))
+        lead <- (n - 1) / n + c(max(q[1L], 0), max(q[2L], 0))
+        var <- iv_mul(iv_mul(c(1 - r2[2L], 1 - r2[1L]), sy^2), lead)
         sqrt(pmax(var, 0) / rdf)
       })
   }
-  iv_union(lapply(B$n, one_n))
+  iv_union(lapply(bx$n, one_n))
 }
 
 # The range of one output over the box: c(lower, upper), or c(NaN, NaN) when not evaluable.
 moment_range <- function(spec, kind, j, intervals) {
   none <- c(lower = NaN, upper = NaN)
-  B <- moment_box(spec, intervals)
-  if (is.null(B)) return(none)
-  out <- if (B$k == 1L) {
-    moment_range_one(spec, kind, j, B)
+  bx <- moment_box(spec, intervals)
+  if (is.null(bx)) return(none)
+  out <- if (bx$k == 1L) {
+    moment_range_one(spec, kind, j, bx)
   } else {
-    exact <- B$k == 2L && !kind %in% c("se", "se0")
-    parts <- if (exact) moment_two_parts(B) else moment_enclosure(B)
+    exact <- bx$k == 2L && !kind %in% c("se", "se0")
+    parts <- if (exact) moment_two_parts(bx) else moment_enclosure(bx)
     if (is.null(parts)) return(none)
-    moment_assemble(kind, j, B, parts)
+    moment_assemble(kind, j, bx, parts)
   }
   if (!all(is.finite(out))) return(none)
   c(lower = out[[1L]], upper = out[[2L]])
@@ -363,7 +366,9 @@ moment_relations <- function(spec, outputs) {
     kind <- outputs$kind[i]
     j <- if (is.na(outputs$j[i])) NULL else outputs$j[i]
     relation(
-      paste0(kind, "_from_moments:", outputs$name[i]), inputs, outputs$name[i],
+      paste0(kind, "_from_moments:", outputs$name[i]), # nolint: indentation_linter
+      inputs,
+      outputs$name[i],
       function(vals, variant) moment_value(spec, kind, j, moment_unpack(vals, spec)),
       falsifies = outputs$falsifies[i],
       range = function(intervals, variant) moment_range(spec, kind, j, intervals))
@@ -380,13 +385,13 @@ moment_outputs <- function(kinds, js, names, falsifies = TRUE) {
 # the model's R squared, adjusted R squared, F and p.
 moment_outputs_lm <- function(spec) {
   k <- length(spec$x)
+  model <- c("r2", "adj_r2", "f", "p_model")
   rbind(
-    moment_outputs("b", seq_len(k), paste0("b:", spec$x)),
+    moment_outputs("b", seq_len(k), paste0("b:", spec$x)), # nolint: indentation_linter
     moment_outputs("se", seq_len(k), paste0("se:", spec$x)),
     moment_outputs("beta", seq_len(k), paste0("beta:", spec$x), FALSE),
     moment_outputs(c("b0", "se0"), NA_integer_, c("b:(Intercept)", "se:(Intercept)")),
-    moment_outputs(c("r2", "adj_r2", "f", "p_model"), NA_integer_,
-                   c("r2", "adj_r2", "f", "p_model")))
+    moment_outputs(model, NA_integer_, model))
 }
 
 # The outputs of one of a mediation's regressions: b and SE of the coefficients, named by
@@ -394,11 +399,11 @@ moment_outputs_lm <- function(spec) {
 # the path of the model ("r2:a").
 moment_outputs_path <- function(spec, paths, model) {
   k <- length(spec$x)
+  fit <- c("r2", "f", "p_model")
   rbind(
-    moment_outputs("b", seq_len(k), paste0("b:", paths)),
+    moment_outputs("b", seq_len(k), paste0("b:", paths)), # nolint: indentation_linter
     moment_outputs("se", seq_len(k), paste0("se:", paths)),
-    moment_outputs(c("r2", "f", "p_model"), NA_integer_,
-                   paste0(c("r2", "f", "p_model"), ":", model)))
+    moment_outputs(fit, NA_integer_, paste0(fit, ":", model)))
 }
 
 # The moment relations of a regression handler, for the model `spec`. The coefficients

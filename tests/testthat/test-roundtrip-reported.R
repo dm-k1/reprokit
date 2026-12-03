@@ -12,10 +12,10 @@ vals_of <- function(s) {
 }
 expect_round_trip <- function(res) {
   status <- res$numbers$status
-  expect_gt(length(status), 0L)
-  expect_true(all(status %in% c("verified", "coherent")),
-              info = paste(res$numbers$quantity[!status %in% c("verified", "coherent")],
-                           status[!status %in% c("verified", "coherent")], collapse = "; "))
+  bad <- !status %in% c("verified", "coherent")
+  testthat::expect_gt(length(status), 0L)
+  testthat::expect_true(!any(bad),
+                        info = paste(res$numbers$quantity[bad], status[bad], collapse = "; "))
 }
 
 t_args <- function(s) {
@@ -41,8 +41,8 @@ test_that("the paired t test round-trips", {
   s <- sufficient_stats(Pair(a, b) ~ 1, data = w, test = "paired")
   v <- vals_of(s)
   res <- check_reported(test = "paired", n = pr_count(v$n), m = pr(v$m), sd = pr(v$sd),
-                        r = pr(v$r, bounded = TRUE), t =pr(v$t), df = pr(v$df), p = pr_p(v$p), ci_lower = pr(v$ci_lower),
-                        ci_upper = pr(v$ci_upper))
+                        r = pr(v$r, bounded = TRUE), t = pr(v$t), df = pr(v$df), p = pr_p(v$p),
+                        ci_lower = pr(v$ci_lower), ci_upper = pr(v$ci_upper))
   expect_round_trip(res)
 })
 
@@ -99,8 +99,8 @@ test_that("the chi-squared tests round-trip", {
                   Gender = rep(c("m", "f", "m", "f"), c(30, 30, 10, 30)))
   s <- sufficient_stats(~ Admit + Gender, data = d, test = "chisq", threshold = 1)
   v <- vals_of(s)
-  expect_round_trip(check_reported(test = "chisq", n = counts(s), dims = s$meta$dims, chisq = pr(v$chisq),
-                                   df = pr_count(v$df), p = pr_p(v$p),
+  expect_round_trip(check_reported(test = "chisq", n = counts(s), dims = s$meta$dims,
+                                   chisq = pr(v$chisq), df = pr_count(v$df), p = pr_p(v$p),
                                    n_total = pr_count(v$n_total), v = pr(v$v, bounded = TRUE)))
   g <- sufficient_stats(~ cyl, data = data.frame(cyl = mtcars$cyl), test = "gof", threshold = 1)
   w <- vals_of(g)
@@ -164,12 +164,13 @@ test_that("the mediation round-trips with the three variables printed", {
   a <- stats::coef(summary(stats::lm(hp ~ wt, d)))
   b <- stats::coef(summary(stats::lm(mpg ~ wt + hp, d)))
   cc <- stats::coef(summary(stats::lm(mpg ~ wt, d)))
-  res <- check_reported(
-    test = "mediation", n = "32", m = stats::setNames(pr(colMeans(d)), nm),
-    sd = stats::setNames(pr(vapply(d, stats::sd, numeric(1))), nm), r = r,
-    b = c(a = pr(a[2, 1]), b = pr(b[3, 1], 3L), c = pr(cc[2, 1]), c_prime = pr(b[2, 1])),
-    se = c(a = pr(a[2, 2]), b = pr(b[3, 2], 3L), c = pr(cc[2, 2]), c_prime = pr(b[2, 2])),
-    indirect = pr(a[2, 1] * b[3, 1]))
+  res <- check_reported(test = "mediation", n = "32", m = stats::setNames(pr(colMeans(d)), nm),
+                        sd = stats::setNames(pr(vapply(d, stats::sd, numeric(1))), nm), r = r,
+                        b = c(a = pr(a[2, 1]), b = pr(b[3, 1], 3L), c = pr(cc[2, 1]),
+                              c_prime = pr(b[2, 1])),
+                        se = c(a = pr(a[2, 2]), b = pr(b[3, 2], 3L), c = pr(cc[2, 2]),
+                               c_prime = pr(b[2, 2])),
+                        indirect = pr(a[2, 1] * b[3, 1]))
   expect_round_trip(res)
 })
 
@@ -183,7 +184,7 @@ test_that("every quantity the appendix prints is reached by check_reported for i
     if (length(h$apa) == 0L && length(h$sufficient) == 0L) next # the lm dispatcher
     printed <- unique(c(h$sufficient, h$apa, missing_quantities(h)))
     expect_equal(setdiff(printed, applicable_quantities(h)), character(), info = name)
-    expect_equal(sort(unreached_quantities(h)), sort(if (is.null(known_silent[[name]])) character()
-                                                      else known_silent[[name]]), info = name)
+    silent <- if (is.null(known_silent[[name]])) character() else known_silent[[name]]
+    expect_equal(sort(unreached_quantities(h)), sort(silent), info = name)
   }
 })
