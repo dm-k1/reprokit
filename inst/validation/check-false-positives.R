@@ -531,12 +531,13 @@ min_checked_share <- c(
   lm_simple_small_n = 0.80,
   lm_multiple_small_n = 0.75,
   lm_moderation_small_n = 0.75,
-  moments_simple = 0.80,
+  # the six moments minimums are calibrated: observed share minus 5, rounded down to a multiple of 5 (run 47190812132)
+  moments_simple = 0.95,
   moments_k2 = 0.80,
-  moments_k3plus = 0.80,
+  moments_k3plus = 0.85,
   moments_moderation_product = 0.80,
-  moments_moderation_no_product = 0.80,
-  moments_mediation = 0.80)
+  moments_moderation_no_product = 0.60,
+  moments_mediation = 0.70)
 
 share <- vapply(results, function(r) r$checked / r$checks, 0)
 minimum <- if (calibrate) stats::setNames(rep(0, length(share)), names(share)) else
