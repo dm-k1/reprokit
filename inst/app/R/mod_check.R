@@ -198,7 +198,7 @@ mod_check_server <- function(id) {
       explain(
         title = test_entry(input$test)$technical,
         p(tags$b(txt("check", "test_reports")), paste0(row$apa, ".")),
-        if (row$missing != "—") {
+        if (row$missing != "\u2014") {
           p(tags$b(txt("check", "test_missing")), paste0(row$missing, "."))
         },
         icon_name = "clipboard-list"
