@@ -100,9 +100,19 @@ appendix(
 
 ## Value
 
-A character vector of markdown lines, class `reprokit_appendix`. Refuses
-with an error of class `reprokit_impossible` when summaries do not
-suffice.
+A character vector of markdown lines, class `reprokit_appendix`. The
+attribute `check` is a data frame with one row per printed number:
+`quantity`, `printed` (the string as printed), `status` (`"verified"`,
+`"coherent"` or `"not checkable"`), `detail` (the relations that checked
+it) and `reason` (why a number is not checkable). Refuses with an error
+of class `reprokit_impossible` when summaries do not suffice. Refuses
+with an error of class `reprokit_error_roundtrip` when the numbers it
+would print, passed to
+[`check_reported()`](https://dm-k1.github.io/reprokit/reference/check_reported.md)
+exactly as printed, are inconsistent or not reproducible: something does
+not add up, which is first a matter of the input (numbers that do not
+belong together, too few printed digits). `digits` and `digits_added`
+must be whole numbers of at least 1.
 
 ## Details
 
@@ -155,6 +165,23 @@ appendix(chisq.test(table(mtcars$am, mtcars$vs)),
 #> ### D. APA numbers a reader cannot check from these statistics
 #> 
 #> None: every number in block A follows from blocks A and B.
+#> 
+#> ### Check at the printed precision
+#> 
+#> These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 1 coherent, 0 not checkable). The call below runs the same check on the printed values.
+#> 
+#> ```r
+#> check_reported(
+#>   test = "chisq",
+#>   n = matrix(c("12", "6", "7", "7"), nrow = 2),
+#>   chisq = "0.35",
+#>   df = "1",
+#>   p = ".556",
+#>   n_total = "32",
+#>   v = ".17",
+#>   variants = "v"
+#> )
+#> ```
 #> 
 #> ### Raw data
 #> 
@@ -235,6 +262,28 @@ appendix(lm(mpg ~ wt + hp, data = mtcars), extra = "beta",
 #> | β (standardized), wt | −0.63 |
 #> | β (standardized), hp | −0.36 |
 #> 
+#> ### Check at the printed precision
+#> 
+#> These numbers passed reprokit's `check_reported()` at the precision printed above (0 verified, 23 coherent, 3 not checkable). The call below runs the same check on the printed values.
+#> 
+#> ```r
+#> check_reported(
+#>   test = "lm",
+#>   b = c("(Intercept)" = "37.23", wt = "−3.88", hp = "−0.03"),
+#>   se = c("(Intercept)" = "1.60", wt = "0.63", hp = "0.01"),
+#>   t = c("(Intercept)" = "23.28", wt = "−6.13", hp = "−3.52"),
+#>   p = c("(Intercept)" = "< .001", wt = "< .001", hp = ".001"),
+#>   df2 = "29",
+#>   r2 = ".83",
+#>   adj_r2 = ".81",
+#>   df1 = "2",
+#>   f = "69.21",
+#>   p_model = "< .001",
+#>   sd = c(wt = "0.98", hp = "68.56", "(response)" = "6.03"),
+#>   beta = c(wt = "−0.63", hp = "−0.36")
+#> )
+#> ```
+#> 
 #> ### Raw data
 #> 
 #> Reason for not sharing the raw data: Consent did not cover public sharing.
@@ -290,6 +339,28 @@ appendix(Pair(drug1, drug2) ~ 1, data = sleep_wide, test = "paired",
 #> ### D. APA numbers a reader cannot check from these statistics
 #> 
 #> None: every number in block A follows from blocks A and B.
+#> 
+#> ### Check at the printed precision
+#> 
+#> These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 4 coherent, 0 not checkable). The call below runs the same check on the printed values.
+#> 
+#> ```r
+#> check_reported(
+#>   test = "paired",
+#>   n = "10",
+#>   m = c(drug1 = "0.75", drug2 = "2.33"),
+#>   sd = c(drug1 = "1.79", drug2 = "2.00"),
+#>   t = "−4.06",
+#>   df = "9",
+#>   p = ".003",
+#>   d = c(drug1 = "−1.28"),
+#>   ci_lower = "−2.46",
+#>   ci_upper = "−0.70",
+#>   r = ".7952",
+#>   mu = 0,
+#>   variants = c("two.sided", "0.95", "d_z")
+#> )
+#> ```
 #> 
 #> ### Raw data
 #> 

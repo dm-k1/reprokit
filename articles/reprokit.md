@@ -205,15 +205,38 @@ out <- appendix(s0, extra = c("eta2", "omega2"), choices = list(convention = "po
                 sharing_reason = "Consent did not cover public sharing.")
 x <- strsplit(paste(out, collapse = "\n"), "\n")[[1]]
 cat(x[seq(grep("Additional numbers", x), grep("Raw data", x) - 1)], sep = "\n")
-#> ### Additional numbers
-#> 
-#> Computed from the stored summaries at the author's request.
-#> 
-#> | Number | Value |
-#> | --- | --- |
-#> | η² | .16 |
-#> | ω² | .11 |
 ```
+
+    #> ### Additional numbers
+    #> 
+    #> Computed from the stored summaries at the author's request.
+    #> 
+    #> | Number | Value |
+    #> | --- | --- |
+    #> | η² | .16 |
+    #> | ω² | .11 |
+    #> 
+    #> ### Check at the printed precision
+    #> 
+    #> These numbers passed reprokit's `check_reported()` at the precision printed above (8 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.
+    #> 
+    #> ```r
+    #> check_reported(
+    #>   test = "welch",
+    #>   n = c("10", "10"),
+    #>   m = structure(c("1" = "0.75", "2" = "2.33"), dim = 2L, dimnames = list(c("1", "2"))),
+    #>   sd = structure(c("1" = "1.79", "2" = "2.00"), dim = 2L, dimnames = list(c("1", "2"))),
+    #>   t = "−1.86",
+    #>   df = "17.78",
+    #>   p = ".079",
+    #>   d = c("1" = "−0.83"),
+    #>   ci_lower = "−3.37",
+    #>   ci_upper = "0.21",
+    #>   eta2 = ".16",
+    #>   omega2 = ".11",
+    #>   variants = c("two.sided", "0.95", "pooled", "welch")
+    #> )
+    #> ```
 
 When
 [`appendix()`](https://dm-k1.github.io/reprokit/reference/appendix.md)
@@ -259,53 +282,74 @@ appendix(model, data = sleep, choices = list(convention = "d_av"),
 
 appendix(model, data = sleep, choices = list(convention = "pooled"),
          sharing_reason = "Consent did not cover public sharing.")
-#> ## Appendix: sufficient statistics for the independent-samples t-test
-#> 
-#> The APA Publication Manual (7th ed.) asks for "sufficient information to help readers fully understand the analyses conducted" (§3.7) and for data that "allow readers to confirm the basic reported analyses" (§6.43). When that set is extensive, "the information could be supplied in a supplementary data set or an appendix" (§3.7). This is that appendix.
-#> 
-#> ### A. The numbers APA style asks for
-#> 
-#> |  | group 1 | group 2 |
-#> | --- | --- | --- |
-#> | n | 10 | 10 |
-#> | M | 0.75 | 2.33 |
-#> | SD | 1.79 | 2.00 |
-#> 
-#> | Result | Value |
-#> | --- | --- |
-#> | t(17.78) | −1.86 |
-#> | p | .079 |
-#> | d, Cohen's d (pooled SD) | −0.83 |
-#> | 95% CI of the mean difference (group 1 − group 2) | [−3.37, 0.21] |
-#> 
-#> ### B. Numbers APA does not require that the result needs
-#> 
-#> None: the APA numbers in block A determine the result.
-#> 
-#> ### C. Analysis choices
-#> 
-#> | Choice | Answer |
-#> | --- | --- |
-#> | Tails | two-sided (read from the t.test result) |
-#> | Confidence level | 95% (read from the t.test result) |
-#> | Test | Welch's t (read from the t.test result) |
-#> | Effect-size convention | Cohen's d (pooled SD) (declaring it is a reprokit rule; APA does not require it) |
-#> 
-#> ### D. APA numbers a reader cannot check from these statistics
-#> 
-#> None: every number in block A follows from blocks A and B.
-#> 
-#> ### Raw data
-#> 
-#> Reason for not sharing the raw data: Consent did not cover public sharing.
-#> 
-#> **What readers lose compared with the raw data:**
-#> 
-#> - checking the distribution and outliers within each group
-#> - nonparametric or robust alternatives
-#> 
-#> **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: group sizes. This lowers the risk of identifying a participant; it does not remove it.
 ```
+
+    #> ## Appendix: sufficient statistics for the independent-samples t-test
+    #> 
+    #> The APA Publication Manual (7th ed.) asks for "sufficient information to help readers fully understand the analyses conducted" (§3.7) and for data that "allow readers to confirm the basic reported analyses" (§6.43). When that set is extensive, "the information could be supplied in a supplementary data set or an appendix" (§3.7). This is that appendix.
+    #> 
+    #> ### A. The numbers APA style asks for
+    #> 
+    #> |  | group 1 | group 2 |
+    #> | --- | --- | --- |
+    #> | n | 10 | 10 |
+    #> | M | 0.75 | 2.33 |
+    #> | SD | 1.79 | 2.00 |
+    #> 
+    #> | Result | Value |
+    #> | --- | --- |
+    #> | t(17.78) | −1.86 |
+    #> | p | .079 |
+    #> | d, Cohen's d (pooled SD) | −0.83 |
+    #> | 95% CI of the mean difference (group 1 − group 2) | [−3.37, 0.21] |
+    #> 
+    #> ### B. Numbers APA does not require that the result needs
+    #> 
+    #> None: the APA numbers in block A determine the result.
+    #> 
+    #> ### C. Analysis choices
+    #> 
+    #> | Choice | Answer |
+    #> | --- | --- |
+    #> | Tails | two-sided (read from the t.test result) |
+    #> | Confidence level | 95% (read from the t.test result) |
+    #> | Test | Welch's t (read from the t.test result) |
+    #> | Effect-size convention | Cohen's d (pooled SD) (declaring it is a reprokit rule; APA does not require it) |
+    #> 
+    #> ### D. APA numbers a reader cannot check from these statistics
+    #> 
+    #> None: every number in block A follows from blocks A and B.
+    #> 
+    #> ### Check at the printed precision
+    #> 
+    #> These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.
+    #> 
+    #> ```r
+    #> check_reported(
+    #>   test = "welch",
+    #>   n = c("10", "10"),
+    #>   m = structure(c("1" = "0.75", "2" = "2.33"), dim = 2L, dimnames = list(c("1", "2"))),
+    #>   sd = structure(c("1" = "1.79", "2" = "2.00"), dim = 2L, dimnames = list(c("1", "2"))),
+    #>   t = "−1.86",
+    #>   df = "17.78",
+    #>   p = ".079",
+    #>   d = c("1" = "−0.83"),
+    #>   ci_lower = "−3.37",
+    #>   ci_upper = "0.21",
+    #>   variants = c("two.sided", "0.95", "pooled", "welch")
+    #> )
+    #> ```
+    #> 
+    #> ### Raw data
+    #> 
+    #> Reason for not sharing the raw data: Consent did not cover public sharing.
+    #> 
+    #> **What readers lose compared with the raw data:**
+    #> 
+    #> - checking the distribution and outliers within each group
+    #> - nonparametric or robust alternatives
+    #> 
+    #> **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: group sizes. This lowers the risk of identifying a participant; it does not remove it.
 
 The disclosure check at the end lowers the risk that a small group
 identifies a participant. It does not remove it, and passing it is not a
@@ -349,56 +393,79 @@ sp
 
 appendix(sp, choices = list(convention = "d_z"),
          sharing_reason = "Consent did not cover public sharing.")
-#> ## Appendix: sufficient statistics for the paired-samples t-test
-#> 
-#> The APA Publication Manual (7th ed.) asks for "sufficient information to help readers fully understand the analyses conducted" (§3.7) and for data that "allow readers to confirm the basic reported analyses" (§6.43). When that set is extensive, "the information could be supplied in a supplementary data set or an appendix" (§3.7). This is that appendix.
-#> 
-#> ### A. The numbers APA style asks for
-#> 
-#> |  | drug1 | drug2 |
-#> | --- | --- | --- |
-#> | M | 0.75 | 2.33 |
-#> | SD | 1.79 | 2.00 |
-#> 
-#> n = 10
-#> 
-#> | Result | Value |
-#> | --- | --- |
-#> | t(9) | −4.06 |
-#> | p | .003 |
-#> | d, d_z (SD of the differences) | −1.28 |
-#> | 95% CI of the mean difference (drug1 − drug2) | [−2.46, −0.70] |
-#> 
-#> ### B. Numbers APA does not require that the result needs
-#> 
-#> | Number | Value | Why it is needed |
-#> | --- | --- | --- |
-#> | r between drug1 and drug2 | .7952 | APA does not require this; the SD of the differences depends on the correlation between conditions; per-condition M and SD do not determine it |
-#> 
-#> ### C. Analysis choices
-#> 
-#> | Choice | Answer |
-#> | --- | --- |
-#> | Tails | two-sided |
-#> | Confidence level | 95% |
-#> | Effect-size convention | d_z (SD of the differences) (declaring it is a reprokit rule; APA does not require it) |
-#> | Direction of the difference | drug1 minus drug2 |
-#> 
-#> ### D. APA numbers a reader cannot check from these statistics
-#> 
-#> None: every number in block A follows from blocks A and B.
-#> 
-#> ### Raw data
-#> 
-#> Reason for not sharing the raw data: Consent did not cover public sharing.
-#> 
-#> **What readers lose compared with the raw data:**
-#> 
-#> - checking the distribution and outliers of the differences
-#> - nonparametric or robust alternatives
-#> 
-#> **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: sample size only (no groups or cells; no individual values stored). This lowers the risk of identifying a participant; it does not remove it.
 ```
+
+    #> ## Appendix: sufficient statistics for the paired-samples t-test
+    #> 
+    #> The APA Publication Manual (7th ed.) asks for "sufficient information to help readers fully understand the analyses conducted" (§3.7) and for data that "allow readers to confirm the basic reported analyses" (§6.43). When that set is extensive, "the information could be supplied in a supplementary data set or an appendix" (§3.7). This is that appendix.
+    #> 
+    #> ### A. The numbers APA style asks for
+    #> 
+    #> |  | drug1 | drug2 |
+    #> | --- | --- | --- |
+    #> | M | 0.75 | 2.33 |
+    #> | SD | 1.79 | 2.00 |
+    #> 
+    #> n = 10
+    #> 
+    #> | Result | Value |
+    #> | --- | --- |
+    #> | t(9) | −4.06 |
+    #> | p | .003 |
+    #> | d, d_z (SD of the differences) | −1.28 |
+    #> | 95% CI of the mean difference (drug1 − drug2) | [−2.46, −0.70] |
+    #> 
+    #> ### B. Numbers APA does not require that the result needs
+    #> 
+    #> | Number | Value | Why it is needed |
+    #> | --- | --- | --- |
+    #> | r between drug1 and drug2 | .7952 | APA does not require this; the SD of the differences depends on the correlation between conditions; per-condition M and SD do not determine it |
+    #> 
+    #> ### C. Analysis choices
+    #> 
+    #> | Choice | Answer |
+    #> | --- | --- |
+    #> | Tails | two-sided |
+    #> | Confidence level | 95% |
+    #> | Effect-size convention | d_z (SD of the differences) (declaring it is a reprokit rule; APA does not require it) |
+    #> | Direction of the difference | drug1 minus drug2 |
+    #> 
+    #> ### D. APA numbers a reader cannot check from these statistics
+    #> 
+    #> None: every number in block A follows from blocks A and B.
+    #> 
+    #> ### Check at the printed precision
+    #> 
+    #> These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 4 coherent, 0 not checkable). The call below runs the same check on the printed values.
+    #> 
+    #> ```r
+    #> check_reported(
+    #>   test = "paired",
+    #>   n = "10",
+    #>   m = c(drug1 = "0.75", drug2 = "2.33"),
+    #>   sd = c(drug1 = "1.79", drug2 = "2.00"),
+    #>   t = "−4.06",
+    #>   df = "9",
+    #>   p = ".003",
+    #>   d = c(drug1 = "−1.28"),
+    #>   ci_lower = "−2.46",
+    #>   ci_upper = "−0.70",
+    #>   r = ".7952",
+    #>   mu = 0,
+    #>   variants = c("two.sided", "0.95", "d_z")
+    #> )
+    #> ```
+    #> 
+    #> ### Raw data
+    #> 
+    #> Reason for not sharing the raw data: Consent did not cover public sharing.
+    #> 
+    #> **What readers lose compared with the raw data:**
+    #> 
+    #> - checking the distribution and outliers of the differences
+    #> - nonparametric or robust alternatives
+    #> 
+    #> **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: sample size only (no groups or cells; no individual values stored). This lowers the risk of identifying a participant; it does not remove it.
 
 To see which tests are supported, what each needs, and what each leaves
 uncheckable, use the table generated from the package’s **registry**,

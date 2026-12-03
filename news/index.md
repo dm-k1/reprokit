@@ -125,6 +125,22 @@ may change.
   - A flag drops the verdict to `summaries_insufficient`. The check
     lowers the risk of identifying a participant; it is not a guarantee
     of anonymity.
+- [`appendix()`](https://dm-k1.github.io/reprokit/reference/appendix.md)
+  checks itself at the precision it prints: the numbers go through
+  [`check_reported()`](https://dm-k1.github.io/reprokit/reference/check_reported.md)
+  exactly as printed (block A at `digits`, block B at `digits_added`,
+  extras at theirs). The result is kept on the appendix, in
+  `attr(, "check")`, per number as verified, coherent or not checkable
+  (with the reason). If any number is inconsistent or not reproducible,
+  [`appendix()`](https://dm-k1.github.io/reprokit/reference/appendix.md)
+  stops with an error of class `reprokit_error_roundtrip` that names the
+  numbers and the failing relation; it points to the input first. A
+  passing appendix says so and gives the runnable
+  [`check_reported()`](https://dm-k1.github.io/reprokit/reference/check_reported.md)
+  call. `digits` and `digits_added` must be whole numbers of at least 1.
+  The app shows the check as a completed step (“Checked with reprokit at
+  the printed precision”) and shows the message in place of the download
+  when it fails.
 
 ### Check: for readers of a paper
 

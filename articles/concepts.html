@@ -98,7 +98,11 @@ check, and stores the summaries at full precision. It accepts an
 those summaries. Underneath, it reproduces the result from the stored
 statistics alone and refuses if that does not match the original
 analysis (scaled difference below 1e-8). That round trip is why the
-statistics are called sufficient.</li>
+statistics are called sufficient. It also runs the numbers it prints, at
+the printed precision, through <code><a href="../reference/check_reported.html">check_reported()</a></code>; the
+appendix states that it passed and gives the call, and
+<code><a href="../reference/appendix.html">appendix()</a></code> stops with an error of class
+<code>reprokit_error_roundtrip</code> if something does not add up.</li>
 </ol>
 <p>Readers use <code><a href="../reference/check_reported.html">check_reported()</a></code> with the test named first,
 for example <code>check_reported("welch", ...)</code>.</p>

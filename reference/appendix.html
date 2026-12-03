@@ -133,8 +133,15 @@ of the appendix does not change.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A character vector of markdown lines, class <code>reprokit_appendix</code>. Refuses with an
-error of class <code>reprokit_impossible</code> when summaries do not suffice.</p>
+    <p>A character vector of markdown lines, class <code>reprokit_appendix</code>. The attribute
+<code>check</code> is a data frame with one row per printed number: <code>quantity</code>, <code>printed</code> (the string
+as printed), <code>status</code> (<code>"verified"</code>, <code>"coherent"</code> or <code>"not checkable"</code>), <code>detail</code> (the
+relations that checked it) and <code>reason</code> (why a number is not checkable). Refuses with an
+error of class <code>reprokit_impossible</code> when summaries do not suffice. Refuses with an error
+of class <code>reprokit_error_roundtrip</code> when the numbers it would print, passed to
+<code><a href="check_reported.html">check_reported()</a></code> exactly as printed, are inconsistent or not reproducible: something does
+not add up, which is first a matter of the input (numbers that do not belong together, too
+few printed digits). <code>digits</code> and <code>digits_added</code> must be whole numbers of at least 1.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -184,6 +191,23 @@ the disclosure check.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ### D. APA numbers a reader cannot check from these statistics</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> None: every number in block A follows from blocks A and B.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ### Check at the printed precision</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 1 coherent, 0 not checkable). The call below runs the same check on the printed values.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ```r</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> check_reported(</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   test = "chisq",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   n = matrix(c("12", "6", "7", "7"), nrow = 2),</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   chisq = "0.35",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   df = "1",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   p = ".556",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   n_total = "32",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   v = ".17",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   variants = "v"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> )</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ```</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ### Raw data</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -264,6 +288,28 @@ the disclosure check.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | β (standardized), wt | −0.63 |</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | β (standardized), hp | −0.36 |</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ### Check at the printed precision</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> These numbers passed reprokit's `check_reported()` at the precision printed above (0 verified, 23 coherent, 3 not checkable). The call below runs the same check on the printed values.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ```r</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> check_reported(</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   test = "lm",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   b = c("(Intercept)" = "37.23", wt = "−3.88", hp = "−0.03"),</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   se = c("(Intercept)" = "1.60", wt = "0.63", hp = "0.01"),</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   t = c("(Intercept)" = "23.28", wt = "−6.13", hp = "−3.52"),</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   p = c("(Intercept)" = "&lt; .001", wt = "&lt; .001", hp = ".001"),</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   df2 = "29",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   r2 = ".83",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   adj_r2 = ".81",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   df1 = "2",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   f = "69.21",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   p_model = "&lt; .001",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sd = c(wt = "0.98", hp = "68.56", "(response)" = "6.03"),</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   beta = c(wt = "−0.63", hp = "−0.36")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> )</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ```</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ### Raw data</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Reason for not sharing the raw data: Consent did not cover public sharing.</span>
@@ -319,6 +365,28 @@ the disclosure check.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ### D. APA numbers a reader cannot check from these statistics</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> None: every number in block A follows from blocks A and B.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ### Check at the printed precision</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 4 coherent, 0 not checkable). The call below runs the same check on the printed values.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ```r</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> check_reported(</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   test = "paired",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   n = "10",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   m = c(drug1 = "0.75", drug2 = "2.33"),</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sd = c(drug1 = "1.79", drug2 = "2.00"),</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   t = "−4.06",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   df = "9",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   p = ".003",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   d = c(drug1 = "−1.28"),</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ci_lower = "−2.46",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ci_upper = "−0.70",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   r = ".7952",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mu = 0,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   variants = c("two.sided", "0.95", "d_z")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> )</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ```</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ### Raw data</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

@@ -73,6 +73,8 @@
 <code>t_one_sample</code>, <code>t_paired</code>, <code>cor_pearson</code> and <code>mediation_simple</code>, which have no groups or cells, say so, so the appendix always names what was checked (“sample size only (no groups or cells; no individual values stored)”).</li>
 <li>A flag drops the verdict to <code>summaries_insufficient</code>. The check lowers the risk of identifying a participant; it is not a guarantee of anonymity.</li>
 </ul></li>
+<li>
+<code><a href="../reference/appendix.html">appendix()</a></code> checks itself at the precision it prints: the numbers go through <code><a href="../reference/check_reported.html">check_reported()</a></code> exactly as printed (block A at <code>digits</code>, block B at <code>digits_added</code>, extras at theirs). The result is kept on the appendix, in <code>attr(, "check")</code>, per number as verified, coherent or not checkable (with the reason). If any number is inconsistent or not reproducible, <code><a href="../reference/appendix.html">appendix()</a></code> stops with an error of class <code>reprokit_error_roundtrip</code> that names the numbers and the failing relation; it points to the input first. A passing appendix says so and gives the runnable <code><a href="../reference/check_reported.html">check_reported()</a></code> call. <code>digits</code> and <code>digits_added</code> must be whole numbers of at least 1. The app shows the check as a completed step (“Checked with reprokit at the printed precision”) and shows the message in place of the download when it fails.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="check-for-readers-of-a-paper-0-1-0">Check: for readers of a paper<a class="anchor" aria-label="anchor" href="#check-for-readers-of-a-paper-0-1-0"></a></h3>
