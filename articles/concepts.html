@@ -192,11 +192,21 @@ reported numbers cover, 0 to 3. Level 0: nothing could be checked. Level
 other). Level 2: the test statistic was recomputed from the
 descriptives. Level 3: the whole sufficient set is reported. Level 3 is
 not itself a check; the checks are the comparisons in the table.</p>
+<p><strong>Two checks per number.</strong> Every reported number is
+checked from the descriptives (recomputed from n, M, SD and r alone,
+through the numbers in between) and against the other results (relations
+with a reported t, df, p or similar as input). The two are reported
+apart, in the <code>descriptives</code> and <code>results</code>
+columns, and a number can hold in one and fail in the other. A reported
+result is never an input to the check from the descriptives.</p>
 <p><strong>Status of a number.</strong> <code>verified</code>,
 <code>coherent</code>, <code>inconsistent</code>,
 <code>unconfirmed</code>, <code>not reproducible</code> or
-<code>not checkable</code>. See <code><a href="../articles/reprokit.html">vignette("reprokit")</a></code> for
-what each means.</p>
+<code>not checkable</code>. It combines the two checks:
+<code>inconsistent</code> if either fails, <code>verified</code> if the
+check from the descriptives holds for a number it recomputes,
+<code>coherent</code> if a check holds without that. See
+<code><a href="../articles/reprokit.html">vignette("reprokit")</a></code> for what each means.</p>
 <p><strong>Implied range.</strong> If a number needed by a relation is
 not reported, but the others constrain it, the range it must have been
 in. It is a derived value, not a claim that it was the true value.</p>

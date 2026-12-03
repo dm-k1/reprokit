@@ -137,10 +137,10 @@ never errors on it. The release gate is 0 false positives.
     script: inst/validation/check-false-positives.R
     seed: 20261123
     package: reprokit 0.1.0
-    date: 2026-11-26
-    R: R version 4.6.1 (2026-06-24)
+    date: 2026-12-03
+    R: R version 4.6.2 (2026-10-29)
 
-    tasks: 690 chunks of up to 15 designs; cores: 8 
+    tasks: 690 chunks of up to 15 designs; cores: 6 
                           handler designs checks checked % min % ties |r|>=.995
                          t_paired     300   3020      65.9    60    0        59
                        t_paired_d     300   1500      37.5    30    0        51
@@ -228,89 +228,89 @@ never errors on it. The release gate is 0 false positives.
 
     Status of every reported number, per handler/variant:
                           handler coherent not checkable not reproducible
-                         t_paired     8160          2203               43
-                       t_paired_d     3283          2161               37
-                      cor_pearson     6446           856                0
-            t_independent_student     8146           324                0
-              t_independent_welch     7302           329                0
-                     t_one_sample     7425           662                0
-                     anova_oneway    10621           712                0
-     anova_oneway_negative_omega2    17518          1145                0
-                  anova_factorial    13057           367                0
-              anova_factorial_2x2    13506            66                0
-               chisq_independence     4101             0               14
-           chisq_independence_2x2     4349             0              111
-                        chisq_gof     5659             0                0
-                 chisq_gof_w_gt_1     5679             0                0
-                        lm_simple    34975          1200              552
-               lm_simple_weighted    35055          1205              566
-                      lm_multiple    62248          6459             2408
-               lm_multiple_factor    65330          6797             2582
-             lm_multiple_weighted    63487          6586             2468
-                    lm_moderation    60893          6147             2256
-           lm_moderation_weighted    62095          6232             2314
-                  mediation_small   109483         13870                0
-                  mediation_large   109574         13897                0
-                  mediation_mixed   109659         13814                0
-            t_welch_df_0_decimals     7266           326                0
-                   likert_student     8069           314                0
-                     likert_welch     7390           325                0
-       likert_welch_df_0_decimals     7393           328                0
-                likert_one_sample     7492           659                0
-                    likert_paired     5115          1196               21
-                   likert_pearson     6790           647                0
-                 one_sided_paired     4822          1118               29
-                one_sided_pearson     3733           393                0
-                one_sided_student     4496           158                0
-                  one_sided_welch     4156           164                0
-             one_sided_one_sample     4351           330                0
-         one_sided_likert_student     5879           215                0
-      one_sided_likert_one_sample     5772           449                0
-                lm_simple_small_n    17278           635              296
-              lm_multiple_small_n    30116          3159             1180
-            lm_moderation_small_n    30473          3050             1132
+                         t_paired     7345          2203               43
+                       t_paired_d     3021          2161               37
+                      cor_pearson     7194           856                0
+            t_independent_student     7204           324                0
+              t_independent_welch     6373           329                0
+                     t_one_sample     6567           662                0
+                     anova_oneway     8328           712                0
+     anova_oneway_negative_omega2    13764          1145                0
+                  anova_factorial    11709           367                0
+              anova_factorial_2x2    10890            66                0
+               chisq_independence     3259             0               14
+           chisq_independence_2x2     3408             0              111
+                        chisq_gof     3962             0                0
+                 chisq_gof_w_gt_1     3966             0                0
+                        lm_simple    35311          1200              552
+               lm_simple_weighted    35410          1205              566
+                      lm_multiple    62327          6459             2408
+               lm_multiple_factor    65452          6797             2582
+             lm_multiple_weighted    63641          6586             2468
+                    lm_moderation    60956          6147             2256
+           lm_moderation_weighted    62193          6232             2314
+                  mediation_small   109662         13870                0
+                  mediation_large   109854         13897                0
+                  mediation_mixed   109842         13814                0
+            t_welch_df_0_decimals     6337           326                0
+                   likert_student     7118           314                0
+                     likert_welch     6431           325                0
+       likert_welch_df_0_decimals     6435           328                0
+                likert_one_sample     6553           659                0
+                    likert_paired     4570          1196               21
+                   likert_pearson     7715           647                0
+                 one_sided_paired     4267          1118               29
+                one_sided_pearson     3973           393                0
+                one_sided_student     3898           158                0
+                  one_sided_welch     3568           164                0
+             one_sided_one_sample     3764           330                0
+         one_sided_likert_student     5051           215                0
+      one_sided_likert_one_sample     4961           449                0
+                lm_simple_small_n    17436           635              296
+              lm_multiple_small_n    30158          3159             1180
+            lm_moderation_small_n    30560          3050             1132
      unconfirmed verified
-            1725     3629
-             363     1781
-             912     5481
-             870     5035
-            1817     4319
-             854     4562
-            1633     3945
-            2671     6510
-            1937     2634
-             525     3857
-             143     3293
-             366     3627
-             149     3159
-             128     3216
-            3125     4355
-            3077     4376
-            6246     2564
-            6789     2603
-            6493     2633
-            6201     2545
-            6335     2587
-            7490    18836
-            7765    19152
-            7581    19122
-            1819     4303
-             910     5090
-            1563     4426
-            1510     4399
-             722     4624
-             877     2345
-             650     6118
-             867     2435
-             408     3696
-             476     2996
-            1135     2664
-             374     2897
-             593     3976
-             512     3875
-            1550     2178
-            3188     1279
-            3234     1335
+            1725     4444
+             363     2043
+             912     4733
+             870     5977
+            1817     5248
+             854     5420
+            1633     6238
+            2671    10264
+            1937     3982
+             525     6473
+             143     4135
+             366     4568
+             149     4856
+             128     4929
+            3126     4018
+            3079     4019
+            6246     2485
+            6789     2481
+            6493     2479
+            6201     2482
+            6335     2489
+            7490    18657
+            7765    18872
+            7581    18939
+            1819     5232
+             910     6041
+            1563     5385
+            1510     5357
+             722     5563
+             877     2890
+             650     5193
+             867     2990
+             408     3456
+             476     3594
+            1135     3252
+             374     3484
+             593     4804
+             512     4686
+            1552     2018
+            3188     1237
+            3234     1248
 
     one-way designs with F < 1 and a negative omega2 checked and not flagged: 493 
     goodness-of-fit designs with w > 1 checked and not flagged: 276 
@@ -324,7 +324,7 @@ never errors on it. The release gate is 0 false positives.
     one_sided_likert_one_sample 
                               7 
     not tested: one-sided papers for oneway, factorial, chisq, gof (upper-tail tests, no tail to state), lm and mediation (no tail variant)
-    runtime (min): 28.6 
+    runtime (min): 288.2 
 
     PASS: false positives = 0, errors = 0, groups below their checked-share minimum = 0
 
@@ -336,8 +336,8 @@ hand-computed cases give the expected status and range.
     script: inst/validation/check-known-answers.R
     seed: none (fixed cases)
     package: reprokit 0.1.0
-    date: 2026-11-26
-    R: R version 4.6.1 (2026-06-24)
+    date: 2026-12-03
+    R: R version 4.6.2 (2026-10-29)
 
     == Table 7.8, row 2: recomputed ranges beside the reported values ==
     n = 24 and 18; M and SD to the unit (box +/- 0.5);
@@ -357,44 +357,78 @@ hand-computed cases give the expected status and range.
     Tests that fit: Student's t
     Effect-size conventions that fit: none
 
-     quantity reported           status
-            n   24, 18         coherent
-            m 759, 694         coherent
-           sd   87, 42         coherent
-            t    2.877         verified
-           df       40         verified
-            p     .006         coherent
-            d    0.840 not reproducible
-                                                    checked_against
-                  df_from_n; df_from_n_student; t_from_descriptives
-                                                t_from_descriptives
-                                     df_from_n; t_from_descriptives
-                                      t_from_descriptives; p_from_t
-                             df_from_n; df_from_n_student; p_from_t
-                                                           p_from_t
-     no variant tried reproduces it (d_from_descriptives; d_from_t)
+     quantity reported           status from descriptives  against results
+            n   24, 18         coherent             holds                -
+            m 759, 694         coherent             holds                -
+           sd   87, 42         coherent             holds                -
+            t    2.877         verified             holds            holds
+           df       40         verified             holds            holds
+            p     .006         verified             holds            holds
+            d    0.840 not reproducible  not reproducible not reproducible
+
+     quantity
+            n
+            m
+           sd
+            t
+           df
+            p
+            d
+                                                                                                    descriptives_against
+     df_from_n; df_from_n_student; t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n, df_from_n_student)
+                                   t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n, df_from_n_student)
+                        df_from_n; t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n, df_from_n_student)
+                                                                                                     t_from_descriptives
+                                                                                            df_from_n; df_from_n_student
+                                                        p_from_t (via t_from_descriptives, df_from_n, df_from_n_student)
+                                                          no variant tried reproduces it (d_from_descriptives; d_from_t)
+                               results_against descriptives_range    results_range
+                                             -                  -                -
+                                             -                  -                -
+                                             -                  -                -
+                                      p_from_t   2.8546 to 2.9833                -
+                                      p_from_t           40 to 40                -
+                                      p_from_t   0.0048 to 0.0068 0.0064 to 0.0065
+     no variant tried reproduces it (d_from_t)                  -                -
     The analysis is inconsistent with the reported statistics.
     Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
     Variants that fit: two-sided
     Tests that fit: none
     Effect-size conventions that fit: none
 
-     quantity reported           status
-            n   24, 18     inconsistent
-            m 759, 694     inconsistent
-           sd   87, 42     inconsistent
-            t    2.877     inconsistent
-           df       40     inconsistent
-            p     .006         coherent
-            d    0.840 not reproducible
-                                             checked_against
-                              df_from_n; t_from_descriptives
-                                         t_from_descriptives
-                              df_from_n; t_from_descriptives
-                               t_from_descriptives; p_from_t
-                                         df_from_n; p_from_t
-                                                    p_from_t
-     no convention tried reproduces it (d_from_descriptives)
+     quantity reported           status from descriptives against results
+            n   24, 18     inconsistent             fails               -
+            m 759, 694     inconsistent             fails               -
+           sd   87, 42     inconsistent             fails               -
+            t    2.877     inconsistent             fails           holds
+           df       40     inconsistent             fails           holds
+            p     .006     inconsistent             fails           holds
+            d    0.840 not reproducible  not reproducible               -
+
+     quantity
+            n
+            m
+           sd
+            t
+           df
+            p
+            d
+                                                              descriptives_against
+     df_from_n; t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n)
+                t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n)
+     df_from_n; t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n)
+                                                               t_from_descriptives
+                                                                         df_from_n
+                                     p_from_t (via t_from_descriptives, df_from_n)
+                           no convention tried reproduces it (d_from_descriptives)
+     results_against descriptives_range    results_range
+                   -                  -                -
+                   -                  -                -
+                   -                  -                -
+            p_from_t   3.1252 to 3.2698                -
+            p_from_t       34.6 to 35.3                -
+            p_from_t   0.0024 to 0.0036 0.0063 to 0.0065
+                   -                  -                -
 
     An inconsistency shows the numbers cannot all be correct as reported, not which one is wrong or why.
 
@@ -555,6 +589,40 @@ hand-computed cases give the expected status and range.
               indirect    -1.47      coherent                indirect_from_ab
      indirect_ci_lower    -5.00 not checkable                            <NA>
      indirect_ci_upper    -1.00 not checkable                            <NA>
+     descriptives descriptives_against descriptives_range results
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>    <NA>
+             <NA>                 <NA>               <NA>   holds
+             <NA>                 <NA>               <NA>    <NA>
+             <NA>                 <NA>               <NA>    <NA>
+                     results_against    results_range
+     t_from_b_se:a; indirect_from_ab             <NA>
+     t_from_b_se:b; indirect_from_ab             <NA>
+                       t_from_b_se:c             <NA>
+                 t_from_b_se:c_prime             <NA>
+                       t_from_b_se:a             <NA>
+                       t_from_b_se:b             <NA>
+                       t_from_b_se:c             <NA>
+                 t_from_b_se:c_prime             <NA>
+                       t_from_b_se:a   4.790 to 4.797
+                       t_from_b_se:b -7.000 to -1.666
+                       t_from_b_se:c -9.631 to -9.442
+                 t_from_b_se:c_prime -6.216 to -6.102
+                                <NA>             <NA>
+                    indirect_from_ab -1.616 to -1.153
+                                <NA>             <NA>
+                                <NA>             <NA>
 
     -- mediation path CIs against confint() at three levels --
      level consistent fits_printed_level_only moved_bound_inconsistent
@@ -583,18 +651,16 @@ hand-computed cases give the expected status and range.
                                     extra holds
                              lm beta (wt)  TRUE
                              lm beta (hp)  TRUE
-                               Student R2  TRUE
                              Student eta2  TRUE
                                Pearson R2  TRUE
-                      Pearson adjusted R2  TRUE
-                               one-way R2  TRUE
+                             one-way eta2  TRUE
                            one-way omega2  TRUE
             factorial partial eta2 (supp)  TRUE
      factorial partial eta2 (interaction)  TRUE
                    mediation R2 (a, b, c)  TRUE
                     mediation F (a, b, c)  TRUE
 
-    PASS: appendix extras known answers (12/12)
+    PASS: appendix extras known answers (10/10)
 
     -- verdict tiers and covered identities --
                                                          check holds
@@ -620,9 +686,37 @@ the numbers are the ones the oracle in the script says cannot be.
     script: inst/validation/check-planted-errors.R
     seed: 20261124, 20261125
     package: reprokit 0.1.0
-    date: 2026-11-26
-    R: R version 4.6.1 (2026-06-24)
+    date: 2026-12-03
+    R: R version 4.6.2 (2026-10-29)
 
+
+    == Cross-complete quantity planted errors ==
+                       type            subset   n flagged % flagged
+     factorial_partial_eta2               all 100     100       100
+                  lm_adj_r2               all 100     100       100
+                      med_f               all 100      92        92
+                     med_r2               all 100      98        98
+                  oneway_r2               all 100     100       100
+             pearson_adj_r2               all 100     100       100
+                 pearson_r2               all 100     100       100
+               student_df_n               all 100     100       100
+     factorial_partial_eta2 f/df/partial_eta2 100     100       100
+                  oneway_r2           f/df/r2 100     100       100
+               student_df_n              n/df 100     100       100
+             pearson_adj_r2       n/r2/adj_r2 100     100       100
+                 pearson_r2              r/r2 100     100       100
+                  lm_adj_r2      r2/adj_r2/df 100     100       100
+                      med_f           r2/f/df 100      92        92
+                     med_r2           r2/f/df 100      98        98
+           oracle     outcome Freq
+       detectable     flagged  790
+     undetectable     flagged    0
+       detectable not flagged    0
+     undetectable not flagged    8
+
+    PASS: cross-complete planted errors, errors = 0, oracle-detectable not flagged = 0, oracle-undetectable flagged = 0, flagged on a narrow subset but not on all = 0, cells never flagged = 0
+
+    FAIL: all planted-error sections (t/r/F, chi-squared, factorial, regression, mediation and the cross-complete quantities)
     Detection by handler x error type x reported subset
                      group       type   subset cases % flagged % unevaluable % missed
               anova_oneway   decision      all   167     100.0           0.0      0.0
@@ -633,10 +727,10 @@ the numbers are the ones the oracle in the script says cannot be.
               anova_oneway    f_digit      all   167      73.7           0.0     26.3
               anova_oneway    f_digit desc+f+p   167      73.7           0.0     26.3
               anova_oneway    f_digit   f/df/p   167      58.7           0.0     41.3
-              anova_oneway   m_change      all   166      74.1           0.0     25.9
-              anova_oneway   m_change desc+f+p   166      74.1           0.0     25.9
-              anova_oneway    p_digit      all   167      92.8           0.0      7.2
-              anova_oneway    p_digit desc+f+p   167      92.8           0.0      7.2
+              anova_oneway   m_change      all   166      78.3           0.0     21.7
+              anova_oneway   m_change desc+f+p   166      78.3           0.0     21.7
+              anova_oneway    p_digit      all   167      94.6           0.0      5.4
+              anova_oneway    p_digit desc+f+p   167      94.6           0.0      5.4
               anova_oneway    p_digit   f/df/p   167      92.8           0.0      7.2
               anova_oneway transposed      all   166      89.8           0.0     10.2
               anova_oneway transposed desc+f+p   166      89.8           0.0     10.2
@@ -650,17 +744,17 @@ the numbers are the ones the oracle in the script says cannot be.
                cor_pearson df_wrong_n      all   125     100.0           0.0      0.0
                cor_pearson df_wrong_n   r/df/p   125      61.6          15.2     23.2
                cor_pearson df_wrong_n   t/df/p   125      52.8           0.0     47.2
-               cor_pearson one_tailed      all   125       8.0           0.0     92.0
-               cor_pearson one_tailed desc+t+p   125       8.0           0.0     92.0
+               cor_pearson one_tailed      all   125       9.6           0.0     90.4
+               cor_pearson one_tailed desc+t+p   125       9.6           0.0     90.4
                cor_pearson one_tailed   r/df/p   125       4.0           4.0     92.0
                cor_pearson one_tailed   t/df/p   125       8.0           0.0     92.0
-               cor_pearson    p_digit      all   125      89.6           0.0     10.4
-               cor_pearson    p_digit desc+t+p   125      89.6           0.0     10.4
+               cor_pearson    p_digit      all   125      92.0           0.0      8.0
+               cor_pearson    p_digit desc+t+p   125      92.0           0.0      8.0
                cor_pearson    p_digit   r/df/p   125      80.0           4.8     15.2
                cor_pearson    p_digit   t/df/p   125      89.6           0.0     10.4
-               cor_pearson    r_digit      all   125      99.2           0.0      0.8
+               cor_pearson    r_digit      all   125     100.0           0.0      0.0
                cor_pearson    r_digit  desc+ci   105      97.1           0.0      2.9
-               cor_pearson    r_digit desc+t+p   125      98.4           0.0      1.6
+               cor_pearson    r_digit desc+t+p   125     100.0           0.0      0.0
                cor_pearson    r_digit   r/df/p   125      78.4           0.0     21.6
                cor_pearson    t_digit      all   125      72.8           0.0     27.2
                cor_pearson    t_digit desc+t+p   125      72.8           0.0     27.2
@@ -678,12 +772,12 @@ the numbers are the ones the oracle in the script says cannot be.
      t_independent_student df_wrong_n   t/df/p   125      26.4           0.0     73.6
      t_independent_student   m_change      all   125     100.0           0.0      0.0
      t_independent_student   m_change  desc+ci   125     100.0           0.0      0.0
-     t_independent_student   m_change desc+t+p   125      76.8           3.2     20.0
-     t_independent_student one_tailed      all   125       1.6           0.0     98.4
-     t_independent_student one_tailed desc+t+p   125       1.6           0.0     98.4
+     t_independent_student   m_change desc+t+p   125      88.0           3.2      8.8
+     t_independent_student one_tailed      all   125       8.8           0.0     91.2
+     t_independent_student one_tailed desc+t+p   125       8.8           0.0     91.2
      t_independent_student one_tailed   t/df/p   125       1.6           0.0     98.4
-     t_independent_student    p_digit      all   125      86.4           0.0     13.6
-     t_independent_student    p_digit desc+t+p   125      86.4           0.0     13.6
+     t_independent_student    p_digit      all   125      92.8           0.0      7.2
+     t_independent_student    p_digit desc+t+p   125      92.8           0.0      7.2
      t_independent_student    p_digit   t/df/p   125      86.4           0.0     13.6
      t_independent_student    t_digit      all   125      92.8           0.0      7.2
      t_independent_student    t_digit desc+t+p   125      92.8           0.0      7.2
@@ -700,12 +794,12 @@ the numbers are the ones the oracle in the script says cannot be.
        t_independent_welch df_wrong_n   t/df/p   125      68.8           0.0     31.2
        t_independent_welch   m_change      all   125      92.8           7.2      0.0
        t_independent_welch   m_change  desc+ci   125      92.8           7.2      0.0
-       t_independent_welch   m_change desc+t+p   125      75.2           7.2     17.6
-       t_independent_welch one_tailed      all   125       4.8           0.0     95.2
-       t_independent_welch one_tailed desc+t+p   125       4.0           3.2     92.8
+       t_independent_welch   m_change desc+t+p   125      84.8           7.2      8.0
+       t_independent_welch one_tailed      all   125      11.2           0.0     88.8
+       t_independent_welch one_tailed desc+t+p   125       9.6           3.2     87.2
        t_independent_welch one_tailed   t/df/p   125       4.8           0.0     95.2
-       t_independent_welch    p_digit      all   125      83.2           0.0     16.8
-       t_independent_welch    p_digit desc+t+p   125      79.2           3.2     17.6
+       t_independent_welch    p_digit      all   125      92.8           0.0      7.2
+       t_independent_welch    p_digit desc+t+p   125      87.2           3.2      9.6
        t_independent_welch    p_digit   t/df/p   125      83.2           0.0     16.8
        t_independent_welch    t_digit      all   125      85.6           0.0     14.4
        t_independent_welch    t_digit desc+t+p   125      83.2           2.4     14.4
@@ -722,12 +816,12 @@ the numbers are the ones the oracle in the script says cannot be.
               t_one_sample df_wrong_n   t/df/p   125      52.0           0.0     48.0
               t_one_sample   m_change      all   125     100.0           0.0      0.0
               t_one_sample   m_change  desc+ci   125     100.0           0.0      0.0
-              t_one_sample   m_change desc+t+p   125      79.2           8.0     12.8
-              t_one_sample one_tailed      all   125       7.2           0.0     92.8
-              t_one_sample one_tailed desc+t+p   125       7.2           0.0     92.8
+              t_one_sample   m_change desc+t+p   125      84.8           8.0      7.2
+              t_one_sample one_tailed      all   125      11.2           0.0     88.8
+              t_one_sample one_tailed desc+t+p   125      11.2           0.0     88.8
               t_one_sample one_tailed   t/df/p   125       7.2           0.0     92.8
-              t_one_sample    p_digit      all   125      92.8           0.0      7.2
-              t_one_sample    p_digit desc+t+p   125      92.8           0.0      7.2
+              t_one_sample    p_digit      all   125      95.2           0.0      4.8
+              t_one_sample    p_digit desc+t+p   125      95.2           0.0      4.8
               t_one_sample    p_digit   t/df/p   125      92.8           0.0      7.2
               t_one_sample    t_digit      all   125      80.8           0.0     19.2
               t_one_sample    t_digit desc+t+p   125      80.8           0.0     19.2
@@ -742,14 +836,14 @@ the numbers are the ones the oracle in the script says cannot be.
                   t_paired   decision   t/df/p   125     100.0           0.0      0.0
                   t_paired df_wrong_n      all   125     100.0           0.0      0.0
                   t_paired df_wrong_n   t/df/p   125      47.2           0.0     52.8
-                  t_paired   m_change      all   125      91.2           0.0      8.8
+                  t_paired   m_change      all   125      92.8           0.0      7.2
                   t_paired   m_change  desc+ci   125      91.2           0.0      8.8
-                  t_paired   m_change desc+t+p   125      68.0          10.4     21.6
-                  t_paired one_tailed      all   125       7.2           0.0     92.8
-                  t_paired one_tailed desc+t+p   125       7.2           0.0     92.8
+                  t_paired   m_change desc+t+p   125      74.4          10.4     15.2
+                  t_paired one_tailed      all   125      10.4           0.0     89.6
+                  t_paired one_tailed desc+t+p   125      10.4           0.0     89.6
                   t_paired one_tailed   t/df/p   125       7.2           0.0     92.8
-                  t_paired    p_digit      all   125      92.8           0.0      7.2
-                  t_paired    p_digit desc+t+p   125      92.8           0.0      7.2
+                  t_paired    p_digit      all   125      94.4           0.0      5.6
+                  t_paired    p_digit desc+t+p   125      94.4           0.0      5.6
                   t_paired    p_digit   t/df/p   125      92.8           0.0      7.2
                   t_paired    t_digit      all   125      69.6           0.0     30.4
                   t_paired    t_digit desc+t+p   125      69.6           0.0     30.4
@@ -770,15 +864,15 @@ the numbers are the ones the oracle in the script says cannot be.
               anova_oneway    f_digit small      all    40      57.5           0.0     42.5
               anova_oneway    f_digit small desc+f+p    40      57.5           0.0     42.5
               anova_oneway    f_digit small   f/df/p    40      47.5           0.0     52.5
-              anova_oneway   m_change large      all   115      76.5           0.0     23.5
-              anova_oneway   m_change large desc+f+p   115      76.5           0.0     23.5
-              anova_oneway   m_change small      all    51      68.6           0.0     31.4
-              anova_oneway   m_change small desc+f+p    51      68.6           0.0     31.4
+              anova_oneway   m_change large      all   115      81.7           0.0     18.3
+              anova_oneway   m_change large desc+f+p   115      81.7           0.0     18.3
+              anova_oneway   m_change small      all    51      70.6           0.0     29.4
+              anova_oneway   m_change small desc+f+p    51      70.6           0.0     29.4
               anova_oneway    p_digit large      all   120     100.0           0.0      0.0
               anova_oneway    p_digit large desc+f+p   120     100.0           0.0      0.0
               anova_oneway    p_digit large   f/df/p   120     100.0           0.0      0.0
-              anova_oneway    p_digit small      all    47      74.5           0.0     25.5
-              anova_oneway    p_digit small desc+f+p    47      74.5           0.0     25.5
+              anova_oneway    p_digit small      all    47      80.9           0.0     19.1
+              anova_oneway    p_digit small desc+f+p    47      80.9           0.0     19.1
               anova_oneway    p_digit small   f/df/p    47      74.5           0.0     25.5
               anova_oneway transposed large      all   140      93.6           0.0      6.4
               anova_oneway transposed large desc+f+p   140      93.6           0.0      6.4
@@ -796,25 +890,25 @@ the numbers are the ones the oracle in the script says cannot be.
                cor_pearson df_wrong_n  n>10      all    40     100.0           0.0      0.0
                cor_pearson df_wrong_n  n>10   r/df/p    40      30.0          10.0     60.0
                cor_pearson df_wrong_n  n>10   t/df/p    40       5.0           0.0     95.0
-               cor_pearson one_tailed large      all   125       8.0           0.0     92.0
-               cor_pearson one_tailed large desc+t+p   125       8.0           0.0     92.0
+               cor_pearson one_tailed large      all   125       9.6           0.0     90.4
+               cor_pearson one_tailed large desc+t+p   125       9.6           0.0     90.4
                cor_pearson one_tailed large   r/df/p   125       4.0           4.0     92.0
                cor_pearson one_tailed large   t/df/p   125       8.0           0.0     92.0
                cor_pearson    p_digit large      all    85     100.0           0.0      0.0
                cor_pearson    p_digit large desc+t+p    85     100.0           0.0      0.0
                cor_pearson    p_digit large   r/df/p    85      94.1           3.5      2.4
                cor_pearson    p_digit large   t/df/p    85     100.0           0.0      0.0
-               cor_pearson    p_digit small      all    40      67.5           0.0     32.5
-               cor_pearson    p_digit small desc+t+p    40      67.5           0.0     32.5
+               cor_pearson    p_digit small      all    40      75.0           0.0     25.0
+               cor_pearson    p_digit small desc+t+p    40      75.0           0.0     25.0
                cor_pearson    p_digit small   r/df/p    40      50.0           7.5     42.5
                cor_pearson    p_digit small   t/df/p    40      67.5           0.0     32.5
                cor_pearson    r_digit large      all    74     100.0           0.0      0.0
                cor_pearson    r_digit large  desc+ci    63      98.4           0.0      1.6
                cor_pearson    r_digit large desc+t+p    74     100.0           0.0      0.0
                cor_pearson    r_digit large   r/df/p    74      86.5           0.0     13.5
-               cor_pearson    r_digit small      all    51      98.0           0.0      2.0
+               cor_pearson    r_digit small      all    51     100.0           0.0      0.0
                cor_pearson    r_digit small  desc+ci    42      95.2           0.0      4.8
-               cor_pearson    r_digit small desc+t+p    51      96.1           0.0      3.9
+               cor_pearson    r_digit small desc+t+p    51     100.0           0.0      0.0
                cor_pearson    r_digit small   r/df/p    51      66.7           0.0     33.3
                cor_pearson    t_digit large      all    92      76.1           0.0     23.9
                cor_pearson    t_digit large desc+t+p    92      76.1           0.0     23.9
@@ -840,18 +934,18 @@ the numbers are the ones the oracle in the script says cannot be.
      t_independent_student df_wrong_n  n>10   t/df/p   103      16.5           0.0     83.5
      t_independent_student   m_change large      all    86     100.0           0.0      0.0
      t_independent_student   m_change large  desc+ci    86     100.0           0.0      0.0
-     t_independent_student   m_change large desc+t+p    86      83.7           3.5     12.8
+     t_independent_student   m_change large desc+t+p    86      90.7           3.5      5.8
      t_independent_student   m_change small      all    39     100.0           0.0      0.0
      t_independent_student   m_change small  desc+ci    39     100.0           0.0      0.0
-     t_independent_student   m_change small desc+t+p    39      61.5           2.6     35.9
-     t_independent_student one_tailed large      all   125       1.6           0.0     98.4
-     t_independent_student one_tailed large desc+t+p   125       1.6           0.0     98.4
+     t_independent_student   m_change small desc+t+p    39      82.1           2.6     15.4
+     t_independent_student one_tailed large      all   125       8.8           0.0     91.2
+     t_independent_student one_tailed large desc+t+p   125       8.8           0.0     91.2
      t_independent_student one_tailed large   t/df/p   125       1.6           0.0     98.4
      t_independent_student    p_digit large      all    79      98.7           0.0      1.3
      t_independent_student    p_digit large desc+t+p    79      98.7           0.0      1.3
      t_independent_student    p_digit large   t/df/p    79      98.7           0.0      1.3
-     t_independent_student    p_digit small      all    46      65.2           0.0     34.8
-     t_independent_student    p_digit small desc+t+p    46      65.2           0.0     34.8
+     t_independent_student    p_digit small      all    46      82.6           0.0     17.4
+     t_independent_student    p_digit small desc+t+p    46      82.6           0.0     17.4
      t_independent_student    p_digit small   t/df/p    46      65.2           0.0     34.8
      t_independent_student    t_digit large      all    96      96.9           0.0      3.1
      t_independent_student    t_digit large desc+t+p    96      96.9           0.0      3.1
@@ -875,18 +969,18 @@ the numbers are the ones the oracle in the script says cannot be.
        t_independent_welch df_wrong_n  n>10   t/df/p    99      68.7           0.0     31.3
        t_independent_welch   m_change large      all    92      92.4           7.6      0.0
        t_independent_welch   m_change large  desc+ci    92      92.4           7.6      0.0
-       t_independent_welch   m_change large desc+t+p    92      78.3           7.6     14.1
+       t_independent_welch   m_change large desc+t+p    92      85.9           7.6      6.5
        t_independent_welch   m_change small      all    33      93.9           6.1      0.0
        t_independent_welch   m_change small  desc+ci    33      93.9           6.1      0.0
-       t_independent_welch   m_change small desc+t+p    33      66.7           6.1     27.3
-       t_independent_welch one_tailed large      all   125       4.8           0.0     95.2
-       t_independent_welch one_tailed large desc+t+p   125       4.0           3.2     92.8
+       t_independent_welch   m_change small desc+t+p    33      81.8           6.1     12.1
+       t_independent_welch one_tailed large      all   125      11.2           0.0     88.8
+       t_independent_welch one_tailed large desc+t+p   125       9.6           3.2     87.2
        t_independent_welch one_tailed large   t/df/p   125       4.8           0.0     95.2
        t_independent_welch    p_digit large      all    75     100.0           0.0      0.0
        t_independent_welch    p_digit large desc+t+p    75      94.7           4.0      1.3
        t_independent_welch    p_digit large   t/df/p    75     100.0           0.0      0.0
-       t_independent_welch    p_digit small      all    50      58.0           0.0     42.0
-       t_independent_welch    p_digit small desc+t+p    50      56.0           2.0     42.0
+       t_independent_welch    p_digit small      all    50      82.0           0.0     18.0
+       t_independent_welch    p_digit small desc+t+p    50      76.0           2.0     22.0
        t_independent_welch    p_digit small   t/df/p    50      58.0           0.0     42.0
        t_independent_welch    t_digit large      all    87      94.3           0.0      5.7
        t_independent_welch    t_digit large desc+t+p    87      89.7           3.4      6.9
@@ -910,18 +1004,18 @@ the numbers are the ones the oracle in the script says cannot be.
               t_one_sample df_wrong_n  n>10   t/df/p    51       3.9           0.0     96.1
               t_one_sample   m_change large      all    78     100.0           0.0      0.0
               t_one_sample   m_change large  desc+ci    78     100.0           0.0      0.0
-              t_one_sample   m_change large desc+t+p    78      82.1           6.4     11.5
+              t_one_sample   m_change large desc+t+p    78      85.9           6.4      7.7
               t_one_sample   m_change small      all    47     100.0           0.0      0.0
               t_one_sample   m_change small  desc+ci    47     100.0           0.0      0.0
-              t_one_sample   m_change small desc+t+p    47      74.5          10.6     14.9
-              t_one_sample one_tailed large      all   125       7.2           0.0     92.8
-              t_one_sample one_tailed large desc+t+p   125       7.2           0.0     92.8
+              t_one_sample   m_change small desc+t+p    47      83.0          10.6      6.4
+              t_one_sample one_tailed large      all   125      11.2           0.0     88.8
+              t_one_sample one_tailed large desc+t+p   125      11.2           0.0     88.8
               t_one_sample one_tailed large   t/df/p   125       7.2           0.0     92.8
               t_one_sample    p_digit large      all    92     100.0           0.0      0.0
               t_one_sample    p_digit large desc+t+p    92     100.0           0.0      0.0
               t_one_sample    p_digit large   t/df/p    92     100.0           0.0      0.0
-              t_one_sample    p_digit small      all    33      72.7           0.0     27.3
-              t_one_sample    p_digit small desc+t+p    33      72.7           0.0     27.3
+              t_one_sample    p_digit small      all    33      81.8           0.0     18.2
+              t_one_sample    p_digit small desc+t+p    33      81.8           0.0     18.2
               t_one_sample    p_digit small   t/df/p    33      72.7           0.0     27.3
               t_one_sample    t_digit large      all    98      82.7           0.0     17.3
               t_one_sample    t_digit large desc+t+p    98      82.7           0.0     17.3
@@ -945,18 +1039,18 @@ the numbers are the ones the oracle in the script says cannot be.
                   t_paired df_wrong_n  n>10   t/df/p    49       4.1           0.0     95.9
                   t_paired   m_change large      all    82      96.3           0.0      3.7
                   t_paired   m_change large  desc+ci    82      96.3           0.0      3.7
-                  t_paired   m_change large desc+t+p    82      72.0          11.0     17.1
-                  t_paired   m_change small      all    43      81.4           0.0     18.6
+                  t_paired   m_change large desc+t+p    82      75.6          11.0     13.4
+                  t_paired   m_change small      all    43      86.0           0.0     14.0
                   t_paired   m_change small  desc+ci    43      81.4           0.0     18.6
-                  t_paired   m_change small desc+t+p    43      60.5           9.3     30.2
-                  t_paired one_tailed large      all   125       7.2           0.0     92.8
-                  t_paired one_tailed large desc+t+p   125       7.2           0.0     92.8
+                  t_paired   m_change small desc+t+p    43      72.1           9.3     18.6
+                  t_paired one_tailed large      all   125      10.4           0.0     89.6
+                  t_paired one_tailed large desc+t+p   125      10.4           0.0     89.6
                   t_paired one_tailed large   t/df/p   125       7.2           0.0     92.8
                   t_paired    p_digit large      all    92     100.0           0.0      0.0
                   t_paired    p_digit large desc+t+p    92     100.0           0.0      0.0
                   t_paired    p_digit large   t/df/p    92     100.0           0.0      0.0
-                  t_paired    p_digit small      all    33      72.7           0.0     27.3
-                  t_paired    p_digit small desc+t+p    33      72.7           0.0     27.3
+                  t_paired    p_digit small      all    33      78.8           0.0     21.2
+                  t_paired    p_digit small desc+t+p    33      78.8           0.0     21.2
                   t_paired    p_digit small   t/df/p    33      72.7           0.0     27.3
                   t_paired    t_digit large      all    93      74.2           0.0     25.8
                   t_paired    t_digit large desc+t+p    93      74.2           0.0     25.8
@@ -1006,25 +1100,24 @@ the numbers are the ones the oracle in the script says cannot be.
     CI-only detection (desc+ci subset), independent t, % flagged: Student all levels 100 , Student 95% 100 , Welch all levels 96.8 , Welch 95% 93.2 
 
     Oracle check (t/df/p and r/df/p: every type; desc+t+p: t_digit, m_change, r_digit)
-           oracle     outcome Freq
-       detectable     flagged 5442
-     undetectable      missed 1714
-     undetectable unevaluable   44
-    edge cases left out: 383 
+           oracle outcome Freq
+       detectable flagged 5492
+     undetectable  missed 1646
+    edge cases left out: 445 
     desc+t+p oracle, finer grid (2 vertices for monotone quantities, 9 points otherwise) against the old 5-point grid: 0 of 1875 cases change class
     < table of extent 0 x 0 >
     joint-only (detectable only by tying the Student/Welch variant across relations; limitation, not a criterion):
     < table of extent 0 >
-    "all" subset regression gate: cases oracle-detectable on a subset: 3050 ; not flagged on all: 0 ; Welch df-decimals (desc+t+p or t/df/p) cases excepted: 646 
+    "all" subset regression gate: cases oracle-detectable on a subset: 3081 ; not flagged on all: 0 ; Welch df-decimals (desc+t+p or t/df/p) cases excepted: 658 
 
-    flagged on t/df/p or desc+t+p but not on all: 4 of which Welch df printed with decimals (wider df interval than the one derived from n, SD): 4 
-    flagged on r/df/p but not on all (printed t is wider than the t derived from r): 6 
-    one-tailed p printed as two-tailed (expected undetectable, not a criterion): papers x subsets 2000 , flagged 112 
+    flagged on t/df/p or desc+t+p but not on all: 1 of which Welch df printed with decimals (wider df interval than the one derived from n, SD): 1 
+    flagged on r/df/p but not on all (printed t is wider than the t derived from r): 0 
+    one-tailed p printed as two-tailed (expected undetectable, not a criterion): papers x subsets 2000 , flagged 167 
 
-    pooled large-error rates (%): decision_all = 100, decision_tdfp = 100, decision_desc = 99.8, decision_rdfp = 84, df_wrong_n_all = 99.5, m_large_all = 91.8 
-    informational: lowest handler rate, decision/df_wrong_n/m_change-large on all (%): 76.5 
-    planted papers: 6000  checks: 17134  runtime (min): 3.9 
-    PASS: errors = 0, oracle-detectable not flagged = 0, oracle-undetectable flagged = 0, flagged on a subset but not on all = 0, oracle-detectable on a subset but not flagged on all = 0, cells never flagged = 0 (lowest large-error rate, informational = 76.5%)
+    pooled large-error rates (%): decision_all = 100, decision_tdfp = 100, decision_desc = 99.8, decision_rdfp = 84, df_wrong_n_all = 99.5, m_large_all = 93.2 
+    informational: lowest handler rate, decision/df_wrong_n/m_change-large on all (%): 81.7 
+    planted papers: 6000  checks: 17134  runtime (min): 69.4 
+    PASS: errors = 0, oracle-detectable not flagged = 0, oracle-undetectable flagged = 0, flagged on a subset but not on all = 0, oracle-detectable on a subset but not flagged on all = 0, cells never flagged = 0 (lowest large-error rate, informational = 81.7%)
 
     == Chi-squared planted errors: detection by handler x type x subset ==
                 handler          type       subset   n flagged % flagged
@@ -1037,27 +1130,27 @@ the numbers are the ones the oracle in the script says cannot be.
      chisq_independence yates_pearson   chisq/df/p  97      97     100.0
               chisq_gof   chisq_digit n/chisq/df/p 125     125     100.0
      chisq_independence   chisq_digit n/chisq/df/p 100     100     100.0
-              chisq_gof  count_change n/chisq/df/p 125     124      99.2
+              chisq_gof  count_change n/chisq/df/p 125     125     100.0
      chisq_independence  count_change n/chisq/df/p 100      99      99.0
               chisq_gof      df_wrong n/chisq/df/p 125     125     100.0
      chisq_independence      df_wrong n/chisq/df/p 100     100     100.0
-              chisq_gof       p_digit n/chisq/df/p 125     122      97.6
+              chisq_gof       p_digit n/chisq/df/p 125     125     100.0
      chisq_independence       p_digit n/chisq/df/p 100     100     100.0
      chisq_independence yates_pearson n/chisq/df/p  97      97     100.0
               chisq_gof   chisq_digit    n/chisq/p 125     125     100.0
      chisq_independence   chisq_digit    n/chisq/p 100     100     100.0
-              chisq_gof  count_change    n/chisq/p 125     124      99.2
+              chisq_gof  count_change    n/chisq/p 125     125     100.0
      chisq_independence  count_change    n/chisq/p 100      99      99.0
-              chisq_gof       p_digit    n/chisq/p 125     122      97.6
+              chisq_gof       p_digit    n/chisq/p 125     125     100.0
      chisq_independence       p_digit    n/chisq/p 100     100     100.0
      chisq_independence yates_pearson    n/chisq/p  97      97     100.0
 
     Oracle check
            oracle outcome Freq
-       detectable flagged 2340
+       detectable flagged 2348
      undetectable flagged    0
        detectable  missed    0
-     undetectable  missed  201
+     undetectable  missed  193
 
     PASS: chi-squared planted errors, errors = 0, oracle-detectable not flagged = 0, oracle-undetectable flagged = 0, cells never flagged = 0
 
@@ -1153,8 +1246,8 @@ gives for a missing number are exact against a brute-force oracle.
     script: inst/validation/check-range-exactness.R
     seed: 20261123, 20261125
     package: reprokit 0.1.0
-    date: 2026-11-26
-    R: R version 4.6.1 (2026-06-24)
+    date: 2026-12-03
+    R: R version 4.6.2 (2026-10-29)
 
                                                   relation boxes escaped_samples
                                        t_paired df_from_n    300               0
@@ -1464,7 +1557,7 @@ gives for a missing number are exact against a brute-force oracle.
 
     PASS: cross-complete ranges, escaped draws = 0, relations with no finite box = 0
 
-    PASS: all range-exactness sections (cores: 8, runtime 7.5 min)
+    PASS: all range-exactness sections (cores: 6, runtime 6.1 min)
 
 ## 6. Agreement with statcheck
 
@@ -1476,8 +1569,8 @@ agrees with statcheck, and every disagreement is explained.
     script: inst/validation/check-statcheck.R
     seed: 20261124
     package: reprokit 0.1.0
-    date: 2026-11-26
-    R: R version 4.6.1 (2026-06-24)
+    date: 2026-12-03
+    R: R version 4.6.2 (2026-10-29)
 
     statcheck 1.6.1 - strings: 3682  unparsed by statcheck: 0 
 
