@@ -107,7 +107,9 @@ s
 
 `appendix()` writes the appendix for your paper (Markdown, ready to paste). Underneath,
 it reproduces the result from the stored statistics and refuses if it does not
-match your analysis. `sharing_reason` is optional:
+match your analysis. It then runs the numbers it prints, exactly as printed, through
+`check_reported()`: the appendix says it passed, with the call that repeats the check,
+and stops with an error if something does not add up. `sharing_reason` is optional:
 
 ```{r}
 appendix(s, choices = list(convention = "pooled"),
@@ -120,7 +122,7 @@ R squared, standardized betas, and so on) are added with `extra`: names, or `"al
 ```{r}
 x <- strsplit(paste(appendix(s, choices = list(convention = "pooled"), extra = c("eta2", "omega2"),
                   sharing_reason = "Consent did not cover public sharing."), collapse = "\n"), "\n")[[1]]
-cat(x[seq(grep("Additional numbers", x), grep("Raw data", x) - 1)], sep = "\n")
+cat(x[seq(grep("Additional numbers", x), grep("Check at the printed precision", x) - 1)], sep = "\n")
 ```
 
 ### From your fitted result

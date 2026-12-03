@@ -120,59 +120,82 @@ s
 
 `appendix()` writes the appendix for your paper (Markdown, ready to
 paste). Underneath, it reproduces the result from the stored statistics
-and refuses if it does not match your analysis. `sharing_reason` is
-optional:
+and refuses if it does not match your analysis. It then runs the numbers
+it prints, exactly as printed, through `check_reported()`: the appendix
+says it passed, with the call that repeats the check, and stops with an
+error if something does not add up. `sharing_reason` is optional:
 
 ``` r
 appendix(s, choices = list(convention = "pooled"),
          sharing_reason = "Consent did not cover public sharing.")
-#> ## Appendix: sufficient statistics for the independent-samples t-test
-#> 
-#> The APA Publication Manual (7th ed.) asks for "sufficient information to help readers fully understand the analyses conducted" (§3.7) and for data that "allow readers to confirm the basic reported analyses" (§6.43). When that set is extensive, "the information could be supplied in a supplementary data set or an appendix" (§3.7). This is that appendix.
-#> 
-#> ### A. The numbers APA style asks for
-#> 
-#> |  | group 1 | group 2 |
-#> | --- | --- | --- |
-#> | n | 10 | 10 |
-#> | M | 0.75 | 2.33 |
-#> | SD | 1.79 | 2.00 |
-#> 
-#> | Result | Value |
-#> | --- | --- |
-#> | t(17.78) | −1.86 |
-#> | p | .079 |
-#> | d, Cohen's d (pooled SD) | −0.83 |
-#> | 95% CI of the mean difference (group 1 − group 2) | [−3.37, 0.21] |
-#> 
-#> ### B. Numbers APA does not require that the result needs
-#> 
-#> None: the APA numbers in block A determine the result.
-#> 
-#> ### C. Analysis choices
-#> 
-#> | Choice | Answer |
-#> | --- | --- |
-#> | Tails | two-sided |
-#> | Confidence level | 95% |
-#> | Test | Welch's t |
-#> | Effect-size convention | Cohen's d (pooled SD) (declaring it is a reprokit rule; APA does not require it) |
-#> 
-#> ### D. APA numbers a reader cannot check from these statistics
-#> 
-#> None: every number in block A follows from blocks A and B.
-#> 
-#> ### Raw data
-#> 
-#> Reason for not sharing the raw data: Consent did not cover public sharing.
-#> 
-#> **What readers lose compared with the raw data:**
-#> 
-#> - checking the distribution and outliers within each group
-#> - nonparametric or robust alternatives
-#> 
-#> **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: group sizes. This lowers the risk of identifying a participant; it does not remove it.
 ```
+
+    #> ## Appendix: sufficient statistics for the independent-samples t-test
+    #> 
+    #> The APA Publication Manual (7th ed.) asks for "sufficient information to help readers fully understand the analyses conducted" (§3.7) and for data that "allow readers to confirm the basic reported analyses" (§6.43). When that set is extensive, "the information could be supplied in a supplementary data set or an appendix" (§3.7). This is that appendix.
+    #> 
+    #> ### A. The numbers APA style asks for
+    #> 
+    #> |  | group 1 | group 2 |
+    #> | --- | --- | --- |
+    #> | n | 10 | 10 |
+    #> | M | 0.75 | 2.33 |
+    #> | SD | 1.79 | 2.00 |
+    #> 
+    #> | Result | Value |
+    #> | --- | --- |
+    #> | t(17.78) | −1.86 |
+    #> | p | .079 |
+    #> | d, Cohen's d (pooled SD) | −0.83 |
+    #> | 95% CI of the mean difference (group 1 − group 2) | [−3.37, 0.21] |
+    #> 
+    #> ### B. Numbers APA does not require that the result needs
+    #> 
+    #> None: the APA numbers in block A determine the result.
+    #> 
+    #> ### C. Analysis choices
+    #> 
+    #> | Choice | Answer |
+    #> | --- | --- |
+    #> | Tails | two-sided |
+    #> | Confidence level | 95% |
+    #> | Test | Welch's t |
+    #> | Effect-size convention | Cohen's d (pooled SD) (declaring it is a reprokit rule; APA does not require it) |
+    #> 
+    #> ### D. APA numbers a reader cannot check from these statistics
+    #> 
+    #> None: every number in block A follows from blocks A and B.
+    #> 
+    #> ### Check at the printed precision
+    #> 
+    #> These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.
+    #> 
+    #> ```r
+    #> check_reported(
+    #>   test = "welch",
+    #>   n = c("10", "10"),
+    #>   m = structure(c("1" = "0.75", "2" = "2.33"), dim = 2L, dimnames = list(c("1", "2"))),
+    #>   sd = structure(c("1" = "1.79", "2" = "2.00"), dim = 2L, dimnames = list(c("1", "2"))),
+    #>   t = "−1.86",
+    #>   df = "17.78",
+    #>   p = ".079",
+    #>   d = c("1" = "−0.83"),
+    #>   ci_lower = "−3.37",
+    #>   ci_upper = "0.21",
+    #>   variants = c("two.sided", "0.95", "pooled", "welch")
+    #> )
+    #> ```
+    #> 
+    #> ### Raw data
+    #> 
+    #> Reason for not sharing the raw data: Consent did not cover public sharing.
+    #> 
+    #> **What readers lose compared with the raw data:**
+    #> 
+    #> - checking the distribution and outliers within each group
+    #> - nonparametric or robust alternatives
+    #> 
+    #> **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: group sizes. This lowers the risk of identifying a participant; it does not remove it.
 
 Further numbers the appendix does not print by default (eta squared,
 omega squared, R squared, standardized betas, and so on) are added with
@@ -181,7 +204,7 @@ omega squared, R squared, standardized betas, and so on) are added with
 ``` r
 x <- strsplit(paste(appendix(s, choices = list(convention = "pooled"), extra = c("eta2", "omega2"),
                   sharing_reason = "Consent did not cover public sharing."), collapse = "\n"), "\n")[[1]]
-cat(x[seq(grep("Additional numbers", x), grep("Raw data", x) - 1)], sep = "\n")
+cat(x[seq(grep("Additional numbers", x), grep("Check at the printed precision", x) - 1)], sep = "\n")
 #> ### Additional numbers
 #> 
 #> Computed from the stored summaries at the author's request.

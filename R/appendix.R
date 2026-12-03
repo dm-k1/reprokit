@@ -61,8 +61,15 @@
 #'   `coverage_table()` lists the extras per test (column `extras`). A name the test does
 #'   not offer is an error that lists the ones it does. The default adds nothing, and the rest
 #'   of the appendix does not change.
-#' @return A character vector of markdown lines, class `reprokit_appendix`. Refuses with an
-#'   error of class `reprokit_impossible` when summaries do not suffice.
+#' @return A character vector of markdown lines, class `reprokit_appendix`. The attribute
+#'   `check` is a data frame with one row per printed number: `quantity`, `printed` (the string
+#'   as printed), `status` (`"verified"`, `"coherent"` or `"not checkable"`), `detail` (the
+#'   relations that checked it) and `reason` (why a number is not checkable). Refuses with an
+#'   error of class `reprokit_impossible` when summaries do not suffice. Refuses with an error
+#'   of class `reprokit_error_roundtrip` when the numbers it would print, passed to
+#'   [check_reported()] exactly as printed, are inconsistent or not reproducible: something does
+#'   not add up, which is first a matter of the input (numbers that do not belong together, too
+#'   few printed digits). `digits` and `digits_added` must be whole numbers of at least 1.
 #' @export
 #' @examples
 #' appendix(chisq.test(table(mtcars$am, mtcars$vs)),

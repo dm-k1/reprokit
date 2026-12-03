@@ -14,6 +14,7 @@ app:
   errors:
     input: Check your input.
     impossible: reprokit cannot do this.
+    roundtrip: Something does not add up.
     other: Something went wrong.
   theme:
     dark: Dark mode
@@ -413,6 +414,11 @@ share:
 
     Then your reason, what readers lose, and the disclosure check.
   download: Download the appendix (.md)
+  check_step_title: Checked with reprokit at the printed precision
+  check_step_counts: >-
+    {verified} verified, {coherent} coherent, {not_checkable} not checkable.
+    The numbers were passed to the check exactly as the appendix prints them.
+  check_step_open: "Not checkable, and why:"
   lost_title: What readers lose without the raw data
   lost_always: diagnostics, reanalysis with other methods, and fraud detection
   instead_title: What you can do instead
