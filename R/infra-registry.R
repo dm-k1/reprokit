@@ -10,8 +10,8 @@
 #' @param family,analysis Labels for the coverage table: the group the test belongs to
 #'   (as in the app's menus, e.g. "Compare means") and the analysis.
 #' @param verdict `"summaries_insufficient"`, or `"apa_suffices"` for a handler that can
-#'   reproduce the analysis exactly from summaries. The stored verdict of the latter is computed from
-#'   `additions`: `apa_suffices` when every addition is covered by an exact identity,
+#'   reproduce the analysis exactly from summaries. The stored verdict of the latter is computed
+#'   from `additions`: `apa_suffices` when every addition is covered by an exact identity,
 #'   `apa_plus_suffices` otherwise.
 #' @param additions Named list, quantity name to an `addition()`: each quantity of `sufficient`
 #'   beyond the APA set, with why it is needed and, when the APA numbers determine it by an
