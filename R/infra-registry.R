@@ -312,13 +312,68 @@ handlers <- function() sort(ls(.registry))
 # Redefined by ADR 0032: the additions no exact identity covers (a covered one, such as r
 # in a simple regression, is reached from the APA numbers and is not missing).
 missing_quantities <- function(h) {
-  as.character(names(Filter(function(a) is.null(a$covered), h$additions)))
+  rows <- complementary_table(h)
+  rows$quantity[rows$kind == "addition" & is.na(rows$covered)]
 }
 
 # The additions covered by an exact identity, as quantity name to the identity's words.
 covered_additions <- function(h) {
-  covered <- Filter(function(a) !is.null(a$covered), h$additions)
-  vapply(covered, function(a) a$covered, character(1))
+  rows <- complementary_table(h)
+  rows <- rows[rows$kind == "addition" & !is.na(rows$covered), , drop = FALSE]
+  stats::setNames(rows$covered, rows$quantity)
+}
+
+# Everything a test's output has beyond the APA set (ADR 0039): the additions its sufficient
+# set needs (ADR 0032) and its conventional extras (ADR 0034). One row each: `kind`, the
+# addition's `why` and `covered` identity (NA for an extra, and for an addition no identity
+# covers), `values` (how many numbers it takes, see quantity_values()) and `reached` (a
+# relation uses it, so check_reported() can check it). coverage_table() and
+# complementary_stats() both read this, so they cannot disagree.
+complementary_table <- function(h) {
+  quantities <- c(names(h$additions), names(h$extras))
+  per_kind <- c(length(h$additions), length(h$extras))
+  text_of <- function(field) {
+    vapply(h$additions, function(a) if (is.null(a[[field]])) NA_character_ else a[[field]],
+           character(1), USE.NAMES = FALSE)
+  }
+  data.frame(
+    quantity = as.character(quantities),
+    kind = rep(c("addition", "extra"), per_kind),
+    why = c(text_of("why"), rep(NA_character_, per_kind[2L])),
+    covered = c(text_of("covered"), rep(NA_character_, per_kind[2L])),
+    values = vapply(quantities, quantity_values, character(1), h = h, USE.NAMES = FALSE),
+    reached = quantities %in% relation_quantities(h),
+    stringsAsFactors = FALSE
+  )
+}
+
+# The handler's relations at every test argument that changes them (the factorial ANOVA's
+# three effects).
+all_relations <- function(h) {
+  if (!is.null(h$relations_at) && "effect" %in% h$test_args) {
+    return(unlist(lapply(c("A", "B", "AB"), function(effect) {
+      relations_at(h, list(effect = effect))
+    }), recursive = FALSE))
+  }
+  h$relations
+}
+
+# The quantities some relation uses, coefficient dropped. A goodness-of-fit test's H0
+# proportions enter its relations as a test argument, so they count.
+relation_quantities <- function(h) {
+  used <- relation_bases(as.character(unlist(lapply(all_relations(h), function(rel) {
+    c(rel$inputs, rel$output)
+  }))))
+  c(used, intersect("p0", h$test_args))
+}
+
+# How many numbers a quantity takes in a test: one per condition (or category), one per
+# coefficient ("beta:wt"), one per regression of a mediation ("r2:a"), or one.
+quantity_values <- function(h, quantity) {
+  if (quantity %in% c(h$per_cell, "p0")) return("per_condition")
+  named <- as.character(unlist(lapply(all_relations(h), function(rel) c(rel$inputs, rel$output))))
+  if (!any(startsWith(named, paste0(quantity, ":")))) return("one")
+  if (quantity %in% c("r2", "f", "df1", "df2", "p_model", "adj_r2")) "per_model" else "per_term"
 }
 
 # An appendix extra (ADR 0031): `label` is the row's name, `value` a
@@ -337,12 +392,7 @@ is_appendix_extra <- function(x) inherits(x, "appendix_extra")
 # quantity its relations name and its appendix extras. Anything else is a known quantity of
 # another test.
 applicable_quantities <- function(h) {
-  relations <- h$relations
-  if (!is.null(h$relations_at) && "effect" %in% h$test_args) {
-    relations <- unlist(lapply(c("A", "B", "AB"), function(effect) {
-      relations_at(h, list(effect = effect))
-    }), recursive = FALSE)
-  }
+  relations <- all_relations(h)
   unique(c(h$apa, h$sufficient,
            relation_bases(unlist(lapply(relations, function(rel) c(rel$inputs, rel$output)))),
            names(h$extras)))
