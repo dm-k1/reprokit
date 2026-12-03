@@ -12,7 +12,8 @@ test_that("r, df and p from a real cor.test() is checkable and coherent, with n 
   # n = df + 2 is determined by df, so the sufficient set (n, r) is covered.
   expect_equal(checked$level, 3L)
   expect_false(any(checked$numbers$status == "inconsistent"))
-  expect_equal(status_of(checked, "p"), "verified")
+  # df and the n implied by it are reported results, so p is coherent, not verified.
+  expect_equal(status_of(checked, "p"), "coherent")
   expect_equal(status_of(checked, "df"), "coherent")
   expect_identical(names(checked$implied_inputs), "n")
   expect_equal(checked$implied_inputs$n[c("lower", "upper")], list(lower = 32, upper = 32))
@@ -62,7 +63,9 @@ test_that("paired and one-sample t work from t, df, p and descriptives without n
   checked <- run_check("paired", paired[c("m", "sd", "r", "t", "df", "p")])
   expect_true(checked$consistent)
   expect_equal(checked$implied_inputs$n$lower, 10)
-  expect_equal(status_of(checked, "t"), "verified")
+  # n comes from the reported df, so t is checked against the reported results (n is not a
+  # reported descriptive here).
+  expect_equal(status_of(checked, "t"), "coherent")
   expect_false("df_from_n" %in% checked$relations$relation)
   bad <- paired[c("m", "sd", "r", "t", "df", "p")]
   bad$t <- "5.85"
@@ -75,7 +78,7 @@ test_that("paired and one-sample t work from t, df, p and descriptives without n
                         p = fixed(tt$p.value, 3), mu = 0.5)
   expect_true(one$consistent)
   expect_equal(one$implied_inputs$n$lower, 10)
-  expect_equal(status_of(one, "t"), "verified")
+  expect_equal(status_of(one, "t"), "coherent")
   expect_false("df_from_n" %in% one$relations$relation)
 })
 

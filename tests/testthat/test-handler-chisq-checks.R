@@ -53,9 +53,16 @@ test_that("V is a convention, never a falsifier, and phi is compared by absolute
 
 test_that("goodness of fit takes a vector, df needs dims, p0 is validated", {
   n <- c("14", "7", "11")
-  r <- check_reported(test = "gof", n = n, chisq = "2.31", df = "2", p = ".32")
+  r <- check_reported(test = "gof", n = n, chisq = "2.31", df = "2", p = ".31")
   expect_identical(r$handler, "chisq_gof")
   expect_true(r$consistent)
+  # The counts give chi-squared 2.3125 and p = .3147 (.31): p = .32 would be a p computed from
+  # the rounded chi-squared, which the check from the descriptives does not accept.
+  expect_equal(r$numbers$status[r$numbers$quantity == "p"], "verified")
+  rounded <- check_reported(test = "gof", n = n, chisq = "2.31", df = "2", p = ".32")
+  expect_false(rounded$consistent)
+  expect_equal(rounded$numbers$descriptives[rounded$numbers$quantity == "p"], "fails")
+  expect_equal(rounded$numbers$results[rounded$numbers$quantity == "p"], "holds")
   expect_error(check_reported(test = "gof", n = n, chisq = "2.31", p0 = c(0.5, 0.5)),
                "one proportion")
   expect_error(check_reported(test = "gof", n = n, chisq = "2.31", p0 = c(0.5, 0.5, 0.5)),

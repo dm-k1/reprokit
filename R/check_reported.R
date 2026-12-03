@@ -12,6 +12,30 @@
 #' anything from 2.845 to 2.855). Where one input is missing but the output is
 #' reported, it gives the range the missing input must lie in.
 #'
+#' @details
+#' Every reported number gets two checks, shown separately.
+#'
+#' * **From the descriptives.** The number is recomputed from the reported
+#'   descriptives alone: `n`, `m`, `sd`, `r` and the sample sizes, per group or cell
+#'   where there are several. The recomputation can run through intermediate numbers
+#'   (p from the t and df that `n`, `m` and `sd` give), and those are always the values
+#'   the descriptives give, never the t or df the paper reports. A reported number that
+#'   is not a descriptive is never an input here.
+#' * **Against the other reported results.** The number is compared with the other
+#'   reported results through the relations that take at least one of them as an input:
+#'   p from the reported t and df, d from the reported t and n, F from the reported R
+#'   squared, t from b and its standard error, an indirect effect from a times b.
+#'
+#' Which check a relation belongs to follows from its inputs; nothing is declared per
+#' test. Each check is `"holds"`, `"fails"`, `"not reproducible"` (a convention such as
+#' the one behind a Cohen's d does not reproduce the number, which is a remark and not
+#' an accusation), `"unconfirmed"` (it would apply, but a number it needs was not
+#' reported) or `NA` (no relation reaches the number). A number that holds against the
+#' descriptives is `"verified"`: recomputed from more basic numbers. One that holds only
+#' against the other results is `"coherent"`: the reported numbers agree with each
+#' other, but nothing recomputes it from the descriptives. If either check fails the
+#' number is `"inconsistent"`.
+#'
 #' @param test The test the numbers come from, in the vocabulary of [sufficient_stats()]:
 #'   `"student"`, `"welch"` (two independent groups; the name fixes the variant),
 #'   `"one_sample"`, `"paired"`, `"pearson"`, `"oneway"`, `"factorial"`, `"chisq"`,
@@ -96,8 +120,23 @@
 #' @param effect For `"factorial"`, the effect to check: `"A"` (the factor in the rows
 #'   of the cell matrices), `"B"` (the columns) or `"AB"` (the interaction). A paper
 #'   with three F tests gets three calls with the same cell descriptives.
-#' @return A `reprokit_check` object: `$numbers` (status of each reported
-#'   number), `$level` (coverage, 0 to 3), `$missing` (what would raise the
+#' @return A `reprokit_check` object: `$numbers` (a data frame with one row per
+#'   reported number: `quantity`; `reported`, as given; `status`, one of
+#'   `"inconsistent"` (either check fails), `"verified"` (it holds against the
+#'   descriptives: it is recomputed from `n`, `m`, `sd` or `r`), `"coherent"` (it
+#'   holds only against the other reported results, or as an input of a relation that
+#'   holds), `"not reproducible"`, `"unconfirmed"` (it would be checked, but a
+#'   number it needs was not reported) or `"not checkable"`; `checked_against`, the
+#'   relations of both checks joined with "; "; and, for each of the two checks,
+#'   `descriptives` and `results`, the outcome (`"holds"`, `"fails"`,
+#'   `"not reproducible"`, `"unconfirmed"` or `NA`), `descriptives_against` and
+#'   `results_against`, the relations it was checked against joined with "; " (a
+#'   relation that runs through derived numbers reads `"p_from_t (via
+#'   t_from_descriptives)"`; an unconfirmed check names what it lacks, `"t_from_descriptives
+#'   (needs r)"`), and `descriptives_range` and `results_range`, the range the check
+#'   derives for the number as `"lower to upper"`, taken over the variants that fit
+#'   when it holds and over all the variants of the failing relations when it fails,
+#'   otherwise `NA`), `$level` (coverage, 0 to 3), `$missing` (what would raise the
 #'   level, and the range implied for it: one row per number that raises the level
 #'   on its own, and, when none does, one row with `together = TRUE` whose
 #'   `quantity` lists the smallest set that raises it jointly, such as `"m, sd, r"`),
@@ -105,7 +144,8 @@
 #'   frame per kind of variant the handler has, each of the variants tried and
 #'   whether they fit: `tail`, `level`, `test` (Student or Welch) and
 #'   `convention` (how an effect size was computed)), `$relations` (one row per
-#'   relation and variant; `$variant` and `$kind` join the values and kinds of a
+#'   relation and variant, with its `layer`, `"descriptives"` or `"results"`, and the
+#'   `chain` of relations that derived its inputs; `$variant` and `$kind` join the values and kinds of a
 #'   relation that varies over several with "+", and there is one column per
 #'   kind, `tail`, `level`, `test`, `convention`, holding the row's value or
 #'   `NA`), `$implied`,
@@ -256,7 +296,17 @@ print.reprokit_check <- function(x, ...) {
   }
   if (nrow(x$numbers) > 0L) {
     cat("\n")
-    print(x$numbers, row.names = FALSE, na.print = "-")
+    shown <- x$numbers[, c("quantity", "reported", "status", "descriptives", "results"),
+                       drop = FALSE]
+    names(shown)[names(shown) == "descriptives"] <- "from descriptives"
+    names(shown)[names(shown) == "results"] <- "against results"
+    print(shown, row.names = FALSE, na.print = "-")
+    cat("\n")
+    shown_against <- x$numbers[, c("quantity", "descriptives_against", "results_against",
+                                   "descriptives_range", "results_range"), drop = FALSE]
+    shown_against <- shown_against[rowSums(!is.na(shown_against[, -1L, drop = FALSE])) > 0L, ,
+                                   drop = FALSE]
+    if (nrow(shown_against) > 0L) print(shown_against, row.names = FALSE, na.print = "-")
   }
   for (note in x$notes) cat("\nNote: ", note, "\n", sep = "")
   if (length(x$implied) > 0L) {
