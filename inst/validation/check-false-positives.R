@@ -217,10 +217,14 @@ lm_moment_cases <- function(paper, i) {
 }
 # Without the product term's row the product is found from the coefficient names; with a
 # covariate in the model and no coefficient given it cannot be (a clear abort, tested in the
-# unit tests), so these cases always carry the coefficients.
+# unit tests), so these cases always carry the coefficients, and a subset of the terms keeps
+# the product term's.
 lm_moment_cases_no_product <- function(paper, i) {
   lapply(lm_moment_cases(paper, i), function(case) {
     if (!any(c("b", "se", "t", "p") %in% case$keys)) case$keys <- c(case$keys, "b")
+    if (!is.null(case$terms_only) && !any(grepl(":", case$terms_only, fixed = TRUE))) {
+      case$terms_only <- c(case$terms_only, grep(":", names(paper$b), fixed = TRUE, value = TRUE))
+    }
     case
   })
 }
