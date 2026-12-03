@@ -28,7 +28,7 @@ analysis:
     moderator: social_support
 expected_verdict: apa_plus_suffices
 question: >
-  In Publish data, choose the test the story names, then pick this practice dataset and run it. Let stress be X and social support the moderator. Is the reason for not sharing a good
+  In Publish data, pick this practice dataset and run it. Let stress be X and social support the moderator. Is the reason for not sharing a good
   one? Would summary statistics be enough, and what would readers still lose?
 answer: >
   Summaries suffice if the means and covariance matrix include the product of stress

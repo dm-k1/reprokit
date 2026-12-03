@@ -29,7 +29,7 @@ analysis:
     second: face_memory_after
 expected_verdict: apa_plus_suffices
 question: >
-  In Publish data, choose the test the story names, then pick this practice dataset and run it. Run it as if the data could not be shared. What does the oracle say, and why? Was
+  In Publish data, pick this practice dataset and run it. Run it as if the data could not be shared. What does reprokit say, and why? Was
   sharing the full data the right call?
 answer: >
   Summaries suffice with one extra number: the correlation between the before and after

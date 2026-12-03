@@ -26,7 +26,7 @@ analysis:
     predictor: practice_hours
 expected_verdict: apa_suffices
 question: >
-  In Publish data, choose the test the story names, then pick this practice dataset and run it. Predict the sight-reading score from practice hours. Is the reason for not sharing a
+  In Publish data, pick this practice dataset and run it. Predict the sight-reading score from practice hours. Is the reason for not sharing a
   good one? Would summary statistics be enough, and what would readers still lose?
 answer: >
   Summary statistics suffice: n, the means and the covariance of the predictor and the

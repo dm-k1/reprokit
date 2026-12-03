@@ -29,7 +29,7 @@ analysis:
     factor_b: caffeine
 expected_verdict: apa_suffices
 question: >
-  In Publish data, choose the test the story names, then pick this practice dataset and run it. Is the reason for not sharing a good one? Would summary statistics be enough, and
+  In Publish data, pick this practice dataset and run it. Is the reason for not sharing a good one? Would summary statistics be enough, and
   what would readers still lose?
 answer: >
   Summary statistics suffice: n, mean and SD for each of the four cells give every
