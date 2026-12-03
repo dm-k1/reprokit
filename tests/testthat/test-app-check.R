@@ -185,7 +185,8 @@ test_that("each test shows the complementary boxes reprokit lists for it", {
 
   # Coefficients and the regressions of a mediation have their own rows.
   lm_simple <- form_html("lm_simple")
-  expect_true(has(lm_simple, "term_beta_1") && has(lm_simple, "num_r"))
+  expect_true(has(lm_simple, "term_beta_1") && has(lm_simple, "mom_r_2_1"))
+  expect_false(has(lm_simple, "num_r"))
   mediation <- form_html("mediation")
   expect_true(has(mediation, "term_r2_3") && has(mediation, "term_f_1"))
   expect_false(has(mediation, "term_r2_4"))
@@ -250,5 +251,87 @@ test_that("in the app, a filled paired r is checked, not rejected", {
     numbers <- outcome()$result$numbers
     expect_true(nzchar(numbers$status[numbers$quantity == "r"]))
     expect_false("r" %in% outcome()$result$missing$quantity)
+  })
+})
+
+# The variables table and the correlation grid ---------------------------------
+
+test_that("the grid is sized by the predictors, with an optional X-Z row", {
+  has <- function(html, id) grepl(paste0("id=\"x-", id, "\""), html, fixed = TRUE)
+  # Simple regression: the grid is the single r.
+  simple <- form_html("lm_simple")
+  expect_true(has(simple, "mom_r_2_1") && !has(simple, "mom_r_3_1"))
+  # Multiple regression: sized by the shape input.
+  spec <- test_entry("lm")$check
+  three <- as.character(check_form_ui(NS("x"), spec, list(terms = 3L),
+                                      \(id, from_fill, default = "") default, "lm"))
+  expect_true(has(three, "mom_r_4_3") && has(three, "mom_m_4"))
+  # Moderation: X, Z, X-Z (optional) and the outcome; mediation: X, M, Y.
+  moderation <- form_html("lm_moderation")
+  expect_true(has(moderation, "mom_r_4_3"))
+  expect_match(moderation, "X\u00b7Z (product term, optional)", fixed = TRUE)
+  mediation <- form_html("mediation")
+  expect_true(has(mediation, "mom_r_3_2") && !has(mediation, "mom_r_4_1"))
+  # Every box has a label for screen readers.
+  expect_match(simple, "Correlation of Outcome with Predictor", fixed = TRUE)
+})
+
+test_that("the grid feeds check_reported() and the check confirms the paper", {
+  d <- mtcars[c("wt", "hp", "mpg")]
+  two <- function(x) formatC(x, format = "f", digits = 2)
+  r <- two(stats::cor(d))
+  input <- list(term_name_1 = "wt", term_name_2 = "hp", shape_terms = "2",
+                term_b_1 = "-3.88", term_b_2 = "-0.03", num_n = "32",
+                mom_r_2_1 = r[2, 1], mom_r_3_1 = r[3, 1], mom_r_3_2 = r[3, 2])
+  for (i in 1:3) {
+    input[[paste0("mom_m_", i)]] <- two(mean(d[[i]]))
+    input[[paste0("mom_sd_", i)]] <- two(stats::sd(d[[i]]))
+  }
+  spec <- test_entry("lm")$check
+  got <- collect_form(input, spec, list(terms = 2L), "lm")
+  expect_null(got$problem)
+  expect_identical(names(got$reported$m), c("wt", "hp", "outcome (outcome)"))
+  expect_identical(dimnames(got$reported$r)[[1L]], names(got$reported$m))
+  out <- check_numbers("lm", got$reported, got$args)
+  expect_false(inherits(out, "error"))
+  numbers <- out$result$numbers
+  expect_true("r:wt|hp" %in% numbers$quantity)
+  expect_false(numbers$status[numbers$quantity == "b:wt"] == "unconfirmed")
+
+  # Simple regression sends the single r; a half-filled column is explained.
+  simple <- collect_form(list(term_name_1 = "x", mom_m_1 = "1", mom_m_2 = "2",
+                              mom_sd_1 = "1", mom_sd_2 = "2", mom_r_2_1 = ".4"),
+                         test_entry("lm_simple")$check, list(terms = 1L),
+                         "lm_simple")
+  expect_identical(simple$reported$r, ".4")
+  half <- collect_form(list(term_name_1 = "x", mom_m_1 = "1"),
+                       test_entry("lm_simple")$check, list(terms = 1L),
+                       "lm_simple")
+  expect_match(half$problem, "every variable")
+})
+
+test_that("a moderation without the X-Z row says the product term is needed", {
+  d <- mtcars[c("wt", "hp", "mpg")]
+  two <- function(x) formatC(x, format = "f", digits = 2)
+  r <- two(stats::cor(d))
+  fit <- summary(stats::lm(mpg ~ wt * hp, mtcars))
+  testServer(mod_check_server, {
+    input <- list(test = "lm_moderation", claim_tail = "", num_n = "32",
+                  term_name_1 = "wt", term_name_2 = "hp", term_name_3 = "wt:hp",
+                  term_b_1 = two(fit$coefficients[2, 1]),
+                  num_r2 = two(fit$r.squared),
+                  mom_r_2_1 = r[2, 1], mom_r_4_1 = r[3, 1], mom_r_4_2 = r[3, 2],
+                  go = 1)
+    for (i in c(1, 2, 4)) {
+      input[[paste0("mom_m_", i)]] <- two(mean(d[[c(1, 2, NA, 3)[i]]]))
+      input[[paste0("mom_sd_", i)]] <- two(stats::sd(d[[c(1, 2, NA, 3)[i]]]))
+    }
+    do.call(session$setInputs, input)
+    expect_false(inherits(outcome(), "error"))
+    expect_match(paste(outcome()$result$notes, collapse = " "), "product term")
+    expect_match(as.character(check_notes_ui(outcome()$result)), "product term")
+    numbers <- outcome()$result$numbers
+    expect_true(all(numbers$status[numbers$quantity %in% c("b:wt", "r2")] ==
+                      "unconfirmed"))
   })
 })

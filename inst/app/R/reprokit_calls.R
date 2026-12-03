@@ -87,15 +87,21 @@ complementary_fields <- function(test) {
                       kind = character(), values = character(),
                       note = character()))
   }
-  reprokit::complementary_stats(test_entry(test)$handler)
+  fields <- reprokit::complementary_stats(test_entry(test)$handler)
+  # The correlation grid takes the correlations (a simple regression's r).
+  if (!is.null(test_entry(test)$check$moments)) {
+    fields <- fields[fields$quantity != "r", , drop = FALSE]
+  }
+  fields
 }
 
 # Every quantity the form offers for a test: its APA boxes and its
 # complementary ones. Nothing else is ever sent to check_reported().
 offered_quantities <- function(test) {
   spec <- test_entry(test)$check
+  moments <- if (!is.null(spec$moments)) c("m", "sd", "r")
   unique(c(unlist(spec$cells$quantities), unlist(spec$matrix$quantities),
-           unlist(spec$terms$quantities), unlist(spec$single),
+           unlist(spec$terms$quantities), unlist(spec$single), moments,
            complementary_fields(test)$quantity))
 }
 

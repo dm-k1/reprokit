@@ -101,6 +101,9 @@ quantity_label <- function(q) {
   vapply(q, function(x) {
     base <- sub(":.*$", "", x)
     term <- if (grepl(":", x, fixed = TRUE)) sub("^[^:]+:", "", x)
+    # A correlation's pair, "x|(response)", reads "x and outcome".
+    term <- gsub("|", " and ", gsub("(response)", "outcome", term, fixed = TRUE),
+                 fixed = TRUE)
     label <- app_store$text$quantities[[base]]$label %||% base
     if (is.null(term)) label else paste0(label, ", ", term)
   }, character(1), USE.NAMES = FALSE)

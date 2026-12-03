@@ -5,6 +5,9 @@
 #   matrix  one value per cell of a table     (inputs mat_<q>_<row>_<col>)
 #   terms   one value per coefficient or path (inputs term_<q>_<j>)
 #   single  one value                         (inputs num_<q>)
+#   moments the regression family's descriptives: a variables table (mean and
+#           SD per variable, inputs mom_m_<i>, mom_sd_<i>) and a correlation
+#           grid (inputs mom_r_<i>_<j>, i > j), in the complementary block
 #
 # plus test arguments (arg_mu, arg_k, arg_effect) and, where the size is up
 # to the user, shape inputs (shape_cells, shape_rows, shape_cols, shape_terms).
@@ -78,7 +81,7 @@ check_form_ui <- function(ns, spec, shape, value_for, test = "") {
 # is drawn like the main form draws it, so the APA boxes stay the first thing
 # seen. Nothing is drawn for a test with none.
 complementary_block <- function(ns, spec, shape, value_for, fields) {
-  if (nrow(fields) == 0L) return(NULL)
+  if (nrow(fields) == 0L && is.null(spec$moments)) return(NULL)
   words <- txt("check")
   of <- function(values) fields[fields$values == values, , drop = FALSE]
   cells <- with_quantities(spec$cells, of("per_condition"))
@@ -89,6 +92,7 @@ complementary_block <- function(ns, spec, shape, value_for, fields) {
     tags$h6(label_with_help(words$complementary_title,
                             words$complementary_help)),
     p(class = "text-muted small", words$complementary_intro),
+    if (!is.null(spec$moments)) moments_block(ns, spec, shape, value_for),
     single_block(ns, of("one")$quantity, value_for, heading = NULL,
                  notes = complementary_notes(of("one"))),
     if (!is.null(cells)) {
@@ -143,6 +147,107 @@ complementary_note_list <- function(fields) {
     lapply(names(notes), function(q) {
       tags$li(tags$b(quantity_label(q)), ": ", notes[[q]])
     })
+  )
+}
+
+# The regression family's descriptives ------------------------------------------
+
+# The variables of the table and the grid, in order: label, and whether the
+# row may be left out (the product term of a moderation). The predictors come
+# first, the outcome last. `kind` is moments$kind in text/tests.yml.
+moment_slots <- function(kind, shape) {
+  words <- txt("check", "moments", "variables")
+  slot <- function(label, optional = FALSE) {
+    list(label = label, optional = optional)
+  }
+  switch(
+    kind,
+    regression = {
+      count <- shape$terms
+      predictors <- if (count == 1L) {
+        list(slot(words$predictor))
+      } else {
+        lapply(seq_len(count), \(j) slot(fill_in(words$predictor_n, j = j)))
+      }
+      c(predictors, list(slot(words$outcome)))
+    },
+    moderation = list(slot(words$x), slot(words$z),
+                      slot(words$product, optional = TRUE),
+                      slot(words$outcome)),
+    mediation = list(slot(words$mediation_x), slot(words$mediation_m),
+                     slot(words$mediation_y))
+  )
+}
+
+# A box whose label is for screen readers only: the table headers show the
+# same words to everyone else.
+moment_field <- function(ns, id, value, label) {
+  textInput(ns(id), tags$span(class = "visually-hidden", label), value = value,
+            width = "100%")
+}
+
+moments_block <- function(ns, spec, shape, value_for) {
+  words <- txt("check", "moments")
+  slots <- moment_slots(spec$moments$kind, shape)
+  count <- length(slots)
+  labels <- vapply(slots, \(s) s$label, character(1))
+  stat_rows <- lapply(seq_len(count), function(i) {
+    tags$tr(
+      tags$th(scope = "row", labels[[i]]),
+      lapply(c("m", "sd"), function(q) {
+        id <- paste0("mom_", q, "_", i)
+        tags$td(moment_field(
+          ns, id, value_for(id, \(f) NULL),
+          fill_in(words[[paste0("label_", q)]], variable = labels[[i]])
+        ))
+      })
+    )
+  })
+  grid_rows <- lapply(seq(2L, count), function(i) {
+    tags$tr(
+      tags$th(scope = "row", labels[[i]]),
+      lapply(seq_len(count - 1L), function(j) {
+        if (j >= i) return(tags$td(class = "grid-skip"))
+        id <- paste0("mom_r_", i, "_", j)
+        tags$td(moment_field(
+          ns, id, value_for(id, \(f) NULL),
+          fill_in(words$label_r, row = labels[[i]], column = labels[[j]])
+        ))
+      })
+    )
+  })
+  div(
+    class = "form-block moments-block",
+    tags$h6(label_with_help(words$variables_title, words$variables_help)),
+    div(
+      class = "table-responsive",
+      tags$table(
+        class = "table table-sm align-middle entry-table",
+        tags$thead(tags$tr(
+          tags$th(scope = "col", words$variable_column),
+          tags$th(scope = "col", label_with_help(quantity_label("m"),
+                                                 quantity_help("m"))),
+          tags$th(scope = "col", label_with_help(quantity_label("sd"),
+                                                 quantity_help("sd")))
+        )),
+        tags$tbody(stat_rows)
+      )
+    ),
+    tags$h6(label_with_help(words$grid_title, words$grid_help)),
+    div(
+      class = "table-responsive",
+      tags$table(
+        class = "table table-sm align-middle entry-table correlation-grid",
+        tags$caption(class = "visually-hidden", words$grid_title),
+        tags$thead(tags$tr(
+          tags$th(scope = "col", ""),
+          lapply(labels[-count], \(label) tags$th(scope = "col", label))
+        )),
+        tags$tbody(grid_rows)
+      )
+    ),
+    p(class = "field-note text-muted small",
+      words[[paste0("note_", spec$moments$kind)]])
   )
 }
 
@@ -421,6 +526,12 @@ collect_form <- function(input, spec, shape, test = "") {
     reported[[q]] <- collect_named(value, q, unlist(spec$terms$model_names))
   }
 
+  if (!is.null(spec$moments)) {
+    moments <- collect_moments(value, spec, shape)
+    if (!is.null(moments$problem)) return(problem(moments$problem))
+    reported[names(moments$reported)] <- moments$reported
+  }
+
   for (q in c(unlist(spec$single), of("one"))) {
     if (nzchar(value(paste0("num_", q)))) {
       reported[[q]] <- value(paste0("num_", q))
@@ -439,6 +550,71 @@ collect_form <- function(input, spec, shape, test = "") {
   }
 
   list(reported = reported, args = args, problem = NULL)
+}
+
+# The descriptives of a regression, mediation or moderation as check_reported()
+# takes them: `m` and `sd` named by variable (the outcome tagged "(outcome)", a
+# mediation's variables "(X)", "(M)", "(Y)"), and `r` as a named matrix (the
+# lower triangle is read), or the single number of a simple regression. The
+# predictors are named as in the coefficients table, by position. A
+# moderation's product term is left out when its row is empty. Returns
+# list(reported, problem).
+collect_moments <- function(value, spec, shape) {
+  kind <- spec$moments$kind
+  slots <- moment_slots(kind, shape)
+  count <- length(slots)
+  cell <- function(q, i) value(paste0("mom_", q, "_", i))
+  r_cell <- function(i, j) value(paste0("mom_r_", i, "_", j))
+  # Every correlation cell the variable i takes part in.
+  pairs <- function(i) {
+    others <- setdiff(seq_len(count), i)
+    vapply(others, \(k) r_cell(max(i, k), min(i, k)), character(1))
+  }
+  left_out <- Filter(function(i) {
+    slots[[i]]$optional &&
+      !any(nzchar(c(cell("m", i), cell("sd", i), pairs(i))))
+  }, seq_len(count))
+  used <- setdiff(seq_len(count), left_out)
+  m <- vapply(used, \(i) cell("m", i), character(1))
+  sd <- vapply(used, \(i) cell("sd", i), character(1))
+  at <- cbind(row = rep(used, times = length(used)),
+              col = rep(used, each = length(used)))
+  at <- at[at[, "row"] > at[, "col"], , drop = FALSE]
+  r <- vapply(seq_len(nrow(at)), \(k) r_cell(at[k, "row"], at[k, "col"]),
+              character(1))
+  if (!any(nzchar(c(m, sd, r)))) return(list(reported = list()))
+  for (q in c("m", "sd")) {
+    values <- list(m = m, sd = sd)[[q]]
+    if (any(nzchar(values)) && !all(nzchar(values))) {
+      return(list(problem = fill_in(txt("check", "moments", "need_every"),
+                                    label = quantity_label(q))))
+    }
+  }
+  typed <- vapply(seq_len(max(shape$terms, 1L)),
+                  \(j) value(paste0("term_name_", j)), character(1))
+  nm <- if (kind == "mediation") {
+    c("x (X)", "m (M)", "y (Y)")
+  } else {
+    c(typed[used[used < count]],
+      paste0(txt("check", "moments", "outcome_name"), " (outcome)"))
+  }
+  if (anyNA(nm) || !all(nzchar(nm))) {
+    return(list(problem = txt("check", "need_term_names")))
+  }
+  reported <- list()
+  if (all(nzchar(m))) reported$m <- stats::setNames(m, nm)
+  if (all(nzchar(sd))) reported$sd <- stats::setNames(sd, nm)
+  if (length(used) == 2L) {
+    if (nzchar(r)) reported$r <- r
+  } else if (any(nzchar(r))) {
+    grid <- matrix("", length(used), length(used), dimnames = list(nm, nm))
+    diag(grid) <- "1"
+    for (k in seq_len(nrow(at))) {
+      grid[match(at[k, "row"], used), match(at[k, "col"], used)] <- r[[k]]
+    }
+    reported$r <- grid
+  }
+  list(reported = reported)
 }
 
 # One quantity's values over named rows (coefficients, paths): the typed ones

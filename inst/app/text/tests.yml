@@ -18,6 +18,9 @@
 #   matrix: quantities with one value per cell of a rows x columns table
 #   terms:  quantities with one value per coefficient or path
 #   single: quantities with one value
+#   moments: kind: regression | moderation | mediation. The variables table
+#           (mean, SD) and correlation grid of the regression family; the
+#           predictors are those of `terms`
 #   The complementary statistics after these are not listed here: they come
 #   from reprokit::complementary_stats() (model_names/model_labels in terms
 #   name the regressions its model-level numbers belong to).
@@ -175,6 +178,7 @@ lm_simple:
     terms: {quantities: [b, se, t, p, ci_lower, ci_upper], count: 1,
             names: [x]}
     single: [n, r2, f, df1, df2, p_model]
+    moments: {kind: regression}
 
 lm:
   group: Relationships
@@ -198,6 +202,7 @@ lm:
     terms: {quantities: [b, se, t, p, ci_lower, ci_upper], count: [2, 6, 2],
             names: [x1, x2, x3, x4, x5, x6]}
     single: [n, r2, f, df1, df2, p_model]
+    moments: {kind: regression}
     args: [k]
 
 lm_moderation:
@@ -220,6 +225,7 @@ lm_moderation:
     terms: {quantities: [b, se, t, p, ci_lower, ci_upper], count: 3,
             names: [x, z, "x:z"]}
     single: [n, r2, f, df1, df2, p_model]
+    moments: {kind: moderation}
 
 mediation:
   group: Relationships
@@ -245,6 +251,7 @@ mediation:
             model_names: [a, b, c],
             model_labels: ["a (X to M)", "b (M to Y)", "c (total effect)"]}
     single: [n, indirect, indirect_ci_lower, indirect_ci_upper]
+    moments: {kind: mediation}
 
 chisq:
   group: Counts
