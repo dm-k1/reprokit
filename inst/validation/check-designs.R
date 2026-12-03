@@ -39,17 +39,26 @@ draw_level <- function() sample(c(0.90, 0.95, 0.99), 1L, prob = c(0.25, 0.5, 0.2
 sizes <- c(3, 3, 4, 4, 5, 6, 8, 10, 15, 20, 30, 60, 150)
 rhos <- c(0, 0.3, 0.7, 0.95, 0.99, 0.995, 0.999, 0.9999, -0.5, -0.9, -0.999)
 
+# TRUE when t.test() stops on these data ("data are essentially constant": a constant sample or
+# constant paired differences). The generators redraw such a dataset; the loop only runs in
+# that case, so every other draw (and every result of a full run) is unchanged.
+t_fails <- function(...) inherits(tryCatch(t.test(...), error = function(e) e), "error")
+
 paired_design <- function() {
-  n <- sample(sizes, 1L)
-  scale <- 10^runif(1L, -1, 2)
-  rho <- if (runif(1L) < 0.5) sample(rhos, 1L) else runif(1L, -0.99, 0.99)
-  x <- rnorm(n) * scale * runif(1L, 0.5, 2) + runif(1L, -1, 1) * scale
-  z <- (x - mean(x)) / sd(x)
-  e <- rnorm(n)
-  e <- resid(lm(e ~ z))
-  y <- rho * z * sd(x) + sqrt(1 - rho^2) * e / sd(e) * sd(x) * runif(1L, 0.5, 1.5) +
-    runif(1L, -1, 1) * scale * 0.2
-  list(x = x, y = y, dec = sample(c(0L, 2L, 3L), 1L, prob = c(0.3, 0.4, 0.3)))
+  repeat {
+    n <- sample(sizes, 1L)
+    scale <- 10^runif(1L, -1, 2)
+    rho <- if (runif(1L) < 0.5) sample(rhos, 1L) else runif(1L, -0.99, 0.99)
+    x <- rnorm(n) * scale * runif(1L, 0.5, 2) + runif(1L, -1, 1) * scale
+    z <- (x - mean(x)) / sd(x)
+    e <- rnorm(n)
+    e <- resid(lm(e ~ z))
+    y <- rho * z * sd(x) + sqrt(1 - rho^2) * e / sd(e) * sd(x) * runif(1L, 0.5, 1.5) +
+      runif(1L, -1, 1) * scale * 0.2
+    dec <- sample(c(0L, 2L, 3L), 1L, prob = c(0.3, 0.4, 0.3))
+    if (!t_fails(x, y, paired = TRUE)) break
+  }
+  list(x = x, y = y, dec = dec)
 }
 
 paired_paper <- function(d, alternative = "two.sided") {
@@ -121,9 +130,12 @@ independent_paper <- function(var_equal, raw = NULL, dec = NULL, df_dec = NULL,
   if (is.null(raw)) {
     n1 <- sample(sizes[sizes >= 3], 1L)
     n2 <- sample(sizes[sizes >= 3], 1L)
-    scale <- 10^runif(1L, -1, 2)
-    x <- rnorm(n1) * scale * runif(1L, 0.3, 3) + runif(1L, -1, 1) * scale
-    y <- rnorm(n2) * scale * runif(1L, 0.3, 3) + runif(1L, -1, 1) * scale
+    repeat {
+      scale <- 10^runif(1L, -1, 2)
+      x <- rnorm(n1) * scale * runif(1L, 0.3, 3) + runif(1L, -1, 1) * scale
+      y <- rnorm(n2) * scale * runif(1L, 0.3, 3) + runif(1L, -1, 1) * scale
+      if (!t_fails(x, y, var.equal = var_equal)) break
+    }
   } else {
     x <- raw$x
     y <- raw$y
@@ -153,8 +165,11 @@ one_sample_paper <- function(raw = NULL, dec = NULL, mu = NULL, alternative = "t
   if (is.null(raw)) {
     n <- sample(sizes, 1L)
     scale <- 10^runif(1L, -1, 2)
-    x <- rnorm(n) * scale + runif(1L, -1, 1) * scale
-    mu <- if (runif(1L) < 0.4) 0 else round(runif(1L, -1, 1) * scale, sample(0:2, 1L))
+    repeat {
+      x <- rnorm(n) * scale + runif(1L, -1, 1) * scale
+      mu <- if (runif(1L) < 0.4) 0 else round(runif(1L, -1, 1) * scale, sample(0:2, 1L))
+      if (!t_fails(x, mu = mu)) break
+    }
   } else {
     x <- raw$x
     n <- length(x)
@@ -193,23 +208,32 @@ likert_kind <- function() sample(c("l5", "l7", "count"), 1L)
 likert_dec <- function() sample(c(0L, 1L, 2L), 1L, prob = c(0.2, 0.4, 0.4))
 likert_independent_paper <- function(var_equal, alternative = "two.sided", df_dec = NULL) {
   kind <- likert_kind()
-  x <- likert_values(sample(tie_sizes, 1L), kind)
-  y <- likert_values(sample(tie_sizes, 1L), kind, shift = runif(1L, -0.5, 0.5))
+  repeat {
+    x <- likert_values(sample(tie_sizes, 1L), kind)
+    y <- likert_values(sample(tie_sizes, 1L), kind, shift = runif(1L, -0.5, 0.5))
+    if (!t_fails(x, y, var.equal = var_equal)) break
+  }
   independent_paper(var_equal, raw = list(x = x, y = y), dec = likert_dec(), df_dec = df_dec,
                     alternative = alternative)
 }
 likert_one_sample_paper <- function(alternative = "two.sided") {
   kind <- likert_kind()
-  x <- likert_values(sample(tie_sizes, 1L), kind)
-  mu <- switch(kind, l5 = 3, l7 = 4, count = sample(c(5, 6, 7), 1L))
+  repeat {
+    x <- likert_values(sample(tie_sizes, 1L), kind)
+    mu <- switch(kind, l5 = 3, l7 = 4, count = sample(c(5, 6, 7), 1L))
+    if (!t_fails(x, mu = mu)) break
+  }
   one_sample_paper(raw = list(x = x), dec = likert_dec(), mu = mu, alternative = alternative)
 }
 likert_paired_paper <- function(alternative = "two.sided") {
   kind <- likert_kind()
   n <- sample(tie_sizes, 1L)
-  x <- likert_values(n, kind)
-  y <- x + sample(-1:1, n, replace = TRUE) + sample(0:1, 1L)
-  y <- if (kind == "l5") pmin(5, pmax(1, y)) else if (kind == "l7") pmin(7, pmax(1, y)) else pmax(0, y)
+  repeat {
+    x <- likert_values(n, kind)
+    y <- x + sample(-1:1, n, replace = TRUE) + sample(0:1, 1L)
+    y <- if (kind == "l5") pmin(5, pmax(1, y)) else if (kind == "l7") pmin(7, pmax(1, y)) else pmax(0, y)
+    if (!t_fails(x, y, paired = TRUE)) break
+  }
   paired_paper(list(x = x, y = y, dec = likert_dec()), alternative = alternative)
 }
 likert_pearson_paper <- function(alternative = "two.sided") {
