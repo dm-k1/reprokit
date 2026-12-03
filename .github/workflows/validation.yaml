@@ -24,6 +24,11 @@ name: validation
 
 permissions: read-all
 
+# bash -eo pipefail: a crashing Rscript piped through tee must fail the step
+defaults:
+  run:
+    shell: bash
+
 jobs:
   setup:
     if: ${{ inputs.mode == 'profile' }}
@@ -74,6 +79,7 @@ jobs:
       - name: Run check-false-positives.R
         run: |
           Rscript -e 'devtools::load_all(quiet = TRUE); source("inst/validation/check-false-positives.R")' 2>&1 | tee false-positives.log
+          grep -qE '^PASS' false-positives.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -106,6 +112,7 @@ jobs:
       - name: Run check-planted-errors.R
         run: |
           Rscript -e 'devtools::load_all(quiet = TRUE); source("inst/validation/check-planted-errors.R")' 2>&1 | tee planted-errors.log
+          grep -qE '^PASS' planted-errors.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
