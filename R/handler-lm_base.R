@@ -95,23 +95,14 @@ lm_reproduce <- function(s) {
   y_mean <- s$stats$mean[[y_col]]
 
   if (s$meta$intercept) {
-    tss <- sscp[y_col, y_col]
-    if (p > 0L) {
-      sxx <- sscp[x_cols, x_cols, drop = FALSE]
-      sxy <- sscp[x_cols, y_col]
-      sxx_inv <- solve(sxx)
-      slopes <- drop(sxx_inv %*% sxy)
-      rss <- tss - sum(sxy * slopes)
-    } else {
-      slopes <- numeric()
-      rss <- tss
-    }
-    rdf <- n - p - 1
-    sigma2 <- rss / rdf
-    estimate <- c("(Intercept)" = y_mean - sum(m * slopes), slopes)
-    var_intercept <- sigma2 * (1 / sum_w + if (p > 0L) drop(t(m) %*% sxx_inv %*% m) else 0)
-    se <- sqrt(c(var_intercept, if (p > 0L) sigma2 * diag(sxx_inv)))
-    mss <- tss - rss
+    fit <- lm_centred_fit(sscp[x_cols, x_cols, drop = FALSE], sscp[x_cols, y_col],
+                          sscp[y_col, y_col], n, sum_w, m, y_mean)
+    estimate <- c("(Intercept)" = fit$intercept, fit$slopes)
+    se <- fit$se
+    rss <- fit$rss
+    mss <- fit$mss
+    rdf <- fit$rdf
+    sigma2 <- fit$sigma2
     df_int <- 1
   } else {
     # Uncentred cross-products, rebuilt from the means and centred cross-products.

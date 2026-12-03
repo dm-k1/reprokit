@@ -28,6 +28,9 @@ quantity_names <- function() {
 # A handler without `terms` in its design has none of them.
 per_term_quantities <- function() {
   c("b", "se", "t", "df", "p", "ci_lower", "ci_upper", "beta", "sd",
+    # the moments of a regression's variables: "m:x" is a mean, "r:x|y" the correlation of
+    # two variables ("|" because a product term is itself named "x:z")
+    "m", "r",
     # a mediation's model-level numbers, one set per regression ("r2:a" is the R squared of
     # the model that contains path a)
     "r2", "f", "df1", "df2", "p_model")
