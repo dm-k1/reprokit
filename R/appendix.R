@@ -92,6 +92,12 @@ appendix <- function(x, ..., sharing_reason, choices = list(), digits = 2L,
       "from the test."
     )
   }
+  for (arg in c("digits", "digits_added")) {
+    d <- get(arg)
+    if (length(d) != 1L || !is.numeric(d) || is.na(d) || d < 1 || d != round(d)) {
+      abort_input("`", arg, "` must be a whole number of at least 1.")
+    }
+  }
   s <- if (is_sufficient_stats(x)) x else sufficient_stats(x, ..., threshold = threshold)
   require_summaries(s, "write an appendix")
   choices <- appendix_choices(s, choices)
@@ -127,6 +133,7 @@ appendix_lines <- function(h, s, choices, extra, reason, digits, digits_added) {
   answers <- appendix_answers(h, s, choices)
   vals <- appendix_values(h, s, answers)
   labels <- appendix_cell_labels(h, s)
+  check <- appendix_roundtrip(h, s, vals, answers, extra, digits, digits_added)
   lines <- c(
     paste0("## Appendix: sufficient statistics for the ", appendix_analysis_name(h)),
     "",
@@ -141,9 +148,10 @@ appendix_lines <- function(h, s, choices, extra, reason, digits, digits_added) {
     appendix_block_c(h, s, answers, labels),
     appendix_block_d(h),
     appendix_block_extras(h, s, answers, extra, digits),
+    appendix_block_check(check, digits, digits_added),
     appendix_sharing(s, reason)
   )
-  structure(lines, class = "reprokit_appendix")
+  structure(lines, class = "reprokit_appendix", check = check$numbers)
 }
 
 #' @export
