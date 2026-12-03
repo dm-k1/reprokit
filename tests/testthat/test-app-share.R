@@ -579,8 +579,8 @@ test_that("a failed check replaces the download with the message", {
       check_reported = function(...) {
         structure(list(numbers = data.frame(
           quantity = "p", reported = ".50", status = "inconsistent",
-          checked_against = "p_from_f", stringsAsFactors = FALSE)),
-          class = "reprokit_check")
+          checked_against = "p_from_f", stringsAsFactors = FALSE
+        )), class = "reprokit_check")
       },
       .package = "reprokit"
     )

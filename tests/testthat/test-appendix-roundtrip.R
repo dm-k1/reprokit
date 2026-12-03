@@ -4,7 +4,7 @@
 
 practice_data <- function(file) {
   path <- system.file("app", "practice", "data", file, package = "reprokit")
-  skip_if(!nzchar(path), "the practice datasets are not installed")
+  if (!nzchar(path)) testthat::skip("the practice datasets are not installed")
   utils::read.csv(path)
 }
 
@@ -30,7 +30,8 @@ roundtrip_cases <- function() {
         sufficient_stats(comprehension ~ medium, data = practice_data("reading-medium.csv"),
                          test = "welch")
       },
-      simulated = function() sufficient_stats(y ~ two, data = sim(), test = "student")),
+      simulated = function() sufficient_stats(y ~ two, data = sim(), test = "student")
+    ),
     t_paired = list(
       practice = function() {
         d <- practice_data("face-memory-training.csv")
@@ -39,49 +40,57 @@ roundtrip_cases <- function() {
       },
       simulated = function() {
         sufficient_stats(Pair(y, y2) ~ 1, data = sim(), test = "paired")
-      }),
+      }
+    ),
     t_one_sample = list(
       practice = function() {
         sufficient_stats(loneliness ~ 1, data = practice_data("first-year-loneliness.csv"),
                          test = "one_sample", mu = 4)
       },
-      simulated = function() sufficient_stats(y ~ 1, data = sim(), test = "one_sample", mu = 0.1)),
+      simulated = function() sufficient_stats(y ~ 1, data = sim(), test = "one_sample", mu = 0.1)
+    ),
     anova_oneway = list(
       practice = function() {
         d <- practice_data("school-anxiety-programmes.csv")
         sufficient_stats(anxiety_after ~ programme, data = d, test = "oneway")
       },
-      simulated = function() sufficient_stats(y ~ g, data = sim(), test = "oneway")),
+      simulated = function() sufficient_stats(y ~ g, data = sim(), test = "oneway")
+    ),
     anova_factorial = list(
       practice = function() {
         d <- practice_data("night-shift-attention.csv")
         sufficient_stats(lapses ~ shift * caffeine, data = d, test = "factorial")
       },
-      simulated = function() sufficient_stats(y ~ g * h, data = sim(), test = "factorial")),
+      simulated = function() sufficient_stats(y ~ g * h, data = sim(), test = "factorial")
+    ),
     cor_pearson = list(
       practice = function() {
         sufficient_stats(~ sleep_hours + stress, data = practice_data("sleep-stress.csv"),
                          test = "pearson")
       },
-      simulated = function() sufficient_stats(~ x + y, data = sim(), test = "pearson")),
+      simulated = function() sufficient_stats(~ x + y, data = sim(), test = "pearson")
+    ),
     lm_simple = list(
       practice = function() {
         d <- practice_data("practice-sight-reading.csv")
         sufficient_stats(stats::lm(sight_reading ~ practice_hours, data = d))
       },
-      simulated = function() sufficient_stats(stats::lm(y ~ x, data = sim()))),
+      simulated = function() sufficient_stats(stats::lm(y ~ x, data = sim()))
+    ),
     lm_multiple = list(
       practice = function() {
         d <- practice_data("job-demands-burnout.csv")
         sufficient_stats(stats::lm(burnout ~ workload + autonomy + support, data = d))
       },
-      simulated = function() sufficient_stats(stats::lm(y ~ x + z + g, data = sim()))),
+      simulated = function() sufficient_stats(stats::lm(y ~ x + z + g, data = sim()))
+    ),
     lm_moderation = list(
       practice = function() {
         d <- practice_data("stress-support-wellbeing.csv")
         sufficient_stats(stats::lm(wellbeing ~ stress * social_support, data = d))
       },
-      simulated = function() sufficient_stats(stats::lm(y ~ x * z, data = sim()))),
+      simulated = function() sufficient_stats(stats::lm(y ~ x * z, data = sim()))
+    ),
     mediation_simple = list(
       practice = function() {
         d <- practice_data("mindfulness-rumination-anxiety.csv")
@@ -90,18 +99,21 @@ roundtrip_cases <- function() {
       },
       simulated = function() {
         sufficient_stats(y ~ x, data = sim(), test = "mediation", mediator = "m")
-      }),
+      }
+    ),
     chisq_independence = list(
       practice = function() {
         sufficient_stats(~ reminder + attendance, data = practice_data("reminder-attendance.csv"),
                          test = "chisq")
       },
-      simulated = function() sufficient_stats(~ cnt + yes, data = sim(), test = "chisq")),
+      simulated = function() sufficient_stats(~ cnt + yes, data = sim(), test = "chisq")
+    ),
     chisq_gof = list(
       practice = function() {
         sufficient_stats(~ room, data = practice_data("study-rooms.csv"), test = "gof")
       },
-      simulated = function() sufficient_stats(~ cnt, data = sim(), test = "gof"))
+      simulated = function() sufficient_stats(~ cnt, data = sim(), test = "gof")
+    )
   )
 }
 
@@ -129,11 +141,11 @@ test_that("every test type passes the round trip at the printed precision", {
       expect_identical(s$handler, name, info = paste(name, source))
       for (digits in list(c(2L, 4L), c(1L, 1L))) {
         info <- paste(name, source, "digits", digits[1L], "and", digits[2L])
-        out <- expect_no_error(
-          suppressWarnings(appendix(s, sharing_reason = "Testing.", digits = digits[1L],
-                                    digits_added = digits[2L],
-                                    extra = roundtrip_extras_all(name))),
-          message = info)
+        build <- function() {
+          appendix(s, sharing_reason = "Testing.", digits = digits[1L],
+                   digits_added = digits[2L], extra = roundtrip_extras_all(name))
+        }
+        out <- expect_no_error(suppressWarnings(build()), message = info)
         check <- attr(out, "check")
         expect_false(any(check$status %in% c("inconsistent", "not reproducible")), info = info)
         expect_true(all(check$status %in% c("verified", "coherent", "not checkable")),
@@ -174,7 +186,8 @@ test_that("numbers that do not add up stop the appendix with a neutral message",
   failing <- function(...) {
     structure(list(numbers = data.frame(
       quantity = "p", reported = ".50", status = "inconsistent",
-      checked_against = "p_from_t", stringsAsFactors = FALSE)), class = "reprokit_check")
+      checked_against = "p_from_t", stringsAsFactors = FALSE
+    )), class = "reprokit_check")
   }
   local_mocked_bindings(check_reported = failing)
   err <- expect_error(suppressWarnings(appendix(s, sharing_reason = "Testing.")),
@@ -206,10 +219,9 @@ test_that("appendix() takes digits of at least 1", {
 })
 
 test_that("the regression family's R squared convention is never passed to the check", {
-  expect_identical(
-    reprokit:::roundtrip_variants(reprokit:::get_handler("lm_multiple"),
-                                  list(level = 0.99, convention = "adj_r2")),
-    "0.99")
+  h <- reprokit:::get_handler("lm_multiple")
+  variants <- reprokit:::roundtrip_variants(h, list(level = 0.99, convention = "adj_r2"))
+  expect_identical(variants, "0.99")
   no_inconsistent <- function(model, choices) {
     out <- suppressWarnings(appendix(model, sharing_reason = "Testing.", choices = choices))
     check <- attr(out, "check")

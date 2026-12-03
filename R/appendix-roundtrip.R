@@ -205,22 +205,24 @@ roundtrip_summary <- function(h, calls, results, extra) {
     if (inherits(res, "error")) {
       rows[[length(rows) + 1L]] <- data.frame(
         quantity = "(the call itself)", printed = "", status = "inconsistent",
-        detail = conditionMessage(res), stringsAsFactors = FALSE)
+        detail = conditionMessage(res), stringsAsFactors = FALSE
+      )
       next
     }
     nums <- res$numbers
     per_effect <- !is.null(calls[[i]]$effect)
     label <- nums$quantity
     if (per_effect) {
-      effect_bound <- quantity_base(label) %in% c("f", "df1", "df2", "p", "partial_eta2",
-                                                   "partial_omega2")
+      effect_bound <- quantity_base(label) %in%
+        c("f", "df1", "df2", "p", "partial_eta2", "partial_omega2")
       label[effect_bound] <- paste0(label[effect_bound], " (", calls[[i]]$effect, ")")
     }
     rows[[length(rows) + 1L]] <- data.frame(
       quantity = label, printed = as.character(unlist(nums$reported)),
       status = nums$status,
       detail = if ("checked_against" %in% names(nums)) as.character(nums$checked_against) else "",
-      stringsAsFactors = FALSE)
+      stringsAsFactors = FALSE
+    )
   }
   numbers <- do.call(rbind, rows)
   # The same number in several calls (the cells of a factorial ANOVA): keep its best verdict.
@@ -240,7 +242,8 @@ roundtrip_summary <- function(h, calls, results, extra) {
     numbers <- rbind(numbers, data.frame(
       quantity = gaps, printed = "", status = "not checkable",
       detail = "", reason = vapply(gaps, declared_reason, character(1), h = h),
-      stringsAsFactors = FALSE))
+      stringsAsFactors = FALSE
+    ))
   }
   rownames(numbers) <- NULL
   numbers
@@ -327,7 +330,8 @@ roundtrip_call_text <- function(call) {
     if (!is.null(o$dims)) paste0("  dims = ", deparse1(o$dims)),
     if (!is.null(o$p0)) paste0("  p0 = ", deparse1(o$p0)),
     if (!is.null(o$effect)) paste0("  effect = ", deparse1(o$effect)),
-    if (!is.null(o$variants)) paste0("  variants = ", deparse1(o$variants)))
+    if (!is.null(o$variants)) paste0("  variants = ", deparse1(o$variants))
+  )
   lines <- c(paste0("  test = ", deparse1(call$test)), unname(args), options)
   c("check_reported(", paste0(lines, c(rep(",", length(lines) - 1L), "")), ")")
 }
