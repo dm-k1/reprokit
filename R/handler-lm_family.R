@@ -86,7 +86,7 @@ lm_matches_moderation <- function(x, ...) {
 lm_triage <- function(x, ..., threshold) {
   if (x$rank < ncol(stats::model.matrix(x))) {
     return(list(
-      verdict = "needs_raw_data",
+      verdict = "summaries_insufficient",
       reason = paste0("The model is rank-deficient (some coefficients are NA), so ",
                       "the covariance matrix cannot be inverted to reproduce it.")
     ))

@@ -10,19 +10,19 @@ test_that("sufficient_stats() refuses unknown input with reprokit_impossible", {
   expect_error(sufficient_stats(extra ~ group, data = sleep), class = "reprokit_error_input")
   # Unsupported (non-formula) input is a verdict, not an error: nothing to publish.
   s <- expect_no_error(sufficient_stats(list()))
-  expect_identical(s$verdict, "needs_raw_data")
+  expect_identical(s$verdict, "summaries_insufficient")
   expect_error(appendix(list(), sharing_reason = "test"), class = "reprokit_impossible")
   expect_error(reproduce(list()), class = "reprokit_impossible")
 })
 
 test_that("sufficient_stats() returns a verdict when the handler says summaries do not suffice", {
   local_handler(
-    "test_locked", family = "Test", analysis = "Locked", verdict = "needs_raw_data",
+    "test_locked", family = "Test", analysis = "Locked", verdict = "summaries_insufficient",
     needs = "nothing", lost = "everything", matches = function(x, ...) inherits(x, "locked")
   )
   x <- structure(list(), class = "locked")
   s <- expect_no_error(sufficient_stats(x))
-  expect_identical(s$verdict, "needs_raw_data")
+  expect_identical(s$verdict, "summaries_insufficient")
   expect_identical(s$handler, "test_locked")
   expect_null(s$stats)
   expect_error(appendix(s, sharing_reason = "test"), class = "reprokit_impossible")
@@ -32,7 +32,7 @@ test_that("sufficient_stats() returns a verdict when the handler says summaries 
 
 test_that("reproduce() refuses statistics that is not apa_suffices", {
   args <- valid_stats_args()
-  args$verdict <- "needs_raw_data"
+  args$verdict <- "summaries_insufficient"
   k <- do.call(new_sufficient_stats, args)
   expect_error(reproduce(k), class = "reprokit_impossible")
   expect_error(reproduce(list()), class = "reprokit_impossible")
@@ -55,7 +55,7 @@ test_that("lost is stated by reprokit from the handler: appendix() takes no `los
 test_that("a group below the threshold downgrades the verdict and blocks appendix()", {
   d <- data.frame(y = c(1, 2, 3, 4, 5, 6, 7, 8.5), g = rep(c("a", "b"), c(5, 3)))
   tr <- sufficient_stats(y ~ g, data = d, test = "welch")
-  expect_identical(tr$verdict, "needs_raw_data")
+  expect_identical(tr$verdict, "summaries_insufficient")
   expect_match(tr$verdict_reason, "total n = 8 is below the minimum of 10")
   expect_error(appendix(y ~ g, data = d, test = "welch", sharing_reason = "test"),
                class = "reprokit_impossible")
@@ -89,7 +89,8 @@ test_that("sufficient_stats() does not store or take a reason", {
 })
 
 test_that("register_handler() refuses an empty or blank lost", {
-  args <- list("bad_lost", "f", "a", "needs_raw_data", "n", matches = function(x, ...) FALSE)
+  args <- list("bad_lost", "f", "a", "summaries_insufficient", "n",
+               matches = function(x, ...) FALSE)
   expect_error(do.call(register_handler, c(args, list(lost = character()))))
   expect_error(do.call(register_handler, c(args, list(lost = ""))))
   expect_false("bad_lost" %in% handlers())

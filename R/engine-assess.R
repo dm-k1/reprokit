@@ -1,12 +1,12 @@
 # The assessment behind sufficient_stats(): which handler, can summaries suffice, and the
 # summaries when they do. It never errors on the verdict (a handler that fails becomes a
-# needs_raw_data verdict). Invalid input (a formula without `data` or with an unknown
+# summaries_insufficient verdict). Invalid input (a formula without `data` or with an unknown
 # `test`, a result without `data`, a conflicting explicit choice) is an
 # abort_input() error, raised by prepare_input() and below.
 assess <- function(x, ..., threshold = 5) {
   prep <- prepare_input(x, list(...))
   refuse <- function(reason, handler = NULL) {
-    list(verdict = "needs_raw_data", reason = reason,
+    list(verdict = "summaries_insufficient", reason = reason,
          handler = if (is.null(handler)) NA_character_ else handler$name,
          publish = NA_character_,
          lost = if (is.null(handler)) "exact reproduction of this analysis" else handler$lost,
@@ -25,7 +25,7 @@ assess <- function(x, ..., threshold = 5) {
   res <- tryCatch(
     assess_with(handler, prep, threshold),
     error = function(e) {
-      list(verdict = "needs_raw_data",
+      list(verdict = "summaries_insufficient",
            reason = paste0("The ", analysis_name(handler),
                            " could not be assessed: ", conditionMessage(e)))
     }
@@ -54,7 +54,7 @@ assess_with <- function(handler, prep, threshold) {
   summary <- call_with(handler$summarise)
   mismatch <- match_problem(handler, summary, prep)
   if (!is.null(mismatch)) {
-    return(list(verdict = "needs_raw_data", reason = mismatch, summary = NULL))
+    return(list(verdict = "summaries_insufficient", reason = mismatch, summary = NULL))
   }
   # Decided per dataset: summaries of tiny samples or tiny groups are close to the raw data,
   # so they protect no one and the verdict drops. First the general minimum n (every
@@ -67,7 +67,7 @@ assess_with <- function(handler, prep, threshold) {
   }
   if (length(problems) > 0L) {
     return(list(
-      verdict = "needs_raw_data",
+      verdict = "summaries_insufficient",
       reason = paste0(
         "The summaries would be close to the raw data, so they give no real privacy ",
         "gain, only less information: ", paste(problems, collapse = "; "), "."

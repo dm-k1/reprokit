@@ -17,6 +17,8 @@ mod_share_ui <- function(id, datasets) {
   tool_frame(
     ns("tool"),
     inputs = tagList(
+      div(class = "tool-question",
+          tags$b(words$question), " ", words$question_help),
       accordion(
         id = ns("steps"),
         multiple = FALSE,
@@ -590,6 +592,8 @@ share_verdict_ui <- function(v, words) {
   layout_columns(
     col_widths = c(6, 6),
     div(
+      tags$h6(words$ladder_title),
+      verdict_ladder(v$verdict),
       verdict_banner(
         verdict$icon, verdict$title, verdict$meaning, verdict$class,
         detail = if (nzchar(v$reason)) {

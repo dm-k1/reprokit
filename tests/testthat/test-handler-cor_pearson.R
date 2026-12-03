@@ -18,9 +18,9 @@ test_that("the summary stores n, M and SD of both variables, and r", {
 
 test_that("a formula other than `~ x + y` is refused", {
   expect_identical(sufficient_stats(mpg ~ wt, data = mtcars, test = "pearson")$verdict,
-                   "needs_raw_data")
+                   "summaries_insufficient")
   s <- sufficient_stats(~ mpg + wt + hp, data = mtcars, test = "pearson")
-  expect_identical(s$verdict, "needs_raw_data")
+  expect_identical(s$verdict, "summaries_insufficient")
   expect_error(reproduce(s), class = "reprokit_impossible")
 })
 

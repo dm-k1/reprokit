@@ -167,7 +167,7 @@ test_that("unsupported results and designs are not evaluable, never an error", {
   d <- datasets::mtcars
   not_eval <- function(s) {
     expect_s3_class(s, "reprokit_sufficient_stats")
-    expect_identical(s$verdict, "needs_raw_data")
+    expect_identical(s$verdict, "summaries_insufficient")
     expect_null(s$stats)
     expect_true(nzchar(s$verdict_reason))
   }
@@ -204,7 +204,7 @@ test_that("results that cannot be read exactly are refused with the reason", {
   d$cyl <- factor(d$cyl)
   reason <- function(...) {
     s <- sufficient_stats(...)
-    expect_identical(s$verdict, "needs_raw_data")
+    expect_identical(s$verdict, "summaries_insufficient")
     s$verdict_reason
   }
   expect_match(reason(aov(cbind(mpg, hp) ~ cyl, data = d)), "multivariate")

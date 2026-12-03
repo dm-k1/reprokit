@@ -20,7 +20,7 @@ test_that("the summary stores per-group n, mean and SD only", {
 test_that("more or fewer than two groups is refused", {
   d <- data.frame(y = 1:15 + 0.5, g = rep(c("a", "b", "c"), 5))
   s <- sufficient_stats(y ~ g, data = d, test = "welch")
-  expect_identical(s$verdict, "needs_raw_data")
+  expect_identical(s$verdict, "summaries_insufficient")
   expect_error(reproduce(s), class = "reprokit_impossible")
 })
 

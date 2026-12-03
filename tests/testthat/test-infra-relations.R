@@ -188,13 +188,13 @@ test_that("solve_for reports infeasible when no value reaches the reported outpu
 })
 
 test_that("register_handler validates the new fields", {
-  expect_error(register_handler("bad", "f", "a", "needs_raw_data", "n", lost = "x",
+  expect_error(register_handler("bad", "f", "a", "summaries_insufficient", "n", lost = "x",
                                 matches = function(x, ...) FALSE,
                                 design = apa_design("tstat", "d")),
                "Unknown quantity name in `design`")
-  expect_error(register_handler("bad", "f", "a", "needs_raw_data", "n", lost = "x",
+  expect_error(register_handler("bad", "f", "a", "summaries_insufficient", "n", lost = "x",
                                 matches = function(x, ...) FALSE, apa = c("n", "t")),
                "unused argument")
-  expect_error(register_handler("bad", "f", "a", "needs_raw_data", "n", lost = "x",
+  expect_error(register_handler("bad", "f", "a", "summaries_insufficient", "n", lost = "x",
                                 matches = function(x, ...) FALSE, relations = list(1)))
 })

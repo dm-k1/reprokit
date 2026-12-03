@@ -97,5 +97,5 @@ Refusals (invalid input, and `appendix()` when summaries do not suffice, stop wi
 and each check rule's behaviour on a known-bad and a known-good input are covered
 by the package's unit tests (`tests/testthat/`), not by these scripts. The
 disclosure check is tested there too, for every handler: a flagged case drops
-the `sufficient_stats()` verdict to `needs_raw_data`, a clean case is unaffected, zero counts are not
+the `sufficient_stats()` verdict to `summaries_insufficient`, a clean case is unaffected, zero counts are not
 flagged, and the appendix names what was checked.

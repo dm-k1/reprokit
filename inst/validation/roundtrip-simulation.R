@@ -430,13 +430,13 @@ result_rows <- lapply(names(result_designs), function(name) {
   row_of(paste0(name, "_from_result"), diffs)
 })
 # Chi-squared goodness-of-fit result route: sufficient_stats(chisq.test(<counts>)) currently gives
-# needs_raw_data ("'dimnames' applied to non-array", a known package bug being fixed on main), so
+# summaries_insufficient ("'dimnames' applied to non-array", a known package bug being fixed on main), so
 # the case is recorded here as blocked, not run, not counted as a pass, and not worked around.
 gof_probe <- tryCatch(sufficient_stats(suppressWarnings(stats::chisq.test(c(5, 7, 9)))),
                       error = function(e) NULL)
 gof_result_blocked <- is.null(gof_probe) || !(gof_probe$verdict %in% c("apa_suffices", "apa_plus_suffices"))
 cat("\nchisq_gof from a chisq.test() result: ",
-    if (gof_result_blocked) "BLOCKED by known package bug (needs_raw_data, 'dimnames' applied to non-array); re-run after the fix"
+    if (gof_result_blocked) "BLOCKED by known package bug (summaries_insufficient, 'dimnames' applied to non-array); re-run after the fix"
     else "route works (add it to result_designs)", "\n", sep = "")
 
 # Mediation from two models: sufficient_stats(lm(M ~ X), lm(Y ~ X + M)) must give the same

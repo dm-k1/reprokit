@@ -7,7 +7,7 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
 * `sufficient_stats(x, ..., threshold = 5)` says whether summary statistics make an
   analysis reproducible without the raw data, what to publish and what readers lose,
   and stores the summaries at full precision. It never errors on the verdict
-  (`apa_suffices`, `apa_plus_suffices` or `needs_raw_data`); the printed object
+  (`apa_suffices`, `apa_plus_suffices` or `summaries_insufficient`); the printed object
   narrates the verdict, what to publish, what readers lose and which group or cell a
   disclosure flag fired for. Only invalid input is an error of class
   `reprokit_impossible`.
@@ -85,7 +85,7 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
   - `t_one_sample`, `t_paired`, `cor_pearson` and `mediation_simple`, which have no
     groups or cells, say so, so the appendix always names what was checked ("sample
     size only (no groups or cells; no individual values stored)").
-  - A flag drops the verdict to `needs_raw_data`. The check lowers the risk of
+  - A flag drops the verdict to `summaries_insufficient`. The check lowers the risk of
     identifying a participant; it is not a guarantee of anonymity.
 
 ## Check: for readers of a paper
@@ -178,6 +178,9 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
 * In the app, a CSV file now works for simple regression, multiple regression and
   moderation: the app fits the linear model from the chosen columns and gives it to
   `sufficient_stats()`, as the saved-model route does.
+* In the app, Publish data asks up front whether APA reporting suffices for the data, and
+  shows the verdict as one step on a three-step ladder: the APA numbers suffice, the APA
+  numbers plus a few more suffice, or no summary suffices.
 
 ## Coverage
 

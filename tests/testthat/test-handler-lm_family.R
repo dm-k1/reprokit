@@ -69,7 +69,7 @@ test_that("mediation reproduces the four paths of the three regressions", {
 
 test_that("a mediation without a mediator has no summaries", {
   expect_no_error(s <- sufficient_stats(mpg ~ wt, data = mt, test = "mediation"))
-  expect_identical(s$verdict, "needs_raw_data")
+  expect_identical(s$verdict, "summaries_insufficient")
   expect_match(s$verdict_reason, "mediator")
   expect_error(reproduce(s), class = "reprokit_impossible")
   expect_error(appendix(s, sharing_reason = "t"), class = "reprokit_impossible")
