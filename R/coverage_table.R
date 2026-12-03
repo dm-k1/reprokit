@@ -87,11 +87,64 @@ coverage_table <- function() {
                                 list_or_dash(display_quantities(h, checkable_quantities(h)))),
       not_checkable = with_reasons(h, unreached_quantities(h), h$not_checkable),
       choices = list_or_dash(handler_choices(h), "; "),
-      extras = list_or_dash(display_quantities(h, names(h$extras))),
+      extras = list_or_dash(display_quantities(h, extra_quantities(h))),
       stringsAsFactors = FALSE
     )
   })
   out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  out
+}
+
+extra_quantities <- function(h) {
+  rows <- complementary_table(h)
+  rows$quantity[rows$kind == "extra"]
+}
+
+#' The complementary statistics of a test
+#'
+#' What a paper can report beyond the APA set that `check_reported()` is able to use for
+#' this test: the additions its sufficient set needs (the numbers listed under `missing` and
+#' `covered` in [coverage_table()]) and its conventional extras (`extras` there). A quantity
+#' no check uses is not listed, and neither is one the APA set already contains. The app builds
+#' the "Complementary statistics" part of its form from this, so the form and the tables
+#' cannot disagree.
+#'
+#' @param handler A handler name from [handlers()].
+#' @param use `"check"` (default) lists what `check_reported()` can use. `"appendix"` lists the
+#'   extras `appendix(extra = )` can print for this test, whether or not a check uses them.
+#' @return A data frame with one row per quantity, additions first, and columns
+#'   * `quantity`: the name `check_reported()` (or `appendix(extra = )`) takes;
+#'   * `label`: its name as [coverage_table()] shows it;
+#'   * `kind`: `"addition"` or `"extra"`;
+#'   * `values`: how many numbers it takes: `"one"`, `"per_condition"` (one per group,
+#'     condition or category), `"per_term"` (one per coefficient, named) or `"per_model"`
+#'     (one per regression of a mediation, named by its path);
+#'   * `note`: for an addition, why it helps; `NA` for an extra.
+#'
+#'   Zero rows when the test has none.
+#' @export
+#' @examples
+#' complementary_stats("t_paired")
+#' complementary_stats("lm_multiple")
+#' complementary_stats("t_independent", use = "appendix")
+complementary_stats <- function(handler, use = c("check", "appendix")) {
+  use <- match.arg(use)
+  if (!(is.character(handler) && length(handler) == 1L && handler %in% handlers())) {
+    abort_input(
+      "`handler` must be one of: ", paste0("\"", handlers(), "\"", collapse = ", "), "."
+    )
+  }
+  h <- get_handler(handler)
+  rows <- complementary_table(h)
+  rows <- if (use == "appendix") {
+    rows[rows$kind == "extra", , drop = FALSE]
+  } else {
+    rows[rows$reached & !rows$quantity %in% h$apa, , drop = FALSE]
+  }
+  out <- data.frame(quantity = rows$quantity, label = display_quantities(h, rows$quantity),
+                    kind = rows$kind, values = rows$values, note = rows$why,
+                    stringsAsFactors = FALSE)
   rownames(out) <- NULL
   out
 }

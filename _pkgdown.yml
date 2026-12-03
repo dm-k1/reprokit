@@ -27,6 +27,7 @@ reference:
   - title: Reference
     contents:
       - coverage_table
+      - complementary_stats
       - conventions
       - handlers
       - quantity_names

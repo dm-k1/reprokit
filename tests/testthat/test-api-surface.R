@@ -4,9 +4,9 @@ test_that("the removed functions are not exported (ADR 0027, ADR 0029)", {
               "check_mediation")) {
     expect_false(f %in% exported, info = f)
   }
-  for (f in c("sufficient_stats", "appendix", "check_reported", "coverage_table", "conventions",
-              "verdicts", "handlers", "quantity_names", "new_sufficient_stats",
-              "is_sufficient_stats")) {
+  for (f in c("sufficient_stats", "appendix", "check_reported", "coverage_table",
+              "complementary_stats", "conventions", "verdicts", "handlers",
+              "quantity_names", "new_sufficient_stats", "is_sufficient_stats")) {
     expect_true(f %in% exported, info = f)
   }
 })
