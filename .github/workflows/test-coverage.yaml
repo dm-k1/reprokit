@@ -1,8 +1,9 @@
 # Coverage report in the job log. Add a Codecov token later if you want a badge.
+# Runs on main and on demand only: on PRs, R CMD check already runs the test suite.
 on:
   push:
     branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 name: test-coverage
 
