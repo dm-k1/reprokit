@@ -116,14 +116,21 @@ register_handler <- function(name, family, analysis, verdict, needs, catch = NA_
                              not_checkable = NULL, test_args = NULL, domains = NULL,
                              labels = NULL, appendix_table = NULL, appendix_effects = NULL,
                              fallback = FALSE, coverage = NULL, missing_why = NULL,
-                             fractional = NULL, extras = NULL, additions = NULL) {
+                             fractional = NULL, extras = NULL, additions = NULL,
+                             moment_variables = NULL) {
   check_verdict(verdict)
   exact <- verdict_suffices(verdict)
   relations_at <- NULL
   if (is.function(relations)) {
     relations_at <- relations
     if (is.null(test_args)) test_args <- names(formals(relations_at))
-    relations <- relations_at()
+    # With `moment_variables`, the default relations include the ones from the moments of
+    # those variables (regression-moments.R), so that what they reach is registered.
+    relations <- if (is.null(moment_variables)) {
+      relations_at()
+    } else {
+      relations_at(variables = moment_variables)
+    }
   }
   stopifnot(
     is.character(name), length(name) == 1L, nzchar(name),
@@ -393,9 +400,15 @@ is_appendix_extra <- function(x) inherits(x, "appendix_extra")
 # another test.
 applicable_quantities <- function(h) {
   relations <- all_relations(h)
-  unique(c(h$apa, h$sufficient,
+  unique(c(h$apa, sufficient_bases(h),
            relation_bases(unlist(lapply(relations, function(rel) c(rel$inputs, rel$output)))),
            names(h$extras)))
+}
+
+# The sufficient quantities as the relations name them: `r_all`, the correlations of every
+# pair of variables, is the quantity `r` (per pair, "r:wt|hp") in the moment relations.
+sufficient_bases <- function(h) {
+  if ("r_all" %in% h$sufficient) union(h$sufficient, "r") else h$sufficient
 }
 
 # The relations' input and output names without the coefficient ("b:wt" -> "b").
@@ -421,7 +434,7 @@ closure_under_relations <- function(h, known) {
 # relations cohere, so a terms design starts from them too, and the relations
 # reach the rest (t, p, the CI, F).
 reached_quantities <- function(h) {
-  reached <- h$sufficient
+  reached <- sufficient_bases(h)
   if (!is.null(h$design$terms)) {
     inputs <- unlist(lapply(h$relations, function(rel) relation_bases(rel$inputs)))
     outputs <- unlist(lapply(h$relations, function(rel) quantity_base(rel$output)))
@@ -469,7 +482,7 @@ handler_choices <- function(h) {
 }
 
 # The test arguments a handler's relations can take (`test_args`).
-test_arg_names <- function() c("mu", "dims", "p0", "effect", "balanced", "k", "terms")
+test_arg_names <- function() c("mu", "dims", "p0", "effect", "balanced", "k", "terms", "variables")
 
 # Display ---------------------------------------------------------------------
 
