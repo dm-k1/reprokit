@@ -6,6 +6,6 @@ Imports: bslib, commonmark, fontawesome, htmltools, shiny, stats,
 Suggests: knitr, rmarkdown, rlang, statcheck, testthat (>= 3.0.0),
         withr
 License: MIT + file LICENSE
-MD5sum: 300ac0c3d6023f54ae2fe8cb90ec33fc
-Built: R 4.6.0; ; 2026-12-03 22:19:13 UTC; unix
+MD5sum: ac98341439d8a8739c3a89088e3c5d9f
+Built: R 4.6.0; ; 2026-12-03 23:12:42 UTC; unix
 File: reprokit_0.1.0.tgz
