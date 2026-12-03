@@ -53,6 +53,12 @@
 # * lm with n = 10 to 19 (simple, multiple, moderation).
 # * Mediation: the indirect effect printed as round(a * b) and as round(round(a) * round(b)); both
 #   must be "coherent" whenever a, b and the indirect are checked together.
+# * Regression from the descriptives (ADR 0039): the n, the mean and SD of every variable (the
+#   outcome included) and the correlation matrix printed as the appendix does (2 or 3 decimals),
+#   with the coefficient and model numbers recomputed from them: simple regression (1 predictor),
+#   2 predictors, 3 to 6 predictors, moderation with the X:Z row printed and without it (the
+#   coefficients and R2 are then "unconfirmed", never flagged), and simple mediation. Each is
+#   checked on 10 subsets; none may be inconsistent or an error.
 # Non-vacuity: for every group the table lists how many checks compared at least one relation that
 # can falsify ("checked") and the status of every reported number. A group fails if its checked
 # share is below the minimum stated in `min_checked_share` below (the share observed in the
@@ -195,6 +201,38 @@ mediation_cases <- function(paper, i) {
   cases
 }
 
+# Regression from the descriptives (ADR 0039): every case also carries n, the mean and SD of every
+# variable and the correlation matrix, as printed; the coefficient and model numbers are checked
+# against what the moments imply.
+lm_moment_cases <- function(paper, i) {
+  keys <- names(paper)
+  coefs <- names(paper$b)
+  some <- if (length(coefs) > 1L) sample(coefs, sample(seq_len(length(coefs) - 1L), 1L)) else coefs
+  list(list(keys = keys), list(keys = setdiff(keys, c("ci_lower", "ci_upper"))),
+       list(keys = c("n")), list(keys = c("b")), list(keys = c("b", "se")),
+       list(keys = c("b", "se", "t", "p", "df2")),
+       list(keys = c("r2", "f", "df1", "df2", "p_model")), list(keys = c("adj_r2", "df1", "df2")),
+       list(keys = setdiff(keys, c("ci_lower", "ci_upper")), terms_only = some),
+       list(keys = sample(keys, sample(2:length(keys), 1L))))
+}
+# Without the product term's row the product is found from the coefficient names; with a
+# covariate in the model and no coefficient given it cannot be (a clear abort, tested in the
+# unit tests), so these cases always carry the coefficients.
+lm_moment_cases_no_product <- function(paper, i) {
+  lapply(lm_moment_cases(paper, i), function(case) {
+    if (!any(c("b", "se", "t", "p") %in% case$keys)) case$keys <- c(case$keys, "b")
+    case
+  })
+}
+mediation_moment_cases <- function(paper, i) {
+  keys <- names(paper)
+  list(list(keys = keys), list(keys = c("n")), list(keys = c("b")), list(keys = c("b", "se")),
+       list(keys = c("b", "se", "t", "p", "df")), list(keys = c("r2", "f", "df1", "df2")),
+       list(keys = c("b", "se"), paths = c("a", "b")),
+       list(keys = c("b", "se"), paths = c("c", "c_prime")),
+       list(keys = c("indirect")), list(keys = sample(keys, sample(2:length(keys), 1L))))
+}
+
 chisq_cases <- function(paper, i) lapply(chisq_subsets(paper), function(keys) list(keys = keys))
 as_cases <- function(subsets_of) function(paper, i) lapply(subsets_of(paper, i), function(keys) list(keys = keys))
 # One-sided papers: every subset is checked with the tail stated, and the all-numbers subset also
@@ -217,6 +255,10 @@ run_factorial <- function(paper, case) run_factorial_check(paper, case[["keys"]]
 run_chisq <- function(paper, case) run_chisq_check(paper, case[["keys"]])
 run_lm <- function(paper, case) run_lm_check(paper, case[["keys"]], case[["terms_only"]], case[["k"]])
 run_mediation <- function(paper, case) run_mediation_check(paper, case[["keys"]], case[["paths"]])
+run_lm_moments <- function(paper, case) run_lm_moments_check(paper, case[["keys"]], case[["terms_only"]])
+run_mediation_moments <- function(paper, case) {
+  run_mediation_moments_check(paper, case[["keys"]], case[["paths"]])
+}
 
 # A false positive: not consistent. Mediation: also an indirect effect that is not "coherent" when
 # a, b and the indirect are checked together, or a bootstrap CI that is judged.
@@ -230,6 +272,13 @@ bad_mediation <- function(res, paper, case) {
     if (!identical(status, "coherent")) return(TRUE)
   }
   FALSE
+}
+
+# With the descriptives the indirect effect is recomputed from them ("verified"), so only
+# consistency and the bootstrap CI staying "not checkable" are required.
+bad_mediation_moments <- function(res, paper, case) {
+  ci <- res$numbers$status[grepl("^indirect_ci", res$numbers$quantity)]
+  !res$consistent || !all(ci == "not checkable")
 }
 
 extra_t <- function(paper) {
@@ -337,7 +386,21 @@ families <- list(
   lm_multiple_small_n = family(one(function() lm_paper(lm_raw("lm_multiple", weighted = FALSE, with_factor = FALSE, n = sample(10:19, 1L)))),
                                lm_cases, run_lm, designs = 150L),
   lm_moderation_small_n = family(one(function() lm_paper(lm_raw("lm_moderation", weighted = FALSE, n = sample(10:19, 1L)))),
-                                 lm_cases, run_lm, designs = 150L)
+                                 lm_cases, run_lm, designs = 150L),
+  # regression from the descriptives (ADR 0039): 1, 2 and 3 or more predictors, moderation with and
+  # without the X:Z row, simple mediation
+  moments_simple = family(one(function() lm_moments_paper("lm_simple")), lm_moment_cases,
+                          run_lm_moments, designs = 150L),
+  moments_k2 = family(one(function() lm_moments_paper("lm_multiple", k = 2L)), lm_moment_cases,
+                      run_lm_moments, designs = 150L),
+  moments_k3plus = family(one(function() lm_moments_paper("lm_multiple", k = sample(3:6, 1L))),
+                          lm_moment_cases, run_lm_moments, designs = 150L),
+  moments_moderation_product = family(one(function() lm_moments_paper("lm_moderation")),
+                                      lm_moment_cases, run_lm_moments, designs = 150L),
+  moments_moderation_no_product = family(one(function() lm_moments_paper("lm_moderation", product = FALSE)),
+                                         lm_moment_cases_no_product, run_lm_moments, designs = 150L),
+  moments_mediation = family(one(function() mediation_paper(mediation_raw())), mediation_moment_cases,
+                             run_mediation_moments, bad_mediation_moments, designs = 150L)
 )
 
 # One chunk of designs of one family ------------------------------------------------------
@@ -463,7 +526,13 @@ min_checked_share <- c(
   one_sided_likert_one_sample = 0.90,
   lm_simple_small_n = 0.80,
   lm_multiple_small_n = 0.75,
-  lm_moderation_small_n = 0.75)
+  lm_moderation_small_n = 0.75,
+  moments_simple = 0.80,
+  moments_k2 = 0.80,
+  moments_k3plus = 0.80,
+  moments_moderation_product = 0.80,
+  moments_moderation_no_product = 0.80,
+  moments_mediation = 0.80)
 
 share <- vapply(results, function(r) r$checked / r$checks, 0)
 minimum <- if (calibrate) stats::setNames(rep(0, length(share)), names(share)) else

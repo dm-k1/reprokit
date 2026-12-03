@@ -738,6 +738,38 @@ lm_paper <- function(raw, intercept = runif(1L) < 0.3) {
   paper
 }
 
+# The descriptives the appendix prints for a regression (ADR 0039): the mean and SD of every
+# variable (the outcome as "y (outcome)") and the correlation matrix, rounded as printed
+# (2 or 3 decimals). `product = FALSE` leaves the X:Z product term out of the descriptives, as
+# a paper does that reports only the original variables. Unweighted fits without a factor only.
+lm_moments <- function(raw, dec = sample(2:3, 1L), product = TRUE) {
+  fit <- raw$fit
+  mm <- stats::model.matrix(fit)[, -1L, drop = FALSE]
+  vars <- cbind(mm, stats::model.response(stats::model.frame(fit)))
+  nm <- c(colnames(mm), "y (outcome)")
+  colnames(vars) <- nm
+  if (!product) vars <- vars[, !grepl(":", nm), drop = FALSE]
+  r <- matrix(fmt(stats::cor(vars), dec), ncol(vars), dimnames = list(colnames(vars), colnames(vars)))
+  list(m = stats::setNames(fmt(colMeans(vars), dec), colnames(vars)),
+       sd = stats::setNames(fmt(apply(vars, 2L, stats::sd), dec), colnames(vars)), r = r)
+}
+
+# A regression paper with its descriptives attached (attribute "moments").
+lm_moments_paper <- function(handler, product = TRUE, ...) {
+  raw <- lm_raw(handler, weighted = FALSE, with_factor = FALSE, ...)
+  paper <- lm_paper(raw)
+  attr(paper, "moments") <- lm_moments(raw, product = product)
+  paper
+}
+
+# check_reported() on a regression paper's numbers plus its descriptives (n is added when the
+# subset does not carry it: the descriptives need it).
+run_lm_moments_check <- function(paper, keys, terms_only = NULL) {
+  extra <- attr(paper, "moments")
+  if (!"n" %in% keys) extra$n <- paper$n
+  do.call(run_lm_check, c(list(paper, keys, terms_only, NULL), extra))
+}
+
 # check_reported("lm" / "lm_simple" / "lm_moderation") on the named numbers of a regression paper, with keys as in the paper's names.
 # `terms_only` keeps only these terms in the per-term vectors (a subset of the table).
 run_lm_check <- function(paper, keys, terms_only = NULL, k = NULL, ...) {
@@ -819,6 +851,12 @@ mediation_paper <- function(d) {
   paper$df1 <- stats::setNames(vapply(models, function(m) as.character(m$fstatistic[["numdf"]]), ""), names(models))
   paper$df2 <- stats::setNames(vapply(models, function(m) as.character(m$fstatistic[["dendf"]]), ""), names(models))
   attr(paper, "level") <- level
+  # The descriptives of X, M and Y (2 decimals; no random draw), as the appendix prints them.
+  vars <- stats::setNames(d[c("x", "m", "y")], c("x (X)", "m (M)", "y (Y)"))
+  attr(paper, "moments") <- list(
+    m = stats::setNames(fmt(colMeans(vars), 2L), names(vars)),
+    sd = stats::setNames(fmt(vapply(vars, stats::sd, 0), 2L), names(vars)),
+    r = matrix(fmt(stats::cor(vars), 2L), 3L, dimnames = list(names(vars), names(vars))))
   # The other way a paper gets its indirect effect: the product of the printed paths,
   # round(round(a) * round(b)).
   attr(paper, "indirect_rounded_product") <-
@@ -826,14 +864,22 @@ mediation_paper <- function(d) {
   paper
 }
 
-run_mediation_check <- function(paper, keys, paths = NULL) {
+run_mediation_check <- function(paper, keys, paths = NULL, ...) {
   args <- list()
   for (key in keys) {
     v <- paper[[key]]
     if (key %in% c("b", "se", "t", "p", "df", "ci_lower", "ci_upper") && !is.null(paths)) v <- v[intersect(names(v), paths)]
     if (length(v) > 0L) args[[key]] <- v
   }
-  tryCatch(suppressWarnings(do.call(check_reported, c(list(test = "mediation"), args))), error = function(e) e)
+  tryCatch(suppressWarnings(do.call(check_reported, c(list(test = "mediation"), args, list(...)))),
+           error = function(e) e)
+}
+
+# The same with the descriptives of X, M and Y (n is added when the subset does not carry it).
+run_mediation_moments_check <- function(paper, keys, paths = NULL) {
+  extra <- attr(paper, "moments")
+  if (!"n" %in% keys) extra$n <- paper$n
+  do.call(run_mediation_check, c(list(paper, keys, paths), extra))
 }
 
 # TRUE when no indirect-effect number came out "not coherent" and the bootstrap CI was left
