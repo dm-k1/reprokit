@@ -30,7 +30,7 @@ practice <- function(file) {
 # Random data of a given size: a three-level factor, a two-level factor, correlated numbers,
 # and a mediation structure with random path sizes.
 simulate_data <- function() {
-  n <- sample(c(24L, 36L, 60L, 120L), 1L)
+  n <- sample(c(60L, 120L, 180L), 1L)
   g <- factor(rep(c("a", "b", "c"), length.out = n))
   h <- factor(rep(c("u", "v"), each = n / 2))
   x <- rnorm(n)
@@ -147,8 +147,16 @@ rows <- list()
 for (name in names(cases)) {
   results <- list(run_case(name, cases[[name]]$practice))
   for (i in seq_len(n_sim)) {
-    d <- simulate_data()
-    results[[length(results) + 1L]] <- run_case(name, function() cases[[name]]$simulated(d))
+    # A random draw can leave a cell under the disclosure threshold (n < 5), for which no
+    # appendix is written by design: draw again.
+    for (attempt in 1:50) {
+      d <- simulate_data()
+      res <- tryCatch(run_case(name, function() cases[[name]]$simulated(d)),
+                      error = function(e) e)
+      if (!inherits(res, "error") || !grepl("summaries_insufficient", conditionMessage(res))) break
+    }
+    if (inherits(res, "error")) stop(conditionMessage(res))
+    results[[length(results) + 1L]] <- res
   }
   total <- function(field) sum(vapply(results, `[[`, integer(1), field))
   rows[[name]] <- data.frame(
