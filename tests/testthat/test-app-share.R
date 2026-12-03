@@ -575,17 +575,21 @@ test_that("a failed check replaces the download with the message", {
                       threshold = 5, go = 1, convention = "eta2")
     expect_true(fresh())
     expect_match(output$appendix_preview$html, "download", fixed = TRUE)
-    testthat::local_mocked_bindings(
-      check_reported = function(...) {
-        structure(list(numbers = data.frame(
-          quantity = "p", reported = ".50", status = "inconsistent",
-          checked_against = "p_from_f", stringsAsFactors = FALSE
-        )), class = "reprokit_check")
+    failing <- function(...) {
+      structure(list(numbers = data.frame(
+        quantity = "p", reported = ".50", status = "inconsistent",
+        checked_against = "p_from_f", stringsAsFactors = FALSE
+      )), class = "reprokit_check")
+    }
+    # Scoped to this block: a mock that outlives it would break the other test files.
+    html <- testthat::with_mocked_bindings(
+      {
+        session$setInputs(sharing_reason = "Changed.")
+        output$appendix_preview$html
       },
+      check_reported = failing,
       .package = "reprokit"
     )
-    session$setInputs(sharing_reason = "Changed.")
-    html <- output$appendix_preview$html
     expect_match(html, "Something does not add up", fixed = TRUE)
     expect_no_match(html, "id=\"share-download\"", fixed = TRUE)
   })
