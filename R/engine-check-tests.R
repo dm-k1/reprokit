@@ -54,8 +54,11 @@ check_lm <- function(..., handler = "lm_multiple", variants = NULL, k = NULL) {
   if (!handler %in% c("lm_simple", "lm_multiple", "lm_moderation")) {
     abort_input("`handler` must be \"lm_simple\", \"lm_multiple\" or \"lm_moderation\".")
   }
-  dots <- flatten_lm_report(list(...), handler)
-  do.call(check_handler, c(list(handler = handler), dots, list(variants = variants, k = k)))
+  flat <- flatten_lm_report(list(...), handler)
+  res <- do.call(check_handler, c(list(handler = handler), flat$args,
+                                  list(variants = variants, k = k, variables = flat$variables)))
+  if (isTRUE(flat$product_missing)) res$notes <- c(res$notes, product_missing_note)
+  res
 }
 
 # Named vectors per coefficient become "base:term". Everything else passes through.
@@ -80,7 +83,11 @@ flatten_lm_report <- function(dots, handler) {
       terms <- union(terms, nm)
     }
   }
-  if (handler == "lm_simple" && length(terms) == 0L) terms <- "x"
+  moments <- take_lm_moments(dots, handler, terms)
+  if (handler == "lm_simple" && length(terms) == 0L) {
+    terms <- if (is.null(moments)) "x" else moments$variables$x
+  }
+  if (!is.null(moments)) dots[c("m", "sd", "r")] <- NULL
   out <- list()
   for (q in names(dots)) {
     value <- dots[[q]]
@@ -93,7 +100,8 @@ flatten_lm_report <- function(dots, handler) {
       out[[q]] <- value
     }
   }
-  out
+  list(args = c(out, moments$args), variables = moments$variables,
+       product_missing = isTRUE(moments$product_missing))
 }
 
 # `sd` as one value per coefficient plus the outcome's. The outcome is the one name
@@ -206,9 +214,11 @@ check_mediation <- function(..., variants = NULL, indirect_type = NULL, estimato
     }
   }
   out[grepl("^beta:", names(out))] <- NULL
+  moments <- take_mediation_moments(out)
+  if (!is.null(moments)) out[c("m", "sd", "r")] <- NULL
   res <- do.call(check_handler, c(
-    list(handler = "mediation_simple"), out,
-    list(variants = variants)
+    list(handler = "mediation_simple"), out, moments$args,
+    list(variants = variants, variables = moments$variables)
   ))
   if (!is.null(standardized_check)) {
     ok <- standardized_check$consistent
@@ -366,13 +376,15 @@ check_chisq <- function(..., handler = NULL, variants = NULL, dims = NULL, p0 = 
 # default 0 (so a handler without a test value still accepts mu = 0), `dims`, `p0`
 # and `effect` when not NULL. What a handler does not declare is rejected by
 # relations_at().
-test_arguments <- function(mu = 0, dims = NULL, p0 = NULL, effect = NULL, k = NULL) {
+test_arguments <- function(mu = 0, dims = NULL, p0 = NULL, effect = NULL, k = NULL,
+                           variables = NULL) {
   args <- list()
   if (!(is.numeric(mu) && length(mu) == 1L && isTRUE(mu == 0))) args$mu <- mu
   if (!is.null(dims)) args$dims <- dims
   if (!is.null(p0)) args$p0 <- p0
   if (!is.null(effect)) args$effect <- effect
   if (!is.null(k)) args$k <- k
+  if (!is.null(variables)) args$variables <- variables
   args
 }
 
