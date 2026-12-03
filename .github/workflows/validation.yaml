@@ -1,0 +1,213 @@
+# Heavy validation (the release gate and the planted-error check), run on GitHub instead of a
+# laptop. Manual only. Each script is split into parallel jobs by test type through
+# REPROKIT_TEST_TYPES; a split run gives the same per-type results as the full run (seeds
+# are per chunk / per section). `mode: profile` runs the timing harness instead.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "validate (the gates) or profile (timing under Rprof)"
+        type: choice
+        options: [validate, profile]
+        default: validate
+      scripts:
+        description: "Which validation script to run (mode validate)"
+        type: choice
+        options: [both, check-false-positives, check-planted-errors]
+        default: both
+
+name: validation
+
+permissions: read-all
+
+jobs:
+  false-positives:
+    if: ${{ inputs.mode == 'validate' && (inputs.scripts == 'both' || inputs.scripts == 'check-false-positives') }}
+    name: false-positives (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: t-paired, types: "t_paired,t_paired_d,likert_paired,one_sided_paired"}
+          - {name: pearson, types: "cor_pearson,likert_pearson,one_sided_pearson"}
+          - {name: t-independent, types: "t_independent_student,t_independent_welch,t_welch_df_0_decimals"}
+          - {name: likert-independent, types: "likert_student,likert_welch,likert_welch_df_0_decimals,one_sided_student,one_sided_welch"}
+          - {name: one-sample, types: "t_one_sample,likert_one_sample,one_sided_one_sample,one_sided_likert_student,one_sided_likert_one_sample"}
+          - {name: oneway, types: "anova_oneway,anova_oneway_negative_omega2"}
+          - {name: factorial, types: "anova_factorial,anova_factorial_2x2"}
+          - {name: chisq, types: "chisq_independence,chisq_independence_2x2,chisq_gof,chisq_gof_w_gt_1"}
+          - {name: lm-simple, types: "lm_simple,lm_simple_weighted,lm_simple_small_n"}
+          - {name: lm-multiple, types: "lm_multiple,lm_multiple_factor,lm_multiple_weighted,lm_multiple_small_n"}
+          - {name: lm-moderation, types: "lm_moderation,lm_moderation_weighted,lm_moderation_small_n"}
+          - {name: mediation, types: "mediation_small,mediation_large,mediation_mixed"}
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      NOT_CRAN: "true"
+      REPROKIT_TEST_TYPES: ${{ matrix.types }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::devtools, local::.
+          needs: check
+      - name: Run check-false-positives.R
+        run: |
+          Rscript -e 'devtools::load_all(quiet = TRUE); source("inst/validation/check-false-positives.R")' 2>&1 | tee false-positives.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-check-false-positives-${{ matrix.name }}
+          path: |
+            false-positives.log
+            inst/validation/results/check-false-positives--*.txt
+
+  planted-errors:
+    if: ${{ inputs.mode == 'validate' && (inputs.scripts == 'both' || inputs.scripts == 'check-planted-errors') }}
+    name: planted-errors (${{ matrix.types }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        types: [t_r_f, chisq, factorial, regression, cross_complete]
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      NOT_CRAN: "true"
+      REPROKIT_TEST_TYPES: ${{ matrix.types }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::devtools, local::.
+          needs: check
+      - name: Run check-planted-errors.R
+        run: |
+          Rscript -e 'devtools::load_all(quiet = TRUE); source("inst/validation/check-planted-errors.R")' 2>&1 | tee planted-errors.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-check-planted-errors-${{ matrix.types }}
+          path: |
+            planted-errors.log
+            inst/validation/results/check-planted-errors--*.txt
+
+  summary:
+    if: ${{ always() && inputs.mode == 'validate' }}
+    needs: [false-positives, planted-errors]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: validation-*
+          path: artifacts
+      - name: Write the summary
+        run: |
+          {
+            echo "## Validation results"
+            echo
+            echo "| artifact | result |"
+            echo "|---|---|"
+            for d in artifacts/validation-*; do
+              [ -d "$d" ] || continue
+              log=$(ls "$d"/*.log 2>/dev/null | head -n 1)
+              res=$(grep -E '^(PASS|FAIL)' "$log" 2>/dev/null | tail -n 1 | cut -c1-160)
+              echo "| $(basename "$d") | ${res:-no result line} |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  profile-suite:
+    if: ${{ inputs.mode == 'profile' }}
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      NOT_CRAN: "true"
+      PROFILE_OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgload, any::testthat, local::.
+          needs: check
+      - run: Rscript inst/validation/profile/run.R inst/validation/profile/suite.R suite
+      - run: Rscript inst/validation/profile/summarize.R suite >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: profile-suite
+          path: out
+
+  # Rprof cannot see mclapply children, so the gate is profiled in 8 shards with 1 core each.
+  profile-gate:
+    if: ${{ inputs.mode == 'profile' }}
+    name: profile-gate (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      NOT_CRAN: "true"
+      PROFILE_OUT: ${{ github.workspace }}/out
+      GATE_SHARD: ${{ matrix.shard }}
+      GATE_SHARDS: "8"
+      REPROKIT_VALIDATION_CORES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgload, local::.
+          needs: check
+      - run: bash inst/validation/profile/prep.sh
+      - run: Rscript inst/validation/profile/run.R "$PROFILE_OUT/copies/gate.R" gate
+      - run: Rscript inst/validation/profile/summarize.R gate >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: profile-gate-${{ matrix.shard }}
+          path: out
+
+  profile-other:
+    if: ${{ inputs.mode == 'profile' }}
+    name: profile-other (${{ matrix.script }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [planted, range-exactness, known-answers]
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      NOT_CRAN: "true"
+      PROFILE_OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgload, local::.
+          needs: check
+      - run: bash inst/validation/profile/prep.sh
+      - run: Rscript inst/validation/profile/run.R "$PROFILE_OUT/copies/${{ matrix.script }}.R" "${{ matrix.script }}"
+      - run: Rscript inst/validation/profile/summarize.R "${{ matrix.script }}" >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: profile-${{ matrix.script }}
+          path: out

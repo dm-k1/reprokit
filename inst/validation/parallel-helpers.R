@@ -6,6 +6,9 @@
 # 15 designs of a group is a task, not "the share of one core". Cores: the environment
 # variable REPROKIT_VALIDATION_CORES, else all but one (at most 8). With 1 core the tasks run
 # in the calling process, one after the other, with the same streams and the same results.
+# `only` (task indices) runs just those tasks: the streams are still dealt out over all of
+# `tasks`, so a task gets the same stream and result as in the full run; the result holds only
+# the selected tasks, in task order. NULL (default) runs every task.
 par_cores <- function() {
   env <- suppressWarnings(as.integer(Sys.getenv("REPROKIT_VALIDATION_CORES", "")))
   if (!is.na(env) && env >= 1L) return(env)
@@ -25,13 +28,14 @@ par_streams <- function(n, seed) {
 }
 
 # Runs fn(task) for each element of `tasks`; returns the list of results in task order.
-par_run <- function(tasks, fn, seed, cores = par_cores()) {
+par_run <- function(tasks, fn, seed, cores = par_cores(), only = NULL) {
   streams <- par_streams(length(tasks), seed)
-  out <- parallel::mclapply(seq_along(tasks), function(i) {
+  idx <- if (is.null(only)) seq_along(tasks) else sort(unique(only))
+  out <- parallel::mclapply(idx, function(i) {
     assign(".Random.seed", streams[[i]], globalenv())
     fn(tasks[[i]])
   }, mc.cores = cores, mc.preschedule = FALSE, mc.set.seed = FALSE)
   failed <- vapply(out, inherits, logical(1), what = "try-error")
-  if (any(failed)) stop("task ", which(failed)[1L], " failed: ", as.character(out[[which(failed)[1L]]]))
+  if (any(failed)) stop("task ", idx[which(failed)[1L]], " failed: ", as.character(out[[which(failed)[1L]]]))
   out
 }
