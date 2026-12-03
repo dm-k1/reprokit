@@ -13,6 +13,11 @@ forbidden_calls <- c(
   "round", "signif"
 )
 
+# The one exception: the Publish data page fits the model for the regression CSV route
+# (an lm() the user's columns describe) and hands the fit to reprokit, as the .rds route does.
+# Every statistic still comes from reprokit::.
+allowed_calls <- list("tests.R" = "lm")
+
 function_calls <- function(file) {
   tokens <- utils::getParseData(parse(file, keep.source = TRUE))
   tokens[tokens$token == "SYMBOL_FUNCTION_CALL", c("line1", "text")]
@@ -24,6 +29,7 @@ test_that("app code calls no statistical functions directly", {
   hits <- unlist(lapply(files, function(file) {
     calls <- function_calls(file)
     calls <- calls[calls$text %in% forbidden_calls, ]
+    calls <- calls[!calls$text %in% allowed_calls[[basename(file)]], ]
     if (nrow(calls) > 0L) {
       paste0(basename(file), ":", calls$line1, ": ", calls$text, "()")
     }

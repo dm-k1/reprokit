@@ -7,7 +7,9 @@
 #   column_args: arguments filled with a column name (e.g. the mediator)
 #   versions: test codes the author chooses from (the first is the default)
 #   options:  extra inputs: tails, level, mu, correct, p0
-#   (no share entry: the test can only be shared as a fitted model, .rds)
+#   optional: true on a column role: the picker may be left empty
+#   fit: lm: the app fits stats::lm() to the formula and gives reprokit the
+#            fitted model, as the .rds route does (the regression tests)
 #
 # check: which reported numbers the form asks for
 #   tests:  reprokit's check_reported() test codes (two: the paper chooses)
@@ -157,6 +159,13 @@ lm_simple:
   coverage: Simple regression
   handler: lm_simple
   example: Do students who sleep more get higher exam scores?
+  share:
+    columns:
+      outcome: {label: Outcome (the numbers you predict), type: numeric}
+      predictor: {label: Predictor, type: numeric}
+    formula: "{outcome} ~ {predictor}"
+    fit: lm
+    versions: {lm_simple: Simple regression}
   check:
     tests: [lm_simple]
     terms: {quantities: [b, se, t, p, ci_lower, ci_upper], count: 1,
@@ -170,6 +179,16 @@ lm:
   coverage: Multiple regression
   handler: lm_multiple
   example: Do sleep and social support each predict stress?
+  share:
+    columns:
+      outcome: {label: Outcome (the numbers you predict), type: numeric}
+      predictor_1: {label: First predictor, type: numeric}
+      predictor_2: {label: Second predictor, type: numeric}
+      predictor_3: {label: Third predictor (optional), type: numeric,
+                    optional: true}
+    formula: "{outcome} ~ {predictor_1} + {predictor_2} + {predictor_3}"
+    fit: lm
+    versions: {lm: Multiple regression}
   check:
     tests: [lm]
     terms: {quantities: [b, se, t, p, ci_lower, ci_upper], count: [2, 6, 2],
@@ -184,6 +203,14 @@ lm_moderation:
   coverage: Moderation
   handler: lm_moderation
   example: Does social support soften the link between stress and wellbeing?
+  share:
+    columns:
+      outcome: {label: Outcome (the numbers you predict), type: numeric}
+      x: {label: Predictor (X), type: numeric}
+      moderator: {label: Moderator (Z), type: numeric}
+    formula: "{outcome} ~ {x} * {moderator}"
+    fit: lm
+    versions: {lm_moderation: Moderation (regression with an interaction)}
   check:
     tests: [lm_moderation]
     terms: {quantities: [b, se, t, p, ci_lower, ci_upper], count: 3,
