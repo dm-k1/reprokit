@@ -139,6 +139,7 @@ jobs:
       - name: Run check-appendix-roundtrip.R
         run: |
           Rscript -e 'devtools::load_all(quiet = TRUE); source("inst/validation/check-appendix-roundtrip.R")' 2>&1 | tee appendix-roundtrip.log
+          grep -qE '^PASS' appendix-roundtrip.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
