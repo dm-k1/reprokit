@@ -18,6 +18,6 @@ test_that("the summary stores n, mean and SD only", {
 
 test_that("a formula other than `y ~ 1` is refused", {
   s <- sufficient_stats(extra ~ group, data = sleep, test = "one_sample")
-  expect_identical(s$verdict, "needs_raw_data")
+  expect_identical(s$verdict, "summaries_insufficient")
   expect_error(reproduce(s), class = "reprokit_impossible")
 })

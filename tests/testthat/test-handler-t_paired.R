@@ -26,7 +26,7 @@ test_that("the summary stores M and SD per condition and r, as a paper reports t
 
 test_that("a formula without Pair() is refused", {
   s <- sufficient_stats(drug1 ~ 1, data = wide_sleep(), test = "paired")
-  expect_identical(s$verdict, "needs_raw_data")
+  expect_identical(s$verdict, "summaries_insufficient")
   expect_error(reproduce(s), class = "reprokit_impossible")
 })
 

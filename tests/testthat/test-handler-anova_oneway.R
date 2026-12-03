@@ -30,11 +30,11 @@ test_that("the summary stores per-group n, mean and SD at full precision", {
 test_that("a group of one observation or a single group is refused", {
   d <- data.frame(y = c(1, 2, 3, 4, 5), g = c("a", "a", "a", "a", "b"))
   s <- sufficient_stats(y ~ g, data = d, test = "oneway")
-  expect_identical(s$verdict, "needs_raw_data")
+  expect_identical(s$verdict, "summaries_insufficient")
   expect_error(reproduce(s), class = "reprokit_impossible")
   d1 <- data.frame(y = 1:6 + 0.5, g = "a")
   s1 <- sufficient_stats(y ~ g, data = d1, test = "oneway")
-  expect_identical(s1$verdict, "needs_raw_data")
+  expect_identical(s1$verdict, "summaries_insufficient")
   expect_error(reproduce(s1), class = "reprokit_impossible")
 })
 

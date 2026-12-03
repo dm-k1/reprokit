@@ -56,7 +56,7 @@ test_that("an empty cell, a cell of one, a missing interaction and a bad SS type
   d <- factorial_unbalanced()
   empty <- d[!(d$a == "a1" & d$b == "1"), ]
   refused <- function(s, reason = NULL) {
-    expect_identical(s$verdict, "needs_raw_data")
+    expect_identical(s$verdict, "summaries_insufficient")
     if (!is.null(reason)) expect_match(s$verdict_reason, reason)
     expect_error(reproduce(s), class = "reprokit_impossible")
     expect_error(appendix(s, sharing_reason = "t"), class = "reprokit_impossible")

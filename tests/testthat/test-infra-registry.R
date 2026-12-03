@@ -1,6 +1,6 @@
 test_that("registered handlers appear in handlers() and coverage_table()", {
   local_handler(
-    "test_dummy", family = "Test", analysis = "Dummy", verdict = "needs_raw_data",
+    "test_dummy", family = "Test", analysis = "Dummy", verdict = "summaries_insufficient",
     needs = "nothing", lost = "everything", matches = function(x, ...) FALSE
   )
   expect_true("test_dummy" %in% handlers())
@@ -100,7 +100,8 @@ test_that("the derived sets follow from apa, sufficient and relations", {
 
 test_that("not_checkable names must be known quantities", {
   expect_error(
-    register_handler("test_bad", family = "Test", analysis = "Bad", verdict = "needs_raw_data",
+    register_handler("test_bad", family = "Test", analysis = "Bad",
+                     verdict = "summaries_insufficient",
                      needs = "x", lost = "y", matches = function(x, ...) FALSE,
                      not_checkable = c(nonsense = "no")),
     "Unknown quantity name in `not_checkable`"

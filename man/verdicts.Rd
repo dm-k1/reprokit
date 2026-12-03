@@ -19,8 +19,10 @@ analysis exactly reproducible (any further number the summaries need follows
 from them by an exact identity at printed precision)
 \item \code{apa_plus_suffices} -- exact reproduction needs a number beyond the APA set,
 such as the correlation between the two conditions of a paired design
-\item \code{needs_raw_data}    -- exact reproduction, diagnostics, reanalysis or
-fraud detection need the raw data
+\item \code{summaries_insufficient} -- no summary suffices: summaries cannot reproduce the
+analysis, or the sample is so small that summaries would be almost the raw data.
+What the author shares instead (the raw data, controlled access, synthetic data) is
+their choice
 }
 
 Sharing the raw data remains the standard (APA Publication Manual section 1.14,

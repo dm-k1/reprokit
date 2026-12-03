@@ -2,7 +2,7 @@
 # additions, a covered addition rests on an exact identity, and typed numbers get a verdict.
 
 test_that("verdicts() names the three tiers and no synthetic one", {
-  expect_identical(verdicts(), c("apa_suffices", "apa_plus_suffices", "needs_raw_data"))
+  expect_identical(verdicts(), c("apa_suffices", "apa_plus_suffices", "summaries_insufficient"))
 })
 
 test_that("the tier per v1 test follows from the declared additions", {

@@ -169,7 +169,7 @@ verdict_words <- function(verdict, reason = "") {
     title = code_words(verdict),
     class = "secondary",
     meaning = if (nzchar(reason)) reason else txt("app", "unknown_verdict"),
-    appendix = !grepl("raw", verdict, fixed = TRUE)
+    appendix = TRUE
   )
 }
 

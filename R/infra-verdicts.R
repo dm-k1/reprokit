@@ -7,8 +7,10 @@
 #'   from them by an exact identity at printed precision)
 #' * `apa_plus_suffices` -- exact reproduction needs a number beyond the APA set,
 #'   such as the correlation between the two conditions of a paired design
-#' * `needs_raw_data`    -- exact reproduction, diagnostics, reanalysis or
-#'   fraud detection need the raw data
+#' * `summaries_insufficient` -- no summary suffices: summaries cannot reproduce the
+#'   analysis, or the sample is so small that summaries would be almost the raw data.
+#'   What the author shares instead (the raw data, controlled access, synthetic data) is
+#'   their choice
 #'
 #' Sharing the raw data remains the standard (APA Publication Manual section 1.14,
 #' Ethics Code 8.14). For an analysis that has no finite summaries (a logistic or
@@ -19,7 +21,7 @@
 #' @examples
 #' verdicts()
 verdicts <- function() {
-  c("apa_suffices", "apa_plus_suffices", "needs_raw_data")
+  c("apa_suffices", "apa_plus_suffices", "summaries_insufficient")
 }
 
 # TRUE for the two verdicts under which summaries are stored.

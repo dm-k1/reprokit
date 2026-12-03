@@ -15,7 +15,7 @@ appendix_text <- function(s) paste(appendix(s, sharing_reason = "test"), collaps
 test_that("chi-squared independence flags a cell with 0 < count < threshold", {
   flagged <- from_counts(c(30, 3, 20, 40), c(2, 2))
   tr <- sufficient_stats(~ a + b, data = flagged, test = "chisq")
-  expect_identical(tr$verdict, "needs_raw_data")
+  expect_identical(tr$verdict, "summaries_insufficient")
   expect_match(tr$verdict_reason, "cell \\(B, a\\) has n = 3 < 5")
   expect_no_error(sufficient_stats(~ a + b, data = flagged, test = "chisq"))
   expect_error(appendix(tr, sharing_reason = "x"), class = "reprokit_impossible")
@@ -47,7 +47,7 @@ test_that("chi-squared independence names the cell check in the appendix", {
 test_that("chi-squared goodness of fit flags a category with 0 < count < threshold", {
   flagged <- from_counts(c(30, 3, 20))
   tr <- sufficient_stats(~ a, data = flagged, test = "gof")
-  expect_identical(tr$verdict, "needs_raw_data")
+  expect_identical(tr$verdict, "summaries_insufficient")
   expect_match(tr$verdict_reason, "category 'B' has n = 3 < 5")
   expect_identical(sufficient_stats(~ a, data = from_counts(c(30, 10, 20)), test = "gof")$verdict,
                    "apa_suffices")
@@ -71,7 +71,7 @@ test_that("lm_multiple flags a factor level with fewer than threshold rows", {
   fit <- lm(mpg ~ wt + factor(cyl), data = lm_small_level())
   tr <- sufficient_stats(fit)
   expect_identical(tr$handler, "lm_multiple")
-  expect_identical(tr$verdict, "needs_raw_data")
+  expect_identical(tr$verdict, "summaries_insufficient")
   expect_match(tr$verdict_reason, "factor factor\\(cyl\\), level '6' has n = 3 < 5")
   expect_identical(sufficient_stats(fit, threshold = 3)$verdict, "apa_plus_suffices")
   clean <- lm(mpg ~ wt + factor(cyl), data = mtcars)
@@ -83,7 +83,7 @@ test_that("lm_moderation flags a factor level with fewer than threshold rows", {
   fit <- lm(mpg ~ wt * factor(am), data = d)
   tr <- sufficient_stats(fit)
   expect_identical(tr$handler, "lm_moderation")
-  expect_identical(tr$verdict, "needs_raw_data")
+  expect_identical(tr$verdict, "summaries_insufficient")
   expect_match(tr$verdict_reason, "factor factor\\(am\\), level '1' has n = 4 < 5")
   clean <- lm(mpg ~ wt * factor(am), data = mtcars)
   expect_identical(sufficient_stats(clean)$handler, "lm_moderation")
@@ -94,7 +94,7 @@ test_that("the general lm flags a factor level with fewer than threshold rows", 
   fit <- lm(mpg ~ poly(wt, 2) + factor(cyl), data = lm_small_level())
   tr <- sufficient_stats(fit)
   expect_identical(tr$handler, "lm")
-  expect_identical(tr$verdict, "needs_raw_data")
+  expect_identical(tr$verdict, "summaries_insufficient")
   expect_match(tr$verdict_reason, "level '6' has n = 3 < 5")
   clean <- lm(mpg ~ poly(wt, 2) + factor(cyl), data = mtcars)
   expect_identical(sufficient_stats(clean)$handler, "lm")
@@ -161,11 +161,11 @@ test_that("handlers without groups state that the check is the sample size only"
   }
 })
 
-test_that("the sample-size-only handlers still drop to needs_raw_data below 2 x threshold", {
+test_that("sample-size-only handlers drop to summaries_insufficient below 2 x threshold", {
   for (case in sample_size_cases(8)) {
     tr <- do.call(sufficient_stats, c(list(case$x), case$args))
     expect_identical(tr$handler, case$handler)
-    expect_identical(tr$verdict, "needs_raw_data", info = case$handler)
+    expect_identical(tr$verdict, "summaries_insufficient", info = case$handler)
     expect_match(tr$verdict_reason, "total n = 8 is below the minimum of 10", info = case$handler)
   }
 })

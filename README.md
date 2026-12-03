@@ -87,8 +87,9 @@ the verdict, which is one of:
 - `apa_plus_suffices`: a few numbers beyond APA style are needed (for
   the paired t-test, the correlation between conditions). The advice
   names each one, says why, and gives the range the APA numbers imply.
-- `needs_raw_data`: summaries do not suffice, or the groups are so small
-  that summaries are almost the data.
+- `summaries_insufficient`: no summary suffices. Summaries cannot
+  reproduce the analysis, or the groups are so small that summaries are
+  almost the data.
 
 Every verdict says that sharing the raw data remains the standard (APA
 Publication Manual section 1.14, Ethics Code 8.14). You can also get a
@@ -604,7 +605,7 @@ version:
   plausible, or which number is wrong.
 - It cannot replace the raw data. For analyses where summaries do not
   suffice, or that are outside the list above, `sufficient_stats()` says
-  so (`needs_raw_data`) and lists the alternatives; `appendix()`
+  so (`summaries_insufficient`) and lists the alternatives; `appendix()`
   refuses.
 - The disclosure check flags groups, cells, categories and factor levels
   with fewer than 5 cases (the default `threshold`). It lowers the risk

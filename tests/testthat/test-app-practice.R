@@ -42,7 +42,7 @@ test_that("the APA table card is what check_reported() returns for its numbers",
 })
 
 test_that("the cards never name the kind of example they are", {
-  revealing <- "consistent|inconsistent|suffice|raw data are needed|fabricat"
+  revealing <- "consistent|inconsistent|suffice|no summary suffices|fabricat"
   for (item in c(practice$check, practice$share)) {
     shown <- paste(item$title, item$story, item$question, item$as_printed,
                    item$plan)
@@ -98,10 +98,10 @@ test_that("help sub-tabs come in the agreed order", {
   expect_match(html, "For readers who want to check", fixed = TRUE)
 })
 
-test_that("no drag handles; Publish data runs with Check this dataset", {
+test_that("no drag handles; Publish data runs with Does APA suffice?", {
   html <- as.character(app_ui(practice))
   expect_false(grepl("drag-handle", html, fixed = TRUE))
-  expect_match(html, "Check this dataset", fixed = TRUE)
+  expect_match(html, "Does APA suffice?", fixed = TRUE)
   expect_false(grepl("Consult the oracle", html, fixed = TRUE))
 })
 

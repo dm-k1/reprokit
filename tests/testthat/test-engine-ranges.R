@@ -85,7 +85,7 @@ test_that("a non-finite relation range is never reported as inconsistent", {
   bad <- relation("always_infinite", "n", "t", function(vals, variant) Inf)
   nan <- relation("always_nan", "n", "t", function(vals, variant) NaN)
   for (rel in list(bad, nan)) {
-    register_handler("scratch_nonfinite", "test", "scratch", "needs_raw_data", "n",
+    register_handler("scratch_nonfinite", "test", "scratch", "summaries_insufficient", "n",
                      lost = "x", matches = function(x, ...) FALSE, relations = list(rel))
     withr::defer(unregister_handler("scratch_nonfinite"))
     checked <- check_handler("scratch_nonfinite", n = "10", t = "2.00")
@@ -119,7 +119,7 @@ test_that("apa is built from the design and cannot be hand-written", {
   expect_setequal(paired$apa, c("n", "m", "sd", "t", "df", "p", "d", "ci_lower", "ci_upper"))
   pearson <- get_handler("cor_pearson")
   expect_setequal(pearson$apa, c("n", "m", "sd", "r", "df", "p", "ci_lower", "ci_upper"))
-  expect_error(register_handler("bad", "f", "a", "needs_raw_data", "n", lost = "x",
+  expect_error(register_handler("bad", "f", "a", "summaries_insufficient", "n", lost = "x",
                                 matches = function(x, ...) FALSE, apa = c("n")),
                "unused argument")
 })

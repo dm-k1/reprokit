@@ -50,7 +50,7 @@ test_that("a bad p0 or a one-category variable is refused", {
               list(chisq_stats(~ cyl, data = data.frame(cyl = rep(4, 5)), test = "gof"),
                    "at least 2"))
   for (b in bad) {
-    expect_identical(b[[1L]]$verdict, "needs_raw_data")
+    expect_identical(b[[1L]]$verdict, "summaries_insufficient")
     expect_match(b[[1L]]$verdict_reason, b[[2L]])
     expect_error(reproduce(b[[1L]]), class = "reprokit_impossible")
   }
@@ -72,7 +72,7 @@ test_that("low expected counts are listed as lost, not checked", {
 test_that("a cell below the threshold refuses the verdict", {
   d <- data.frame(a = c(rep("x", 3), rep("y", 40)), b = c("u", "v", "v", rep(c("u", "v"), 20)))
   s <- sufficient_stats(~ a + b, data = d, test = "chisq", threshold = 5)
-  expect_identical(s$verdict, "needs_raw_data")
+  expect_identical(s$verdict, "summaries_insufficient")
   expect_match(s$verdict_reason, "n = 1 < 5")
   expect_error(reproduce(s), class = "reprokit_impossible")
 })

@@ -52,14 +52,15 @@ help:
     - >-
       Press **Check these numbers**: whether the numbers fit, how much could
       be checked, and what is missing.
-  share_for: For authors who cannot share their data
+  share_for: "For authors who cannot share their data: does APA reporting suffice?"
   share_steps:
     - Open your data. It stays on your computer.
     - Pick the test you ran and its columns.
     - Say why the raw data cannot be shared (optional).
     - >-
-      Press **Check this dataset**: a verdict, what to publish, an appendix
-      to paste into your paper, and what readers lose.
+      Press **Does APA suffice?**: the APA numbers suffice, the APA numbers
+      plus a few more suffice, or no summary suffices; then what to publish,
+      an appendix to paste into your paper, and what readers lose.
   practice_for: For learning
   practice_steps:
     - "Sixteen examples: four papers (one from the APA manual, three fictional) and twelve fictional datasets, one for each test."
@@ -274,8 +275,13 @@ share:
     data: Your data
     analysis: Your analysis
     reason: Why can't the data be shared? (optional)
+  question: Does APA reporting suffice for your data?
+  question_help: >-
+    reprokit answers with one of three steps: the APA numbers suffice, the APA
+    numbers plus a few more suffice, or no summary suffices.
+  ladder_title: Does APA reporting suffice?
   next_step: Next
-  go: Check this dataset
+  go: Does APA suffice?
   clear: Clear the dataset
   edit_hint: Change anything and press Check again.
   working: Checking the dataset; this can take a few seconds...
@@ -511,10 +517,10 @@ verdicts:
     meaning: >-
       Add the few numbers listed below to the APA set, and summaries reproduce
       your result exactly.
-  needs_raw_data:
+  summaries_insufficient:
     icon: lock
-    short: Raw data needed
-    title: Needs the raw data
+    short: No summary suffices
+    title: No summary suffices
     class: danger
     appendix: false
     meaning: >-
@@ -539,8 +545,8 @@ glossary:
     Decisions the numbers do not show: tails, confidence level, Student or
     Welch, and the effect-size formula.
   Verdict: >-
-    Whether the APA numbers suffice, need a few more, or the raw data are
-    needed. Advice, not a judgement on the author.
+    Whether the APA numbers suffice, the APA numbers plus a few more suffice,
+    or no summary suffices. Advice, not a judgement on the author.
   Disclosure check: >-
     No group or cell under 5 cases, at least 10 in total. Lowers the risk of
     identifying someone; not a legal guarantee.

@@ -126,19 +126,37 @@ check_reason <- function(outcome, against, range) {
 }
 
 # The 0-3 coverage ladder with the current level highlighted.
-level_ladder <- function(level) {
-  steps <- unlist(txt("levels"))
+# A numbered list of steps with the one reached highlighted. `current` is its
+# position (NA: none). With `cumulative`, the steps below it are marked done too,
+# as for coverage levels, where reaching a level means passing those below.
+ladder <- function(steps, current, cumulative = TRUE, first = 1L) {
   tags$ol(
     class = "level-ladder",
-    lapply(seq_along(steps) - 1L, function(i) {
-      state <- if (i == level) "current" else if (i < level) "done"
+    lapply(seq_along(steps), function(i) {
+      state <- if (isTRUE(i == current)) {
+        "current"
+      } else if (cumulative && isTRUE(i < current)) {
+        "done"
+      }
       tags$li(
         class = paste("level-step", state),
-        tags$span(class = "level-number", i),
-        tags$span(steps[[i + 1L]])
+        tags$span(class = "level-number", i - 1L + first),
+        tags$span(steps[[i]])
       )
     })
   )
+}
+
+# Coverage levels 0 to 3 of a check.
+level_ladder <- function(level) {
+  ladder(unlist(txt("levels")), level + 1L, first = 0L)
+}
+
+# The three verdicts as steps, from the APA numbers alone to no summary.
+verdict_ladder <- function(verdict) {
+  catalogue <- verdict_catalogue()
+  steps <- vapply(catalogue, \(v) v$title, character(1))
+  ladder(steps, match(verdict, names(catalogue)), cumulative = FALSE)
 }
 
 verdict_banner <- function(icon_name, title, meaning, class = "info",
