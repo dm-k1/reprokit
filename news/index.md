@@ -264,6 +264,15 @@ may change.
   ladder: the APA numbers suffice, the APA numbers plus a few more
   suffice, or no summary suffices.
 
+- In the app, the Check form’s “Other numbers” rows are replaced by a
+  “Complementary statistics” block for each test: labelled boxes, with a
+  note, for the numbers beyond the APA set that the check can use (for a
+  paired t-test, r; for a regression, the standardized betas). The list
+  comes from the new exported
+  [`complementary_stats()`](https://dm-k1.github.io/reprokit/reference/complementary_stats.md),
+  which also gives the extras the appendix offers (`use = "appendix"`);
+  the app no longer sends a quantity the test does not take.
+
 ### Coverage
 
 - Independent-samples t-test (Student and Welch), paired-samples t-test,
