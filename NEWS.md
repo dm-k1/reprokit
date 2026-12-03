@@ -162,6 +162,11 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
   moved from the share form to the practice cards.
 * In the app, the sums of squares menu for a factorial ANOVA starts at type III, labelled as
   reprokit's default, with no "not declared" option.
+* In the app, every one of the twelve tests has one practice dataset (fictional psychology
+  studies, at least 20 per group or cell). Picking one presets its test and columns.
+* In the app, a CSV file now works for simple regression, multiple regression and
+  moderation: the app fits the linear model from the chosen columns and gives it to
+  `sufficient_stats()`, as the saved-model route does.
 
 ## Coverage
 
