@@ -233,13 +233,35 @@
 <span><span class="co">#&gt; Variants that fit: two-sided</span></span>
 <span><span class="co">#&gt; Tests that fit: Welch's t</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  quantity   reported   status                checked_against</span></span>
-<span><span class="co">#&gt;         n     10, 10 coherent df_from_n; t_from_descriptives</span></span>
-<span><span class="co">#&gt;         m 0.75, 2.33 coherent            t_from_descriptives</span></span>
-<span><span class="co">#&gt;        sd 1.79, 2.00 coherent df_from_n; t_from_descriptives</span></span>
-<span><span class="co">#&gt;         t      -1.86 verified  t_from_descriptives; p_from_t</span></span>
-<span><span class="co">#&gt;        df       17.8 verified            df_from_n; p_from_t</span></span>
-<span><span class="co">#&gt;         p       .079 coherent                       p_from_t</span></span></code></pre></div>
+<span><span class="co">#&gt;  quantity   reported   status from descriptives against results</span></span>
+<span><span class="co">#&gt;         n     10, 10 coherent             holds               -</span></span>
+<span><span class="co">#&gt;         m 0.75, 2.33 coherent             holds               -</span></span>
+<span><span class="co">#&gt;        sd 1.79, 2.00 coherent             holds               -</span></span>
+<span><span class="co">#&gt;         t      -1.86 verified             holds           holds</span></span>
+<span><span class="co">#&gt;        df       17.8 verified             holds           holds</span></span>
+<span><span class="co">#&gt;         p       .079 verified             holds           holds</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  quantity</span></span>
+<span><span class="co">#&gt;         n</span></span>
+<span><span class="co">#&gt;         m</span></span>
+<span><span class="co">#&gt;        sd</span></span>
+<span><span class="co">#&gt;         t</span></span>
+<span><span class="co">#&gt;        df</span></span>
+<span><span class="co">#&gt;         p</span></span>
+<span><span class="co">#&gt;                                                           descriptives_against</span></span>
+<span><span class="co">#&gt;  df_from_n; t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n)</span></span>
+<span><span class="co">#&gt;             t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n)</span></span>
+<span><span class="co">#&gt;  df_from_n; t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n)</span></span>
+<span><span class="co">#&gt;                                                            t_from_descriptives</span></span>
+<span><span class="co">#&gt;                                                                      df_from_n</span></span>
+<span><span class="co">#&gt;                                  p_from_t (via t_from_descriptives, df_from_n)</span></span>
+<span><span class="co">#&gt;  results_against descriptives_range    results_range</span></span>
+<span><span class="co">#&gt;                -                  -                -</span></span>
+<span><span class="co">#&gt;                -                  -                -</span></span>
+<span><span class="co">#&gt;                -                  -                -</span></span>
+<span><span class="co">#&gt;         p_from_t   -1.879 to -1.844                -</span></span>
+<span><span class="co">#&gt;         p_from_t     17.76 to 17.81                -</span></span>
+<span><span class="co">#&gt;         p_from_t   0.0768 to 0.0818 0.0787 to 0.0803</span></span></code></pre></div>
 <p>Reading the check output:</p>
 <table class="table">
 <colgroup>
@@ -260,16 +282,22 @@
 <td>How much could be checked: 0 nothing; 1 statistic, df and p against each other; 2 the statistic recomputed from the descriptives; 3 the whole sufficient set is reported.</td>
 </tr>
 <tr>
+<td>
+<code>descriptives</code>, <code>results</code>
+</td>
+<td>The two checks per number: recomputed from the descriptives (n, M, SD, r) alone, and against the other reported results. Each is <code>holds</code>, <code>fails</code>, <code>not reproducible</code>, <code>unconfirmed</code> or <code>NA</code>; the <code>*_against</code> and <code>*_range</code> columns say with what, and which values the others allow.</td>
+</tr>
+<tr>
 <td><code>verified</code></td>
-<td>An output (t, df) was recomputed from more basic numbers and matches.</td>
+<td>The check from the descriptives holds for a number it recomputes (t, df, p).</td>
 </tr>
 <tr>
 <td><code>coherent</code></td>
-<td>The number fits the others, but only as an input to a check, or through numbers derived from other numbers.</td>
+<td>A check holds, but the number is only an input to it, or it fits the other results without being recomputed from the descriptives.</td>
 </tr>
 <tr>
 <td><code>inconsistent</code></td>
-<td>The number is in a relation that fails under every variant, or in relations no single analysis choice satisfies together.</td>
+<td>Either check fails, under every variant or under every joint choice of the analysis.</td>
 </tr>
 <tr>
 <td><code>not checkable</code></td>
@@ -292,11 +320,22 @@
 <span><span class="co">#&gt; Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).</span></span>
 <span><span class="co">#&gt; Variants that fit: none</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  quantity reported       status     checked_against</span></span>
-<span><span class="co">#&gt;         n       20     coherent           df_from_n</span></span>
-<span><span class="co">#&gt;         t     2.85 inconsistent            p_from_t</span></span>
-<span><span class="co">#&gt;        df       19 inconsistent df_from_n; p_from_t</span></span>
-<span><span class="co">#&gt;         p     .050 inconsistent            p_from_t</span></span>
+<span><span class="co">#&gt;  quantity reported       status from descriptives against results</span></span>
+<span><span class="co">#&gt;         n       20     coherent             holds               -</span></span>
+<span><span class="co">#&gt;         t     2.85 inconsistent       unconfirmed           fails</span></span>
+<span><span class="co">#&gt;        df       19 inconsistent             holds           fails</span></span>
+<span><span class="co">#&gt;         p     .050 inconsistent       unconfirmed           fails</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  quantity                 descriptives_against results_against</span></span>
+<span><span class="co">#&gt;         n                            df_from_n               -</span></span>
+<span><span class="co">#&gt;         t t_from_descriptives (needs m, sd, r)        p_from_t</span></span>
+<span><span class="co">#&gt;        df                            df_from_n        p_from_t</span></span>
+<span><span class="co">#&gt;         p            p_from_t (needs m, sd, r)        p_from_t</span></span>
+<span><span class="co">#&gt;  descriptives_range    results_range</span></span>
+<span><span class="co">#&gt;                   -                -</span></span>
+<span><span class="co">#&gt;                   -                -</span></span>
+<span><span class="co">#&gt;            19 to 19                -</span></span>
+<span><span class="co">#&gt;                   - 0.0101 to 0.0104</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; An inconsistency shows the numbers cannot all be correct as reported, not which one is wrong or why.</span></span>
 <span><span class="co">#&gt; Also report m, sd and r (together, to level 3) to make this fully checkable.</span></span></code></pre></div>
@@ -527,15 +566,43 @@
 <span><span class="co">#&gt; Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).</span></span>
 <span><span class="co">#&gt; Effect-size conventions that fit: eta squared</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  quantity         reported   status                             checked_against</span></span>
-<span><span class="co">#&gt;         n       10, 10, 10 coherent df1_from_n; df2_from_n; f_from_descriptives</span></span>
-<span><span class="co">#&gt;         m 5.03, 4.66, 5.53 coherent                         f_from_descriptives</span></span>
-<span><span class="co">#&gt;        sd 0.58, 0.79, 0.44 coherent                         f_from_descriptives</span></span>
-<span><span class="co">#&gt;         f             4.85 verified  f_from_descriptives; p_from_f; eta2_from_f</span></span>
-<span><span class="co">#&gt;       df1                2 verified           df1_from_n; p_from_f; eta2_from_f</span></span>
-<span><span class="co">#&gt;       df2               27 verified           df2_from_n; p_from_f; eta2_from_f</span></span>
-<span><span class="co">#&gt;      eta2             0.26 coherent                                 eta2_from_f</span></span>
-<span><span class="co">#&gt;         p             .016 coherent                                    p_from_f</span></span></code></pre></div>
+<span><span class="co">#&gt;  quantity         reported   status from descriptives against results</span></span>
+<span><span class="co">#&gt;         n       10, 10, 10 coherent             holds               -</span></span>
+<span><span class="co">#&gt;         m 5.03, 4.66, 5.53 coherent             holds               -</span></span>
+<span><span class="co">#&gt;        sd 0.58, 0.79, 0.44 coherent             holds               -</span></span>
+<span><span class="co">#&gt;         f             4.85 verified             holds           holds</span></span>
+<span><span class="co">#&gt;       df1                2 verified             holds           holds</span></span>
+<span><span class="co">#&gt;       df2               27 verified             holds           holds</span></span>
+<span><span class="co">#&gt;      eta2             0.26 verified             holds           holds</span></span>
+<span><span class="co">#&gt;         p             .016 verified             holds           holds</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  quantity</span></span>
+<span><span class="co">#&gt;         n</span></span>
+<span><span class="co">#&gt;         m</span></span>
+<span><span class="co">#&gt;        sd</span></span>
+<span><span class="co">#&gt;         f</span></span>
+<span><span class="co">#&gt;       df1</span></span>
+<span><span class="co">#&gt;       df2</span></span>
+<span><span class="co">#&gt;      eta2</span></span>
+<span><span class="co">#&gt;         p</span></span>
+<span><span class="co">#&gt;                                                                                                                                                    descriptives_against</span></span>
+<span><span class="co">#&gt;  df1_from_n; df2_from_n; f_from_descriptives; p_from_f (via f_from_descriptives, df1_from_n, df2_from_n); eta2_from_f (via f_from_descriptives, df1_from_n, df2_from_n)</span></span>
+<span><span class="co">#&gt;                          f_from_descriptives; p_from_f (via f_from_descriptives, df1_from_n, df2_from_n); eta2_from_f (via f_from_descriptives, df1_from_n, df2_from_n)</span></span>
+<span><span class="co">#&gt;                          f_from_descriptives; p_from_f (via f_from_descriptives, df1_from_n, df2_from_n); eta2_from_f (via f_from_descriptives, df1_from_n, df2_from_n)</span></span>
+<span><span class="co">#&gt;                                                                                                                                                     f_from_descriptives</span></span>
+<span><span class="co">#&gt;                                                                                                                                                              df1_from_n</span></span>
+<span><span class="co">#&gt;                                                                                                                                                              df2_from_n</span></span>
+<span><span class="co">#&gt;                                                                                                           eta2_from_f (via f_from_descriptives, df1_from_n, df2_from_n)</span></span>
+<span><span class="co">#&gt;                                                                                                              p_from_f (via f_from_descriptives, df1_from_n, df2_from_n)</span></span>
+<span><span class="co">#&gt;        results_against descriptives_range    results_range</span></span>
+<span><span class="co">#&gt;                      -                  -                -</span></span>
+<span><span class="co">#&gt;                      -                  -                -</span></span>
+<span><span class="co">#&gt;                      -                  -                -</span></span>
+<span><span class="co">#&gt;  p_from_f; eta2_from_f     4.762 to 5.156                -</span></span>
+<span><span class="co">#&gt;  p_from_f; eta2_from_f             2 to 2                -</span></span>
+<span><span class="co">#&gt;  p_from_f; eta2_from_f           27 to 27                -</span></span>
+<span><span class="co">#&gt;            eta2_from_f     0.260 to 0.277   0.264 to 0.265</span></span>
+<span><span class="co">#&gt;               p_from_f   0.0126 to 0.0170 0.0158 to 0.0160</span></span></code></pre></div>
 <p>A two-factor between-subjects ANOVA is checked with <code>check_reported("factorial", ...)</code>, one effect at a time: pass the cell n, M and SD as a x b matrices (rows are the levels of A, columns the levels of B) and name the <code>effect</code> (<code>"A"</code>, <code>"B"</code> or <code>"AB"</code>). In an unbalanced design the sums of squares type (III, II or I) is a choice the report must settle; the output lists the types that fit. Partial eta squared and partial omega squared are conventions.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cells</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"10"</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
@@ -546,24 +613,43 @@
 <span><span class="co">#&gt; Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).</span></span>
 <span><span class="co">#&gt; Effect-size conventions that fit: partial eta squared</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  quantity               reported   status</span></span>
-<span><span class="co">#&gt;         n         10, 10, 10, 10 coherent</span></span>
-<span><span class="co">#&gt;         m 4.10, 5.20, 4.80, 7.40 coherent</span></span>
-<span><span class="co">#&gt;        sd 1.50, 1.50, 1.50, 1.50 coherent</span></span>
-<span><span class="co">#&gt;         f                  15.21 verified</span></span>
-<span><span class="co">#&gt;       df1                      1 coherent</span></span>
-<span><span class="co">#&gt;       df2                     36 verified</span></span>
-<span><span class="co">#&gt;         p                 &lt; .001 verified</span></span>
-<span><span class="co">#&gt;      eta2                    .30 coherent</span></span>
-<span><span class="co">#&gt;                                            checked_against</span></span>
-<span><span class="co">#&gt;       df2_from_n; f_from_descriptives; p_from_descriptives</span></span>
-<span><span class="co">#&gt;                   f_from_descriptives; p_from_descriptives</span></span>
-<span><span class="co">#&gt;                   f_from_descriptives; p_from_descriptives</span></span>
-<span><span class="co">#&gt;  df1_from_dims; f_from_descriptives; p_from_f; eta2_from_f</span></span>
-<span><span class="co">#&gt;                       df1_from_dims; p_from_f; eta2_from_f</span></span>
-<span><span class="co">#&gt;                          df2_from_n; p_from_f; eta2_from_f</span></span>
-<span><span class="co">#&gt;                              p_from_descriptives; p_from_f</span></span>
-<span><span class="co">#&gt;                                                eta2_from_f</span></span>
+<span><span class="co">#&gt;  quantity               reported   status from descriptives against results</span></span>
+<span><span class="co">#&gt;         n         10, 10, 10, 10 coherent             holds               -</span></span>
+<span><span class="co">#&gt;         m 4.10, 5.20, 4.80, 7.40 coherent             holds               -</span></span>
+<span><span class="co">#&gt;        sd 1.50, 1.50, 1.50, 1.50 coherent             holds               -</span></span>
+<span><span class="co">#&gt;         f                  15.21 verified             holds           holds</span></span>
+<span><span class="co">#&gt;       df1                      1 verified             holds           holds</span></span>
+<span><span class="co">#&gt;       df2                     36 verified             holds           holds</span></span>
+<span><span class="co">#&gt;         p                 &lt; .001 verified             holds           holds</span></span>
+<span><span class="co">#&gt;      eta2                    .30 verified             holds           holds</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  quantity</span></span>
+<span><span class="co">#&gt;         n</span></span>
+<span><span class="co">#&gt;         m</span></span>
+<span><span class="co">#&gt;        sd</span></span>
+<span><span class="co">#&gt;         f</span></span>
+<span><span class="co">#&gt;       df1</span></span>
+<span><span class="co">#&gt;       df2</span></span>
+<span><span class="co">#&gt;         p</span></span>
+<span><span class="co">#&gt;      eta2</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                                                            descriptives_against</span></span>
+<span><span class="co">#&gt;  df2_from_n; f_from_descriptives; p_from_descriptives; df1_from_dims (via f_from_descriptives); p_from_f (via f_from_descriptives, df1_from_dims, df2_from_n); eta2_from_f (via f_from_descriptives, df1_from_dims, df2_from_n)</span></span>
+<span><span class="co">#&gt;              f_from_descriptives; p_from_descriptives; df1_from_dims (via f_from_descriptives); p_from_f (via f_from_descriptives, df1_from_dims, df2_from_n); eta2_from_f (via f_from_descriptives, df1_from_dims, df2_from_n)</span></span>
+<span><span class="co">#&gt;              f_from_descriptives; p_from_descriptives; df1_from_dims (via f_from_descriptives); p_from_f (via f_from_descriptives, df1_from_dims, df2_from_n); eta2_from_f (via f_from_descriptives, df1_from_dims, df2_from_n)</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                                                             f_from_descriptives</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                                         df1_from_dims (via f_from_descriptives)</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                                                                      df2_from_n</span></span>
+<span><span class="co">#&gt;                                                                                                                                              p_from_descriptives; p_from_f (via f_from_descriptives, df1_from_dims, df2_from_n)</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                eta2_from_f (via f_from_descriptives, df1_from_dims, df2_from_n)</span></span>
+<span><span class="co">#&gt;                       results_against descriptives_range    results_range</span></span>
+<span><span class="co">#&gt;                                     -                  -                -</span></span>
+<span><span class="co">#&gt;                                     -                  -                -</span></span>
+<span><span class="co">#&gt;                                     -                  -                -</span></span>
+<span><span class="co">#&gt;  df1_from_dims; p_from_f; eta2_from_f   14.947 to 15.480                -</span></span>
+<span><span class="co">#&gt;  df1_from_dims; p_from_f; eta2_from_f             1 to 1           1 to 1</span></span>
+<span><span class="co">#&gt;                 p_from_f; eta2_from_f           36 to 36                -</span></span>
+<span><span class="co">#&gt;                              p_from_f   0.0003 to 0.0005 0.0004 to 0.0005</span></span>
+<span><span class="co">#&gt;                           eta2_from_f     0.293 to 0.301   0.296 to 0.298</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Note: Effect checked: A (the factor in the rows of the cell matrices).</span></span></code></pre></div>
 <p>A chi-squared test is checked with <code>check_reported("chisq", ...)</code> (<code>"gof"</code> for goodness of fit): pass the table as a matrix (a vector for goodness of fit) and the reported numbers. Yates’ correction is a variant, Cramer’s V a convention.</p>
@@ -575,12 +661,37 @@
 <span><span class="co">#&gt; Tests that fit: Yates' continuity correction</span></span>
 <span><span class="co">#&gt; Effect-size conventions that fit: none</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  quantity       reported   status                              checked_against</span></span>
-<span><span class="co">#&gt;         n 30, 10, 20, 40 coherent chisq_from_table; p_from_table; v_from_table</span></span>
-<span><span class="co">#&gt;     chisq          15.04 verified chisq_from_table; df_from_dims; p_from_chisq</span></span>
-<span><span class="co">#&gt;        df              1 coherent                   df_from_dims; p_from_chisq</span></span>
-<span><span class="co">#&gt;         p          .0001 verified                   p_from_table; p_from_chisq</span></span>
-<span><span class="co">#&gt;         v            .41 verified                                 v_from_table</span></span></code></pre></div>
+<span><span class="co">#&gt;  quantity       reported   status from descriptives  against results</span></span>
+<span><span class="co">#&gt;         n 30, 10, 20, 40 coherent             holds                -</span></span>
+<span><span class="co">#&gt;     chisq          15.04 verified             holds            holds</span></span>
+<span><span class="co">#&gt;        df              1 verified             holds            holds</span></span>
+<span><span class="co">#&gt;         p          .0001 verified             holds            holds</span></span>
+<span><span class="co">#&gt;         v            .41 verified             holds not reproducible</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  quantity</span></span>
+<span><span class="co">#&gt;         n</span></span>
+<span><span class="co">#&gt;     chisq</span></span>
+<span><span class="co">#&gt;        df</span></span>
+<span><span class="co">#&gt;         p</span></span>
+<span><span class="co">#&gt;         v</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                       descriptives_against</span></span>
+<span><span class="co">#&gt;  chisq_from_table; df_from_dims (via chisq_from_table); p_from_table; p_from_chisq (via chisq_from_table, df_from_dims); v_from_table; v_from_chisq (via chisq_from_table, n_total_from_n)</span></span>
+<span><span class="co">#&gt;                                                                                                                                                                           chisq_from_table</span></span>
+<span><span class="co">#&gt;                                                                                                                                                        df_from_dims (via chisq_from_table)</span></span>
+<span><span class="co">#&gt;                                                                                                                            p_from_table; p_from_chisq (via chisq_from_table, df_from_dims)</span></span>
+<span><span class="co">#&gt;                                                                                                                          v_from_table; v_from_chisq (via chisq_from_table, n_total_from_n)</span></span>
+<span><span class="co">#&gt;                                   results_against descriptives_range</span></span>
+<span><span class="co">#&gt;                                                 -                  -</span></span>
+<span><span class="co">#&gt;                        df_from_dims; p_from_chisq   15.041 to 15.042</span></span>
+<span><span class="co">#&gt;                        df_from_dims; p_from_chisq             1 to 1</span></span>
+<span><span class="co">#&gt;                                      p_from_chisq 0.00010 to 0.00011</span></span>
+<span><span class="co">#&gt;  no convention tried reproduces it (v_from_chisq)     0.408 to 0.409</span></span>
+<span><span class="co">#&gt;       results_range</span></span>
+<span><span class="co">#&gt;                   -</span></span>
+<span><span class="co">#&gt;                   -</span></span>
+<span><span class="co">#&gt;              1 to 1</span></span>
+<span><span class="co">#&gt;  0.00010 to 0.00011</span></span>
+<span><span class="co">#&gt;                   -</span></span></code></pre></div>
 <p>A regression is checked with <code>check_reported("lm", ...)</code>, with one named value per term; use <code>"lm_simple"</code> or <code>"lm_moderation"</code> for those rows. Simple mediation is checked with <code>check_reported("mediation", ...)</code>, which checks the paths a, b, c and c’ and the indirect effect against the product of the a and b rounding intervals. It says “not coherent” if they cannot co-occur (a bootstrap mean can differ a little); the indirect effect’s interval is not checkable.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"lm"</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="st">"-3.19"</span>, hp <span class="op">=</span> <span class="st">"-0.04"</span><span class="op">)</span>, se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="st">"0.64"</span>, hp <span class="op">=</span> <span class="st">"0.01"</span><span class="op">)</span>,</span>
@@ -588,14 +699,29 @@
 <span><span class="co">#&gt; The analysis is consistent with the reported statistics.</span></span>
 <span><span class="co">#&gt; Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  quantity reported        status checked_against</span></span>
-<span><span class="co">#&gt;      b:wt    -3.19      coherent  t_from_b_se:wt</span></span>
-<span><span class="co">#&gt;      b:hp    -0.04      coherent  t_from_b_se:hp</span></span>
-<span><span class="co">#&gt;     se:wt     0.64      coherent  t_from_b_se:wt</span></span>
-<span><span class="co">#&gt;     se:hp     0.01      coherent  t_from_b_se:hp</span></span>
-<span><span class="co">#&gt;      t:wt    -5.00      coherent  t_from_b_se:wt</span></span>
-<span><span class="co">#&gt;      t:hp    -3.67      coherent  t_from_b_se:hp</span></span>
-<span><span class="co">#&gt;       df2       29 not checkable               -</span></span>
+<span><span class="co">#&gt;  quantity reported        status from descriptives against results</span></span>
+<span><span class="co">#&gt;      b:wt    -3.19      coherent                 -           holds</span></span>
+<span><span class="co">#&gt;      b:hp    -0.04      coherent                 -           holds</span></span>
+<span><span class="co">#&gt;     se:wt     0.64      coherent                 -           holds</span></span>
+<span><span class="co">#&gt;     se:hp     0.01      coherent                 -           holds</span></span>
+<span><span class="co">#&gt;      t:wt    -5.00      coherent                 -           holds</span></span>
+<span><span class="co">#&gt;      t:hp    -3.67      coherent                 -           holds</span></span>
+<span><span class="co">#&gt;       df2       29 not checkable                 -               -</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  quantity descriptives_against results_against descriptives_range</span></span>
+<span><span class="co">#&gt;      b:wt                    -  t_from_b_se:wt                  -</span></span>
+<span><span class="co">#&gt;      b:hp                    -  t_from_b_se:hp                  -</span></span>
+<span><span class="co">#&gt;     se:wt                    -  t_from_b_se:wt                  -</span></span>
+<span><span class="co">#&gt;     se:hp                    -  t_from_b_se:hp                  -</span></span>
+<span><span class="co">#&gt;      t:wt                    -  t_from_b_se:wt                  -</span></span>
+<span><span class="co">#&gt;      t:hp                    -  t_from_b_se:hp                  -</span></span>
+<span><span class="co">#&gt;     results_range</span></span>
+<span><span class="co">#&gt;                 -</span></span>
+<span><span class="co">#&gt;                 -</span></span>
+<span><span class="co">#&gt;                 -</span></span>
+<span><span class="co">#&gt;                 -</span></span>
+<span><span class="co">#&gt;  -5.032 to -4.937</span></span>
+<span><span class="co">#&gt;  -9.000 to -2.333</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Derived from the reported numbers: n = 32 (from df2).</span></span>
 <span><span class="co">#&gt; Also report m, sd and r_all (together, to level 3) to make this fully checkable.</span></span></code></pre></div>

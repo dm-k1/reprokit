@@ -175,8 +175,21 @@ number of coefficients reported (a paper may leave some out). A plain number.</p
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>reprokit_check</code> object: <code>$numbers</code> (status of each reported
-number), <code>$level</code> (coverage, 0 to 3), <code>$missing</code> (what would raise the
+    <p>A <code>reprokit_check</code> object: <code>$numbers</code> (a data frame with one row per
+reported number: <code>quantity</code>; <code>reported</code>, as given; <code>status</code>, one of
+<code>"inconsistent"</code> (either check fails), <code>"verified"</code> (it holds against the
+descriptives: it is recomputed from <code>n</code>, <code>m</code>, <code>sd</code> or <code>r</code>), <code>"coherent"</code> (it
+holds only against the other reported results, or as an input of a relation that
+holds), <code>"not reproducible"</code>, <code>"unconfirmed"</code> (it would be checked, but a
+number it needs was not reported) or <code>"not checkable"</code>; <code>checked_against</code>, the
+relations of both checks joined with "; "; and, for each of the two checks,
+<code>descriptives</code> and <code>results</code>, the outcome (<code>"holds"</code>, <code>"fails"</code>,
+<code>"not reproducible"</code>, <code>"unconfirmed"</code> or <code>NA</code>), <code>descriptives_against</code> and
+<code>results_against</code>, the relations it was checked against joined with "; " (a
+relation that runs through derived numbers reads <code>"p_from_t (via t_from_descriptives)"</code>; an unconfirmed check names what it lacks, <code>"t_from_descriptives (needs r)"</code>), and <code>descriptives_range</code> and <code>results_range</code>, the range the check
+derives for the number as <code>"lower to upper"</code>, taken over the variants that fit
+when it holds and over all the variants of the failing relations when it fails,
+otherwise <code>NA</code>), <code>$level</code> (coverage, 0 to 3), <code>$missing</code> (what would raise the
 level, and the range implied for it: one row per number that raises the level
 on its own, and, when none does, one row with <code>together = TRUE</code> whose
 <code>quantity</code> lists the smallest set that raises it jointly, such as <code>"m, sd, r"</code>),
@@ -184,8 +197,9 @@ on its own, and, when none does, one row with <code>together = TRUE</code> whose
 frame per kind of variant the handler has, each of the variants tried and
 whether they fit: <code>tail</code>, <code>level</code>, <code>test</code> (Student or Welch) and
 <code>convention</code> (how an effect size was computed)), <code>$relations</code> (one row per
-relation and variant; <code>$variant</code> and <code>$kind</code> join the values and kinds of a
-relation that varies over several with "+", and there is one column per
+relation and variant, with its <code>layer</code>, <code>"descriptives"</code> or <code>"results"</code>, and the
+<code>chain</code> of relations that derived its inputs; <code>$variant</code> and <code>$kind</code> join the values
+and kinds of a relation that varies over several with "+", and there is one column per
 kind, <code>tail</code>, <code>level</code>, <code>test</code>, <code>convention</code>, holding the row's value or
 <code>NA</code>), <code>$implied</code>,
 <code>$implied_inputs</code> (numbers derived from reported ones, such as <code>n</code> from <code>df</code>)
@@ -210,6 +224,28 @@ handlers where that is exact (a correlation, a paired or one-sample t): it
 is used by the other relations, shown as <code>$implied_inputs</code>, and counts for
 the coverage level, but <code>df</code> is never checked against it.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Every reported number gets two checks, shown separately.</p><ul><li><p><strong>From the descriptives.</strong> The number is recomputed from the reported
+descriptives alone: <code>n</code>, <code>m</code>, <code>sd</code>, <code>r</code> and the sample sizes, per group or cell
+where there are several. The recomputation can run through intermediate numbers
+(p from the t and df that <code>n</code>, <code>m</code> and <code>sd</code> give), and those are always the values
+the descriptives give, never the t or df the paper reports. A reported number that
+is not a descriptive is never an input here.</p></li>
+<li><p><strong>Against the other reported results.</strong> The number is compared with the other
+reported results through the relations that take at least one of them as an input:
+p from the reported t and df, d from the reported t and n, F from the reported R
+squared, t from b and its standard error, an indirect effect from a times b.</p></li>
+</ul><p>Which check a relation belongs to follows from its inputs; nothing is declared per
+test. Each check is <code>"holds"</code>, <code>"fails"</code>, <code>"not reproducible"</code> (a convention such as
+the one behind a Cohen's d does not reproduce the number, which is a remark and not
+an accusation), <code>"unconfirmed"</code> (it would apply, but a number it needs was not
+reported) or <code>NA</code> (no relation reaches the number). A number that holds against the
+descriptives is <code>"verified"</code>: recomputed from more basic numbers. One that holds only
+against the other results is <code>"coherent"</code>: the reported numbers agree with each
+other, but nothing recomputes it from the descriptives. If either check fails the
+number is <code>"inconsistent"</code>.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -218,16 +254,22 @@ the coverage level, but <code>df</code> is never checked against it.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Variants that fit: two-sided</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity reported   status</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         n       20 coherent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         t     2.85 coherent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        df       19 verified</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         p     .010 coherent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                 checked_against</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                       df_from_n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  p_from_t; t_from_descriptives would verify it (needs m, sd, r)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                             df_from_n; p_from_t</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                        p_from_t</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity reported   status from descriptives against results</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         n       20 coherent             holds               -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         t     2.85 coherent       unconfirmed           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        df       19 verified             holds           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         p     .010 coherent       unconfirmed           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity                 descriptives_against results_against</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         n                            df_from_n               -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         t t_from_descriptives (needs m, sd, r)        p_from_t</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        df                            df_from_n        p_from_t</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         p            p_from_t (needs m, sd, r)        p_from_t</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  descriptives_range    results_range</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            19 to 19                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   - 0.0101 to 0.0104</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Also report m, sd and r (together, to level 3) to make this fully checkable.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A 2 x 2 table: Yates' correction is a variant, V is a convention</span></span></span>
@@ -238,12 +280,37 @@ the coverage level, but <code>df</code> is never checked against it.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Tests that fit: Yates' continuity correction</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Effect-size conventions that fit: none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity       reported   status                              checked_against</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         n 30, 10, 20, 40 coherent chisq_from_table; p_from_table; v_from_table</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     chisq          15.04 verified chisq_from_table; df_from_dims; p_from_chisq</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        df              1 coherent                   df_from_dims; p_from_chisq</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         p          .0001 verified                   p_from_table; p_from_chisq</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         v            .41 verified                                 v_from_table</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity       reported   status from descriptives  against results</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         n 30, 10, 20, 40 coherent             holds                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     chisq          15.04 verified             holds            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        df              1 verified             holds            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         p          .0001 verified             holds            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         v            .41 verified             holds not reproducible</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     chisq</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        df</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         v</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                       descriptives_against</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  chisq_from_table; df_from_dims (via chisq_from_table); p_from_table; p_from_chisq (via chisq_from_table, df_from_dims); v_from_table; v_from_chisq (via chisq_from_table, n_total_from_n)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                           chisq_from_table</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                        df_from_dims (via chisq_from_table)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                            p_from_table; p_from_chisq (via chisq_from_table, df_from_dims)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                          v_from_table; v_from_chisq (via chisq_from_table, n_total_from_n)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                   results_against descriptives_range</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                 -                  -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                        df_from_dims; p_from_chisq   15.041 to 15.042</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                        df_from_dims; p_from_chisq             1 to 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                      p_from_chisq 0.00010 to 0.00011</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  no convention tried reproduces it (v_from_chisq)     0.408 to 0.409</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       results_range</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              1 to 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.00010 to 0.00011</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A regression reports a number per coefficient: name them.</span></span></span>
 <span class="r-in"><span><span class="co"># A simple mediation (mpg ~ wt through hp): the paths, and the indirect effect</span></span></span>
@@ -256,21 +323,50 @@ the coverage level, but <code>df</code> is never checked against it.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The analysis is consistent with the reported statistics.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    quantity reported        status                 checked_against</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         b:a    46.16      coherent t_from_b_se:a; indirect_from_ab</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         b:b    -0.03      coherent t_from_b_se:b; indirect_from_ab</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         b:c    -5.34      coherent                   t_from_b_se:c</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   b:c_prime    -3.88      coherent             t_from_b_se:c_prime</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        se:a     9.63      coherent                   t_from_b_se:a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        se:b     0.01      coherent                   t_from_b_se:b</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        se:c     0.56      coherent                   t_from_b_se:c</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se:c_prime     0.63      coherent             t_from_b_se:c_prime</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         t:a     4.80      coherent                   t_from_b_se:a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         t:b    -3.52      coherent                   t_from_b_se:b</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         t:c    -9.56      coherent                   t_from_b_se:c</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   t:c_prime    -6.13      coherent             t_from_b_se:c_prime</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           n       32 not checkable                               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    indirect    -1.46      coherent                indirect_from_ab</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    quantity reported        status from descriptives against results</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         b:a    46.16      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         b:b    -0.03      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         b:c    -5.34      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   b:c_prime    -3.88      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        se:a     9.63      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        se:b     0.01      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        se:c     0.56      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se:c_prime     0.63      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         t:a     4.80      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         t:b    -3.52      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         t:c    -9.56      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   t:c_prime    -6.13      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           n       32 not checkable                 -               -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    indirect    -1.46      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    quantity descriptives_against                 results_against</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         b:a                    - t_from_b_se:a; indirect_from_ab</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         b:b                    - t_from_b_se:b; indirect_from_ab</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         b:c                    -                   t_from_b_se:c</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   b:c_prime                    -             t_from_b_se:c_prime</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        se:a                    -                   t_from_b_se:a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        se:b                    -                   t_from_b_se:b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        se:c                    -                   t_from_b_se:c</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se:c_prime                    -             t_from_b_se:c_prime</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         t:a                    -                   t_from_b_se:a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         t:b                    -                   t_from_b_se:b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         t:c                    -                   t_from_b_se:c</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   t:c_prime                    -             t_from_b_se:c_prime</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    indirect                    -                indirect_from_ab</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  descriptives_range    results_range</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -   4.790 to 4.797</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   - -7.000 to -1.666</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   - -9.631 to -9.442</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   - -6.216 to -6.102</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   - -1.616 to -1.153</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Also report m, sd and r_all (together, to level 3) to make this fully checkable.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A regression reports a number per coefficient: name them.</span></span></span>
@@ -281,20 +377,49 @@ the coverage level, but <code>df</code> is never checked against it.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Effect-size conventions that fit: R²</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity reported   status                                 checked_against</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      b:wt    -3.88 coherent                                  t_from_b_se:wt</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      b:hp    -0.03 coherent                                  t_from_b_se:hp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     se:wt     0.63 coherent                                  t_from_b_se:wt</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     se:hp     0.01 coherent                                  t_from_b_se:hp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      t:wt    -6.13 coherent                     t_from_b_se:wt; p_from_t:wt</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      t:hp    -3.52 coherent                     t_from_b_se:hp; p_from_t:hp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      p:wt   &lt; .001 coherent                                     p_from_t:wt</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      p:hp     .001 coherent                                     p_from_t:hp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        r2      .83 coherent                                       f_from_r2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         f    69.21 coherent                                       f_from_r2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       df1        2 coherent                                       f_from_r2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       df2       29 verified p_from_t:wt; p_from_t:hp; f_from_r2; df2_from_n</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         n       32 coherent                                      df2_from_n</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity reported   status from descriptives against results</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      b:wt    -3.88 coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      b:hp    -0.03 coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     se:wt     0.63 coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     se:hp     0.01 coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      t:wt    -6.13 coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      t:hp    -3.52 coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      p:wt   &lt; .001 coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      p:hp     .001 coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        r2      .83 coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         f    69.21 coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       df1        2 coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       df2       29 verified             holds           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         n       32 coherent             holds               -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity descriptives_against                     results_against</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      b:wt                    -                      t_from_b_se:wt</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      b:hp                    -                      t_from_b_se:hp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     se:wt                    -                      t_from_b_se:wt</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     se:hp                    -                      t_from_b_se:hp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      t:wt                    -         t_from_b_se:wt; p_from_t:wt</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      t:hp                    -         t_from_b_se:hp; p_from_t:hp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      p:wt                    -                         p_from_t:wt</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      p:hp                    -                         p_from_t:hp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        r2                    -                           f_from_r2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         f                    -                           f_from_r2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       df1                    -                           f_from_r2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       df2           df2_from_n p_from_t:wt; p_from_t:hp; f_from_r2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         n           df2_from_n                                   -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  descriptives_range    results_range</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   - -6.216 to -6.102</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   - -7.000 to -1.666</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   - 0.0000 to 0.0001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   - 0.0014 to 0.0015</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   - 68.357 to 73.379</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            29 to 29                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   -                -</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Also report m, sd and r_all (together, to level 3) to make this fully checkable.</span>
 </code></pre></div>
     </div>

@@ -128,6 +128,20 @@ may change.
 
 ### Check: for readers of a paper
 
+- Every reported number gets two checks, shown apart: from the
+  descriptives (recomputed from n, M, SD and r alone, through chains
+  such as p from the t the descriptives give) and against the other
+  reported results. `$numbers` gains `descriptives`,
+  `descriptives_against`, `descriptives_range`, `results`,
+  `results_against` and `results_range`, `$relations` gains `layer` and
+  `chain`, and the app shows the two as columns. A reported result is
+  never an input to the check from the descriptives, so a p that fits
+  the reported t and df but not the descriptives is now inconsistent.
+  `status` combines the two: `inconsistent` if either fails, `verified`
+  if the check from the descriptives holds for a recomputed number,
+  `coherent` if a check holds without that. Statuses that were
+  `verified` through reported results alone are now `coherent`.
+
 - `check_reported(test, ...)` tests whether reported numbers are
   consistent with each other. `test` is one of `"student"`, `"welch"`,
   `"one_sample"`, `"paired"`, `"pearson"`, `"oneway"`, `"factorial"`,
@@ -137,6 +151,7 @@ may change.
   a verdict, a coverage level (0 to 3), a status for each number, the
   analysis variants that fit, and the ranges implied for numbers that
   were not reported. An inconsistency never says which number is wrong.
+
 - Each test accepts the quantities that apply to it. A known name that
   does not apply (`d` for a correlation) is an input error listing the
   names the test takes. The R squared family is cross-checked where it
@@ -146,9 +161,11 @@ may change.
   in a mediation. Student degrees of freedom are checked against the
   group sizes when the test is declared `"student"`, and the hint for a
   missing number no longer lists a relation another one already covers.
+
 - Pearson: r is not reported as “not checkable” when it reaches p only
   through an unreported t (for example
   `check_reported("pearson", r = ".41", df = "28", p = ".024")`).
+
 - Chi-squared: the table of counts (a matrix, or a vector for goodness
   of fit) and the reported chi-squared, df, p, N and Cramer’s V (Cohen’s
   w for goodness of fit). The table shape (`dims`) and the H0
@@ -157,19 +174,24 @@ may change.
   shared by chi-squared and p; V and w are conventions that never make a
   report inconsistent, and a reported phi is compared by absolute value.
   An expected count of 0 is not evaluable.
+
 - Test arguments: `mu`, `dims`, `p0`, `k`, `mediator`, and `effect`
   (`"A"`, `"B"` or `"AB"`) for factorial designs; a handler rejects one
   it does not declare.
+
 - Factorial ANOVA: checked from the cell matrices. The sums of squares
   type (III, II,
+
   1.  is a variant shared by F, p and partial eta squared; a balanced
       design has none. Partial eta squared and partial omega squared are
       conventions. Exact F ranges are used for one-df effects and
       balanced main effects; other effects are checked for coherence
       only.
+
 - One-way ANOVA: a negative omega squared (F \< 1) reported in the
   `eta2` slot is accepted; the `eta2` domain is \[-1, 1\], as for the
   factorial ANOVA.
+
 - Regression (`"lm"`, `"lm_simple"`, `"lm_moderation"`): t = b / SE, p
   from t and the residual df, the CI at 90, 95 or 99 per cent, F from R
   squared with df1 and df2, p from F, and the n implied by df2 = n -
@@ -179,6 +201,7 @@ may change.
   adds R squared = r squared, t squared = F and r = b SD_x / SD_y.
   Adjusted R squared and beta are conventions that never make a report
   inconsistent.
+
 - Mediation: the paths a, b, c and c’ are checked as regression
   coefficients (t from b and SE, p from t and df, with df = n - 2 or n -
   3). A reported CI of a path (`ci_lower`, `ci_upper`, named by path) is
@@ -188,6 +211,7 @@ may change.
   the result says “not coherent” (a bootstrap mean can differ a little
   from the product). The indirect effect’s CI is not checkable, and no
   Sobel-type test is computed.
+
 - [`appendix()`](https://dm-k1.github.io/reprokit/reference/appendix.md)
   for the regression rows asks for the confidence level of the intervals
   and, for the three lm rows, the R squared convention (R squared or

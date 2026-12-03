@@ -443,13 +443,35 @@ check_reported("welch",
 #> Variants that fit: two-sided
 #> Tests that fit: Welch's t
 #> 
-#>  quantity   reported   status                checked_against
-#>         n     10, 10 coherent df_from_n; t_from_descriptives
-#>         m 0.75, 2.33 coherent            t_from_descriptives
-#>        sd 1.79, 2.00 coherent df_from_n; t_from_descriptives
-#>         t      -1.86 verified  t_from_descriptives; p_from_t
-#>        df       17.8 verified            df_from_n; p_from_t
-#>         p       .079 coherent                       p_from_t
+#>  quantity   reported   status from descriptives against results
+#>         n     10, 10 coherent             holds               -
+#>         m 0.75, 2.33 coherent             holds               -
+#>        sd 1.79, 2.00 coherent             holds               -
+#>         t      -1.86 verified             holds           holds
+#>        df       17.8 verified             holds           holds
+#>         p       .079 verified             holds           holds
+#> 
+#>  quantity
+#>         n
+#>         m
+#>        sd
+#>         t
+#>        df
+#>         p
+#>                                                           descriptives_against
+#>  df_from_n; t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n)
+#>             t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n)
+#>  df_from_n; t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n)
+#>                                                            t_from_descriptives
+#>                                                                      df_from_n
+#>                                  p_from_t (via t_from_descriptives, df_from_n)
+#>  results_against descriptives_range    results_range
+#>                -                  -                -
+#>                -                  -                -
+#>                -                  -                -
+#>         p_from_t   -1.879 to -1.844                -
+#>         p_from_t     17.76 to 17.81                -
+#>         p_from_t   0.0768 to 0.0818 0.0787 to 0.0803
 ```
 
 The first argument names the test (see
@@ -470,22 +492,34 @@ reported numbers, such as p from t and df. How to read the output:
   numbers (tails, confidence level, which test, effect-size convention).
   A paper rarely declares all of them, so reprokit tries each and keeps
   those that work. All numbers in one result must share one choice.
-- In the table, each reported number gets a status:
-  - `verified`: it is an output (such as t or df) that was recomputed
-    from more basic numbers (n, means, SDs) and matches.
-  - `coherent`: it fits the others, but only as an input to a check, or
-    through numbers derived from other numbers. For example r, df and p
-    give t, which is compared with p, so r is coherent even though t was
-    not reported.
-  - `inconsistent`: it is involved in a relation that fails under every
-    variant, or in a set of relations that no single choice of test,
-    level and tails satisfies at once.
-  - `unconfirmed`: it belongs to a relation that could not be evaluated
-    because another input is missing; `checked_against` names what is
-    needed.
+- In the table, each reported number gets **two checks**, shown apart:
+  - **from the descriptives**: the number is recomputed from the sample
+    sizes, means, SDs and correlations alone, through the numbers in
+    between (p from the t that the descriptives give, for example). A
+    reported t, df or p is never an input here.
+  - **against the other results**: the number is compared with the other
+    reported results, such as p from the reported t and df.
+
+  Each check reads `holds`, `fails`, `not reproducible` (an effect size
+  that no convention reproduces), `unconfirmed` (an input is missing) or
+  `NA` (no relation of this kind reaches the number). The `*_against`
+  columns name the relations used (a chain reads
+  `p_from_t (via t_from_descriptives)`), and the `*_range` columns give
+  the values the other numbers allow, as “lower to upper”.
+- The overall `status` combines the two checks:
+  - `inconsistent`: either check fails, for every variant or for every
+    joint choice of test, level and tails.
+  - `verified`: the check from the descriptives holds, and an output
+    (such as t, df or p) matches what was recomputed from them.
+  - `coherent`: a check holds, but the number is only an input to it, or
+    it fits the other results without being recomputed from the
+    descriptives. For example r, df and p give t, which is compared with
+    p, so r is coherent even though t was not reported.
   - `not reproducible`: an effect size that no convention reproduces.
     This is a remark, not a conflict, because the convention is rarely
     stated.
+  - `unconfirmed`: a relation could not be evaluated because another
+    input is missing; `checked_against` names what is needed.
   - `not checkable`: no relation of this test reaches the number.
 
 ### An inconsistent set
@@ -497,11 +531,22 @@ check_reported("paired", n = "20", t = "2.85", df = "19", p = ".050")
 #> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).
 #> Variants that fit: none
 #> 
-#>  quantity reported       status     checked_against
-#>         n       20     coherent           df_from_n
-#>         t     2.85 inconsistent            p_from_t
-#>        df       19 inconsistent df_from_n; p_from_t
-#>         p     .050 inconsistent            p_from_t
+#>  quantity reported       status from descriptives against results
+#>         n       20     coherent             holds               -
+#>         t     2.85 inconsistent       unconfirmed           fails
+#>        df       19 inconsistent             holds           fails
+#>         p     .050 inconsistent       unconfirmed           fails
+#> 
+#>  quantity                 descriptives_against results_against
+#>         n                            df_from_n               -
+#>         t t_from_descriptives (needs m, sd, r)        p_from_t
+#>        df                            df_from_n        p_from_t
+#>         p            p_from_t (needs m, sd, r)        p_from_t
+#>  descriptives_range    results_range
+#>                   -                -
+#>                   -                -
+#>            19 to 19                -
+#>                   - 0.0101 to 0.0104
 #> 
 #> An inconsistency shows the numbers cannot all be correct as reported, not which one is wrong or why.
 #> Also report m, sd and r (together, to level 3) to make this fully checkable.
@@ -516,6 +561,22 @@ different analysis. The check cannot tell which; only the authors or the
 raw data can. If the numbers merely cannot be tested, you get a lower
 level or a status such as `unconfirmed`, never an accusation.
 
+### A p that fits t and df, but not the descriptives
+
+The two checks catch different mistakes. Here p matches the reported t
+and df, but the descriptives give a different t, and so a different p.
+
+``` r
+
+x <- check_reported("welch",
+                    n = c("10", "10"), m = c("0.75", "2.33"), sd = c("1.79", "2.00"),
+                    t = "-2.50", df = "17.8", p = ".022")
+x$numbers[x$numbers$quantity == "p",
+          c("status", "descriptives", "descriptives_range", "results")]
+#>         status descriptives descriptives_range results
+#> 6 inconsistent        fails   0.0768 to 0.0818   holds
+```
+
 ### Missing numbers and implied ranges
 
 If a number is left out, but the others constrain it, reprokit gives the
@@ -529,20 +590,28 @@ check_reported("paired", n = "10", m = c("0.75", "2.33"), sd = c("1.79", "2.00")
 #> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).
 #> Variants that fit: two-sided
 #> 
-#>  quantity   reported      status
-#>         n         10    coherent
-#>         m 0.75, 2.33 unconfirmed
-#>        sd 1.79, 2.00 unconfirmed
-#>         t      -4.06    coherent
-#>        df          9    verified
-#>         p       .003    coherent
-#>                                          checked_against
-#>                                                df_from_n
-#>                            t_from_descriptives (needs r)
-#>                            t_from_descriptives (needs r)
-#>  p_from_t; t_from_descriptives would verify it (needs r)
-#>                                      df_from_n; p_from_t
-#>                                                 p_from_t
+#>  quantity   reported      status from descriptives against results
+#>         n         10    coherent             holds               -
+#>         m 0.75, 2.33 unconfirmed       unconfirmed               -
+#>        sd 1.79, 2.00 unconfirmed       unconfirmed               -
+#>         t      -4.06    coherent       unconfirmed           holds
+#>        df          9    verified             holds           holds
+#>         p       .003    coherent       unconfirmed           holds
+#> 
+#>  quantity          descriptives_against results_against descriptives_range
+#>         n                     df_from_n               -                  -
+#>         m t_from_descriptives (needs r)               -                  -
+#>        sd t_from_descriptives (needs r)               -                  -
+#>         t t_from_descriptives (needs r)        p_from_t                  -
+#>        df                     df_from_n        p_from_t             9 to 9
+#>         p            p_from_t (needs r)        p_from_t                  -
+#>     results_range
+#>                 -
+#>                 -
+#>                 -
+#>                 -
+#>                 -
+#>  0.0028 to 0.0029
 #> 
 #> Implied ranges for numbers that were not reported:
 #>   r: 0.7912 to 0.7982
@@ -566,10 +635,19 @@ check_reported("pearson", r = ".41", df = "28", p = ".024")
 #> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
 #> Variants that fit: two-sided
 #> 
-#>  quantity reported   status         checked_against
-#>         r      .41 coherent p_from_t (via t_from_r)
-#>        df       28 coherent p_from_t (via t_from_r)
-#>         p     .024 verified                p_from_t
+#>  quantity reported   status from descriptives against results
+#>         r      .41 coherent                 -           holds
+#>        df       28 coherent                 -           holds
+#>         p     .024 coherent       unconfirmed           holds
+#> 
+#>  quantity descriptives_against         results_against descriptives_range
+#>         r                    - p_from_t (via t_from_r)                  -
+#>        df                    - p_from_t (via t_from_r)                  -
+#>         p   p_from_t (needs n) p_from_t (via t_from_r)                  -
+#>     results_range
+#>                 -
+#>                 -
+#>  0.0225 to 0.0265
 #> 
 #> Derived from the reported numbers: n = 30 (from df).
 ```
@@ -585,13 +663,35 @@ check_reported("one_sample", n = "32", m = "20.09", sd = "6.03",
 #> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
 #> Variants that fit: two-sided
 #> 
-#>  quantity reported   status                checked_against
-#>         n       32 coherent df_from_n; t_from_descriptives
-#>         m    20.09 coherent            t_from_descriptives
-#>        sd     6.03 coherent            t_from_descriptives
-#>         t     0.08 verified  t_from_descriptives; p_from_t
-#>        df       31 verified            df_from_n; p_from_t
-#>         p      .94 coherent                       p_from_t
+#>  quantity reported   status from descriptives against results
+#>         n       32 coherent             holds               -
+#>         m    20.09 coherent             holds               -
+#>        sd     6.03 coherent             holds               -
+#>         t     0.08 verified             holds           holds
+#>        df       31 verified             holds           holds
+#>         p      .94 verified             holds           holds
+#> 
+#>  quantity
+#>         n
+#>         m
+#>        sd
+#>         t
+#>        df
+#>         p
+#>                                                           descriptives_against
+#>  df_from_n; t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n)
+#>             t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n)
+#>             t_from_descriptives; p_from_t (via t_from_descriptives, df_from_n)
+#>                                                            t_from_descriptives
+#>                                                                      df_from_n
+#>                                  p_from_t (via t_from_descriptives, df_from_n)
+#>  results_against descriptives_range  results_range
+#>                -                  -              -
+#>                -                  -              -
+#>                -                  -              -
+#>         p_from_t     0.079 to 0.090              -
+#>         p_from_t           31 to 31              -
+#>         p_from_t     0.929 to 0.938 0.932 to 0.941
 ```
 
 ### Restricting the variants
@@ -609,13 +709,28 @@ check_reported("one_sample", n = "32", m = "20.09", sd = "6.03",
 #> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
 #> Variants that fit: none
 #> 
-#>  quantity reported       status                checked_against
-#>         n       32     coherent df_from_n; t_from_descriptives
-#>         m    20.09     coherent            t_from_descriptives
-#>        sd     6.03     coherent            t_from_descriptives
-#>         t     0.08 inconsistent  t_from_descriptives; p_from_t
-#>        df       31 inconsistent            df_from_n; p_from_t
-#>         p      .94 inconsistent                       p_from_t
+#>  quantity reported       status from descriptives against results
+#>         n       32     coherent             holds               -
+#>         m    20.09     coherent             holds               -
+#>        sd     6.03     coherent             holds               -
+#>         t     0.08 inconsistent             holds           fails
+#>        df       31 inconsistent             holds           fails
+#>         p      .94 inconsistent             fails           fails
+#> 
+#>  quantity                          descriptives_against results_against
+#>         n                df_from_n; t_from_descriptives               -
+#>         m                           t_from_descriptives               -
+#>        sd                           t_from_descriptives               -
+#>         t                           t_from_descriptives        p_from_t
+#>        df                                     df_from_n        p_from_t
+#>         p p_from_t (via t_from_descriptives, df_from_n)        p_from_t
+#>  descriptives_range  results_range
+#>                   -              -
+#>                   -              -
+#>                   -              -
+#>      0.079 to 0.090              -
+#>            31 to 31              -
+#>      0.464 to 0.469 0.466 to 0.471
 #> 
 #> An inconsistency shows the numbers cannot all be correct as reported, not which one is wrong or why.
 ```
@@ -641,15 +756,43 @@ check_reported("oneway", n = c("10", "10", "10"), m = c("5.03", "4.66", "5.53"),
 #> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
 #> Effect-size conventions that fit: eta squared
 #> 
-#>  quantity         reported   status                             checked_against
-#>         n       10, 10, 10 coherent df1_from_n; df2_from_n; f_from_descriptives
-#>         m 5.03, 4.66, 5.53 coherent                         f_from_descriptives
-#>        sd 0.58, 0.79, 0.44 coherent                         f_from_descriptives
-#>         f             4.85 verified  f_from_descriptives; p_from_f; eta2_from_f
-#>       df1                2 verified           df1_from_n; p_from_f; eta2_from_f
-#>       df2               27 verified           df2_from_n; p_from_f; eta2_from_f
-#>      eta2             0.26 coherent                                 eta2_from_f
-#>         p             .016 coherent                                    p_from_f
+#>  quantity         reported   status from descriptives against results
+#>         n       10, 10, 10 coherent             holds               -
+#>         m 5.03, 4.66, 5.53 coherent             holds               -
+#>        sd 0.58, 0.79, 0.44 coherent             holds               -
+#>         f             4.85 verified             holds           holds
+#>       df1                2 verified             holds           holds
+#>       df2               27 verified             holds           holds
+#>      eta2             0.26 verified             holds           holds
+#>         p             .016 verified             holds           holds
+#> 
+#>  quantity
+#>         n
+#>         m
+#>        sd
+#>         f
+#>       df1
+#>       df2
+#>      eta2
+#>         p
+#>                                                                                                                                                    descriptives_against
+#>  df1_from_n; df2_from_n; f_from_descriptives; p_from_f (via f_from_descriptives, df1_from_n, df2_from_n); eta2_from_f (via f_from_descriptives, df1_from_n, df2_from_n)
+#>                          f_from_descriptives; p_from_f (via f_from_descriptives, df1_from_n, df2_from_n); eta2_from_f (via f_from_descriptives, df1_from_n, df2_from_n)
+#>                          f_from_descriptives; p_from_f (via f_from_descriptives, df1_from_n, df2_from_n); eta2_from_f (via f_from_descriptives, df1_from_n, df2_from_n)
+#>                                                                                                                                                     f_from_descriptives
+#>                                                                                                                                                              df1_from_n
+#>                                                                                                                                                              df2_from_n
+#>                                                                                                           eta2_from_f (via f_from_descriptives, df1_from_n, df2_from_n)
+#>                                                                                                              p_from_f (via f_from_descriptives, df1_from_n, df2_from_n)
+#>        results_against descriptives_range    results_range
+#>                      -                  -                -
+#>                      -                  -                -
+#>                      -                  -                -
+#>  p_from_f; eta2_from_f     4.762 to 5.156                -
+#>  p_from_f; eta2_from_f             2 to 2                -
+#>  p_from_f; eta2_from_f           27 to 27                -
+#>            eta2_from_f     0.260 to 0.277   0.264 to 0.265
+#>               p_from_f   0.0126 to 0.0170 0.0158 to 0.0160
 ```
 
 ### A chi-squared test
@@ -668,12 +811,37 @@ check_reported("chisq", n = matrix(c("30", "10", "20", "40"), 2), chisq = "15.04
 #> Tests that fit: Yates' continuity correction
 #> Effect-size conventions that fit: none
 #> 
-#>  quantity       reported   status                              checked_against
-#>         n 30, 10, 20, 40 coherent chisq_from_table; p_from_table; v_from_table
-#>     chisq          15.04 verified chisq_from_table; df_from_dims; p_from_chisq
-#>        df              1 coherent                   df_from_dims; p_from_chisq
-#>         p          .0001 verified                   p_from_table; p_from_chisq
-#>         v            .41 verified                                 v_from_table
+#>  quantity       reported   status from descriptives  against results
+#>         n 30, 10, 20, 40 coherent             holds                -
+#>     chisq          15.04 verified             holds            holds
+#>        df              1 verified             holds            holds
+#>         p          .0001 verified             holds            holds
+#>         v            .41 verified             holds not reproducible
+#> 
+#>  quantity
+#>         n
+#>     chisq
+#>        df
+#>         p
+#>         v
+#>                                                                                                                                                                       descriptives_against
+#>  chisq_from_table; df_from_dims (via chisq_from_table); p_from_table; p_from_chisq (via chisq_from_table, df_from_dims); v_from_table; v_from_chisq (via chisq_from_table, n_total_from_n)
+#>                                                                                                                                                                           chisq_from_table
+#>                                                                                                                                                        df_from_dims (via chisq_from_table)
+#>                                                                                                                            p_from_table; p_from_chisq (via chisq_from_table, df_from_dims)
+#>                                                                                                                          v_from_table; v_from_chisq (via chisq_from_table, n_total_from_n)
+#>                                   results_against descriptives_range
+#>                                                 -                  -
+#>                        df_from_dims; p_from_chisq   15.041 to 15.042
+#>                        df_from_dims; p_from_chisq             1 to 1
+#>                                      p_from_chisq 0.00010 to 0.00011
+#>  no convention tried reproduces it (v_from_chisq)     0.408 to 0.409
+#>       results_range
+#>                   -
+#>                   -
+#>              1 to 1
+#>  0.00010 to 0.00011
+#>                   -
 ```
 
 ### A two-factor ANOVA
@@ -694,24 +862,43 @@ check_reported("factorial", n = cells, m = matrix(c("4.10", "5.20", "4.80", "7.4
 #> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
 #> Effect-size conventions that fit: partial eta squared
 #> 
-#>  quantity               reported   status
-#>         n         10, 10, 10, 10 coherent
-#>         m 4.10, 5.20, 4.80, 7.40 coherent
-#>        sd 1.50, 1.50, 1.50, 1.50 coherent
-#>         f                  15.21 verified
-#>       df1                      1 coherent
-#>       df2                     36 verified
-#>         p                 < .001 verified
-#>      eta2                    .30 coherent
-#>                                            checked_against
-#>       df2_from_n; f_from_descriptives; p_from_descriptives
-#>                   f_from_descriptives; p_from_descriptives
-#>                   f_from_descriptives; p_from_descriptives
-#>  df1_from_dims; f_from_descriptives; p_from_f; eta2_from_f
-#>                       df1_from_dims; p_from_f; eta2_from_f
-#>                          df2_from_n; p_from_f; eta2_from_f
-#>                              p_from_descriptives; p_from_f
-#>                                                eta2_from_f
+#>  quantity               reported   status from descriptives against results
+#>         n         10, 10, 10, 10 coherent             holds               -
+#>         m 4.10, 5.20, 4.80, 7.40 coherent             holds               -
+#>        sd 1.50, 1.50, 1.50, 1.50 coherent             holds               -
+#>         f                  15.21 verified             holds           holds
+#>       df1                      1 verified             holds           holds
+#>       df2                     36 verified             holds           holds
+#>         p                 < .001 verified             holds           holds
+#>      eta2                    .30 verified             holds           holds
+#> 
+#>  quantity
+#>         n
+#>         m
+#>        sd
+#>         f
+#>       df1
+#>       df2
+#>         p
+#>      eta2
+#>                                                                                                                                                                                                            descriptives_against
+#>  df2_from_n; f_from_descriptives; p_from_descriptives; df1_from_dims (via f_from_descriptives); p_from_f (via f_from_descriptives, df1_from_dims, df2_from_n); eta2_from_f (via f_from_descriptives, df1_from_dims, df2_from_n)
+#>              f_from_descriptives; p_from_descriptives; df1_from_dims (via f_from_descriptives); p_from_f (via f_from_descriptives, df1_from_dims, df2_from_n); eta2_from_f (via f_from_descriptives, df1_from_dims, df2_from_n)
+#>              f_from_descriptives; p_from_descriptives; df1_from_dims (via f_from_descriptives); p_from_f (via f_from_descriptives, df1_from_dims, df2_from_n); eta2_from_f (via f_from_descriptives, df1_from_dims, df2_from_n)
+#>                                                                                                                                                                                                             f_from_descriptives
+#>                                                                                                                                                                                         df1_from_dims (via f_from_descriptives)
+#>                                                                                                                                                                                                                      df2_from_n
+#>                                                                                                                                              p_from_descriptives; p_from_f (via f_from_descriptives, df1_from_dims, df2_from_n)
+#>                                                                                                                                                                eta2_from_f (via f_from_descriptives, df1_from_dims, df2_from_n)
+#>                       results_against descriptives_range    results_range
+#>                                     -                  -                -
+#>                                     -                  -                -
+#>                                     -                  -                -
+#>  df1_from_dims; p_from_f; eta2_from_f   14.947 to 15.480                -
+#>  df1_from_dims; p_from_f; eta2_from_f             1 to 1           1 to 1
+#>                 p_from_f; eta2_from_f           36 to 36                -
+#>                              p_from_f   0.0003 to 0.0005 0.0004 to 0.0005
+#>                           eta2_from_f     0.293 to 0.301   0.296 to 0.298
 #> 
 #> Note: Effect checked: A (the factor in the rows of the cell matrices).
 ```
@@ -732,20 +919,49 @@ check_reported("lm", b = c(wt = "-3.88", hp = "-0.03"), se = c(wt = "0.63", hp =
 #> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).
 #> Effect-size conventions that fit: R²
 #> 
-#>  quantity reported   status                                 checked_against
-#>      b:wt    -3.88 coherent                                  t_from_b_se:wt
-#>      b:hp    -0.03 coherent                                  t_from_b_se:hp
-#>     se:wt     0.63 coherent                                  t_from_b_se:wt
-#>     se:hp     0.01 coherent                                  t_from_b_se:hp
-#>      t:wt    -6.13 coherent                     t_from_b_se:wt; p_from_t:wt
-#>      t:hp    -3.52 coherent                     t_from_b_se:hp; p_from_t:hp
-#>      p:wt   < .001 coherent                                     p_from_t:wt
-#>      p:hp     .001 coherent                                     p_from_t:hp
-#>        r2      .83 coherent                                       f_from_r2
-#>         f    69.21 coherent                                       f_from_r2
-#>       df1        2 coherent                                       f_from_r2
-#>       df2       29 verified p_from_t:wt; p_from_t:hp; f_from_r2; df2_from_n
-#>         n       32 coherent                                      df2_from_n
+#>  quantity reported   status from descriptives against results
+#>      b:wt    -3.88 coherent                 -           holds
+#>      b:hp    -0.03 coherent                 -           holds
+#>     se:wt     0.63 coherent                 -           holds
+#>     se:hp     0.01 coherent                 -           holds
+#>      t:wt    -6.13 coherent                 -           holds
+#>      t:hp    -3.52 coherent                 -           holds
+#>      p:wt   < .001 coherent                 -           holds
+#>      p:hp     .001 coherent                 -           holds
+#>        r2      .83 coherent                 -           holds
+#>         f    69.21 coherent                 -           holds
+#>       df1        2 coherent                 -           holds
+#>       df2       29 verified             holds           holds
+#>         n       32 coherent             holds               -
+#> 
+#>  quantity descriptives_against                     results_against
+#>      b:wt                    -                      t_from_b_se:wt
+#>      b:hp                    -                      t_from_b_se:hp
+#>     se:wt                    -                      t_from_b_se:wt
+#>     se:hp                    -                      t_from_b_se:hp
+#>      t:wt                    -         t_from_b_se:wt; p_from_t:wt
+#>      t:hp                    -         t_from_b_se:hp; p_from_t:hp
+#>      p:wt                    -                         p_from_t:wt
+#>      p:hp                    -                         p_from_t:hp
+#>        r2                    -                           f_from_r2
+#>         f                    -                           f_from_r2
+#>       df1                    -                           f_from_r2
+#>       df2           df2_from_n p_from_t:wt; p_from_t:hp; f_from_r2
+#>         n           df2_from_n                                   -
+#>  descriptives_range    results_range
+#>                   -                -
+#>                   -                -
+#>                   -                -
+#>                   -                -
+#>                   - -6.216 to -6.102
+#>                   - -7.000 to -1.666
+#>                   - 0.0000 to 0.0001
+#>                   - 0.0014 to 0.0015
+#>                   -                -
+#>                   - 68.357 to 73.379
+#>                   -                -
+#>            29 to 29                -
+#>                   -                -
 #> Also report m, sd and r_all (together, to level 3) to make this fully checkable.
 ```
 
@@ -778,36 +994,64 @@ check_reported(
 #> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).
 #> Confidence levels that fit: 95%
 #> 
-#>           quantity reported        status
-#>                b:a    46.16      coherent
-#>                b:b    -0.03      coherent
-#>                b:c    -5.34      coherent
-#>          b:c_prime    -3.88      coherent
-#>               se:a     9.63      coherent
-#>               se:b     0.01      coherent
-#>               se:c     0.56      coherent
-#>         se:c_prime     0.63      coherent
-#>                t:a     4.80      coherent
-#>                t:b    -3.52      coherent
-#>                t:c    -9.56      coherent
-#>          t:c_prime    -6.13      coherent
-#>               df:a       30      verified
-#>               df:b       29      verified
-#>               df:c       30      verified
-#>         df:c_prime       29      verified
-#>         ci_lower:a    26.50      coherent
-#>         ci_lower:b    -0.05      coherent
-#>         ci_lower:c    -6.49      coherent
-#>   ci_lower:c_prime    -5.17      coherent
-#>         ci_upper:a    65.82      coherent
-#>         ci_upper:b    -0.01      coherent
-#>         ci_upper:c    -4.20      coherent
-#>   ci_upper:c_prime    -2.58      coherent
-#>                  n       32      coherent
-#>           indirect    -1.46      coherent
-#>  indirect_ci_lower    -2.28 not checkable
-#>  indirect_ci_upper    -0.80 not checkable
-#>                                                              checked_against
+#>           quantity reported        status from descriptives against results
+#>                b:a    46.16      coherent                 -           holds
+#>                b:b    -0.03      coherent                 -           holds
+#>                b:c    -5.34      coherent                 -           holds
+#>          b:c_prime    -3.88      coherent                 -           holds
+#>               se:a     9.63      coherent                 -           holds
+#>               se:b     0.01      coherent                 -           holds
+#>               se:c     0.56      coherent                 -           holds
+#>         se:c_prime     0.63      coherent                 -           holds
+#>                t:a     4.80      coherent                 -           holds
+#>                t:b    -3.52      coherent                 -           holds
+#>                t:c    -9.56      coherent                 -           holds
+#>          t:c_prime    -6.13      coherent                 -           holds
+#>               df:a       30      verified             holds           holds
+#>               df:b       29      verified             holds           holds
+#>               df:c       30      verified             holds           holds
+#>         df:c_prime       29      verified             holds           holds
+#>         ci_lower:a    26.50      coherent                 -           holds
+#>         ci_lower:b    -0.05      coherent                 -           holds
+#>         ci_lower:c    -6.49      coherent                 -           holds
+#>   ci_lower:c_prime    -5.17      coherent                 -           holds
+#>         ci_upper:a    65.82      coherent                 -           holds
+#>         ci_upper:b    -0.01      coherent                 -           holds
+#>         ci_upper:c    -4.20      coherent                 -           holds
+#>   ci_upper:c_prime    -2.58      coherent                 -           holds
+#>                  n       32      coherent             holds               -
+#>           indirect    -1.46      coherent                 -           holds
+#>  indirect_ci_lower    -2.28 not checkable                 -               -
+#>  indirect_ci_upper    -0.80 not checkable                 -               -
+#> 
+#>          quantity                                     descriptives_against
+#>               b:a                                                        -
+#>               b:b                                                        -
+#>               b:c                                                        -
+#>         b:c_prime                                                        -
+#>              se:a                                                        -
+#>              se:b                                                        -
+#>              se:c                                                        -
+#>        se:c_prime                                                        -
+#>               t:a                                                        -
+#>               t:b                                                        -
+#>               t:c                                                        -
+#>         t:c_prime                                                        -
+#>              df:a                                              df_from_n:a
+#>              df:b                                              df_from_n:b
+#>              df:c                                              df_from_n:c
+#>        df:c_prime                                        df_from_n:c_prime
+#>        ci_lower:a                                                        -
+#>        ci_lower:b                                                        -
+#>        ci_lower:c                                                        -
+#>  ci_lower:c_prime                                                        -
+#>        ci_upper:a                                                        -
+#>        ci_upper:b                                                        -
+#>        ci_upper:c                                                        -
+#>  ci_upper:c_prime                                                        -
+#>                 n df_from_n:a; df_from_n:b; df_from_n:c; df_from_n:c_prime
+#>          indirect                                                        -
+#>                                                              results_against
 #>  t_from_b_se:a; ci_lower_from_b_se:a; ci_upper_from_b_se:a; indirect_from_ab
 #>  t_from_b_se:b; ci_lower_from_b_se:b; ci_upper_from_b_se:b; indirect_from_ab
 #>                    t_from_b_se:c; ci_lower_from_b_se:c; ci_upper_from_b_se:c
@@ -820,10 +1064,10 @@ check_reported(
 #>                                                                t_from_b_se:b
 #>                                                                t_from_b_se:c
 #>                                                          t_from_b_se:c_prime
-#>                      df_from_n:a; ci_lower_from_b_se:a; ci_upper_from_b_se:a
-#>                      df_from_n:b; ci_lower_from_b_se:b; ci_upper_from_b_se:b
-#>                      df_from_n:c; ci_lower_from_b_se:c; ci_upper_from_b_se:c
-#>    df_from_n:c_prime; ci_lower_from_b_se:c_prime; ci_upper_from_b_se:c_prime
+#>                                   ci_lower_from_b_se:a; ci_upper_from_b_se:a
+#>                                   ci_lower_from_b_se:b; ci_upper_from_b_se:b
+#>                                   ci_lower_from_b_se:c; ci_upper_from_b_se:c
+#>                       ci_lower_from_b_se:c_prime; ci_upper_from_b_se:c_prime
 #>                                                         ci_lower_from_b_se:a
 #>                                                         ci_lower_from_b_se:b
 #>                                                         ci_lower_from_b_se:c
@@ -832,10 +1076,35 @@ check_reported(
 #>                                                         ci_upper_from_b_se:b
 #>                                                         ci_upper_from_b_se:c
 #>                                                   ci_upper_from_b_se:c_prime
-#>                     df_from_n:a; df_from_n:b; df_from_n:c; df_from_n:c_prime
+#>                                                                            -
 #>                                                             indirect_from_ab
-#>                                                                            -
-#>                                                                            -
+#>  descriptives_range    results_range
+#>                   -                -
+#>                   -                -
+#>                   -                -
+#>                   -                -
+#>                   -                -
+#>                   -                -
+#>                   -                -
+#>                   -                -
+#>                   -   4.790 to 4.797
+#>                   - -7.000 to -1.666
+#>                   - -9.631 to -9.442
+#>                   - -6.216 to -6.102
+#>            30 to 30                -
+#>            29 to 29                -
+#>            30 to 30                -
+#>            29 to 29                -
+#>                   - 26.477 to 26.509
+#>                   - -0.077 to -0.033
+#>                   - -6.499 to -6.468
+#>                   - -5.184 to -5.153
+#>                   - 65.811 to 65.843
+#>                   -  -0.027 to 0.017
+#>                   - -4.212 to -4.181
+#>                   - -2.607 to -2.576
+#>                   -                -
+#>                   - -1.616 to -1.153
 #> 
 #> Note: The confidence interval of the indirect effect is not checkable: it is inferred by bootstrap, which resamples cases; summaries cannot. No Sobel, Aroian or Goodman test is computed.
 #> Also report m, sd and r_all (together, to level 3) to make this fully checkable.
