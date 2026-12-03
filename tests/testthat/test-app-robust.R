@@ -132,9 +132,7 @@ test_that("other numbers can be typed from reprokit's list of names", {
   expect_match(collect_form(input, spec, shape, "pearson")$problem, "already")
 })
 
-test_that("night shift is a paired test, and every answer is short", {
-  item <- practice$share[["share-03-night-shift"]]
-  expect_identical(item$analysis$test, "paired")
+test_that("every answer is short", {
   for (item in c(practice$check, practice$share)) {
     words <- length(strsplit(trimws(item$answer), "\\s+")[[1L]])
     expect_lt(words, 70, label = item$id)
@@ -153,10 +151,11 @@ test_that("outputs are set to render while hidden only after they exist", {
 })
 
 test_that("a disclosure without `passed` fails when it has problems", {
-  item <- practice$share[["share-03-night-shift"]]
+  # The practice datasets all pass; a handful of rows does not.
+  item <- practice$share[["share-02-face-memory"]]
   a <- item$analysis
   s <- share_verdict(share_formula(a$test, unlist(a$columns)),
-                     list(data = item$data, test = a$version))
+                     list(data = item$data[1:7, ], test = a$version))
   v <- share_view(s)
   expect_false(v$disclosure$passed)
   html <- as.character(share_boxes(v, txt("share")))
