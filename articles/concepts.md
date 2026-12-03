@@ -60,7 +60,7 @@ prints these in block B.
 
 **Verdict.** The outcome of
 [`sufficient_stats()`](https://dm-k1.github.io/reprokit/reference/sufficient_stats.md):
-`apa_suffices`, `apa_plus_suffices` or `needs_raw_data` (see
+`apa_suffices`, `apa_plus_suffices` or `summaries_insufficient` (see
 [`verdicts()`](https://dm-k1.github.io/reprokit/reference/verdicts.md)).
 A verdict is advice about what is enough; it is not a judgement on the
 author.
@@ -105,7 +105,7 @@ For tests with no groups (one-sample and paired t, Pearson, simple
 mediation) the check is the total only, and the appendix says so. A flag
 makes
 [`sufficient_stats()`](https://dm-k1.github.io/reprokit/reference/sufficient_stats.md)
-return `needs_raw_data`.
+return `summaries_insufficient`.
 
 The check is risk reduction, never a guarantee. Counts above the
 threshold can still identify someone (a rare combination known to a

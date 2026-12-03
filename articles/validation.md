@@ -1682,5 +1682,5 @@ are covered by the package’s unit tests (`tests/testthat/`), not by
 these scripts. The disclosure check is tested there too, for every
 handler: a flagged case drops the
 [`sufficient_stats()`](https://dm-k1.github.io/reprokit/reference/sufficient_stats.md)
-verdict to `needs_raw_data`, a clean case is unaffected, zero counts are
-not flagged, and the appendix names what was checked.
+verdict to `summaries_insufficient`, a clean case is unaffected, zero
+counts are not flagged, and the appendix names what was checked.

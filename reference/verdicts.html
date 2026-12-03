@@ -58,8 +58,10 @@ analysis exactly reproducible (any further number the summaries need follows
 from them by an exact identity at printed precision)</p></li>
 <li><p><code>apa_plus_suffices</code> – exact reproduction needs a number beyond the APA set,
 such as the correlation between the two conditions of a paired design</p></li>
-<li><p><code>needs_raw_data</code>    – exact reproduction, diagnostics, reanalysis or
-fraud detection need the raw data</p></li>
+<li><p><code>summaries_insufficient</code> – no summary suffices: summaries cannot reproduce the
+analysis, or the sample is so small that summaries would be almost the raw data.
+What the author shares instead (the raw data, controlled access, synthetic data) is
+their choice</p></li>
 </ul><p>Sharing the raw data remains the standard (APA Publication Manual section 1.14,
 Ethics Code 8.14). For an analysis that has no finite summaries (a logistic or
 multilevel model), the advice mentions synthetic data as an option outside reprokit.</p>
@@ -68,7 +70,7 @@ multilevel model), the advice mentions synthetic data as an option outside repro
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">verdicts</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "apa_suffices"      "apa_plus_suffices" "needs_raw_data"   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "apa_suffices"           "apa_plus_suffices"      "summaries_insufficient"</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

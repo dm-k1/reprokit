@@ -196,7 +196,7 @@ sufficient_stats(test = "paired", n = "30", m = c("5.1", "4.6"), sd = c("1.2", "
 # A verdict, not an error, when summaries cannot do it:
 sufficient_stats(glm(am ~ wt, data = mtcars, family = binomial))
 #> <reprokit sufficient_stats>  analysis: not recognised
-#> Verdict: needs_raw_data
+#> Verdict: summaries_insufficient
 #> Because: reprokit does not cover glm/lm objects, so it cannot show that summary statistics are enough.
 #> Nothing is stored: summary statistics do not make this analysis reproducible.
 #> What readers lose without the raw data:

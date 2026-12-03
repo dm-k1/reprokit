@@ -22,8 +22,10 @@ A character vector of verdict codes.
   set, such as the correlation between the two conditions of a paired
   design
 
-- `needs_raw_data` – exact reproduction, diagnostics, reanalysis or
-  fraud detection need the raw data
+- `summaries_insufficient` – no summary suffices: summaries cannot
+  reproduce the analysis, or the sample is so small that summaries would
+  be almost the raw data. What the author shares instead (the raw data,
+  controlled access, synthetic data) is their choice
 
 Sharing the raw data remains the standard (APA Publication Manual
 section 1.14, Ethics Code 8.14). For an analysis that has no finite
@@ -34,5 +36,5 @@ synthetic data as an option outside reprokit.
 
 ``` r
 verdicts()
-#> [1] "apa_suffices"      "apa_plus_suffices" "needs_raw_data"   
+#> [1] "apa_suffices"           "apa_plus_suffices"      "summaries_insufficient"
 ```
