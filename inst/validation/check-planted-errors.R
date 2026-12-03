@@ -98,6 +98,9 @@
 # some large paired m_change errors became undetectable and the rate fell below 90%. The oracle
 # agrees those cases are undetectable, so criterion 2 (oracle-detectable not flagged = 0) is the
 # hard test; a raw rate cannot tell a regression from a genuinely undetectable error.
+# ADR 0036: the desc+t+p and one-way desc+f+p oracles also model the check from the descriptives
+# (p from the t or F the descriptives give, no reported t or F in between), and the chi-squared
+# gof oracle includes the table-to-p path.
 # Seed 20261124. Size: 1000 papers per handler group, 6 groups. Runtime about 4 minutes
 # (6 cores via parallel::mclapply).
 # Factorial ANOVA (ADR 0017), a third section at the end with its own PASS line: papers from
@@ -195,7 +198,8 @@ oracle_desc <- function(handler, paper, test = NULL, legacy = FALSE) {
   }
   # check_reported(test = "student" / "welch") fixes the variant, so for the independent t the
   # oracle below has one variant (the one the paper was drawn under).
-  # Each test variant has two paths: t from the descriptives (desc_t) and p from t and df.
+  # Each test variant has three paths: t from the descriptives (desc_t), p from the reported t
+  # and df, and p from the t of the descriptives and df (the chain).
   # check_reported() judges each relation on its own, a number fitting if ANY variant fits it,
   # so the matching oracle is per path: a path is detectable when every variant misses on it,
   # and the paper is detectable when either path is (undetectable when both paths have a
@@ -203,8 +207,20 @@ oracle_desc <- function(handler, paper, test = NULL, legacy = FALSE) {
   # detectable but every single variant fails on one of its two paths (Student's t fits the
   # descriptives, Welch's df fits p, and neither variant fits both): a limitation of judging
   # relations one at a time, and not counted against check_reported().
+  # The third path (ADR 0036, the check from the descriptives): p from the t that the box of
+  # the descriptives gives, with no reported t in between. A paper is detectable on it when no
+  # t in the box gives a p in the printed p interval, whatever the reported t says.
+  chain_parts <- function(desc_t, df) {
+    box <- span(desc_t)
+    df <- df[is.finite(df) & df > 0]
+    if (!all(is.finite(box)) || !length(df)) return("edge")
+    g <- expand.grid(t = seq(box[1L], box[2L], length.out = 101L), df = df)
+    tails <- list(2 * pt(-abs(g$t), g$df), pt(g$t, g$df), pt(g$t, g$df, lower.tail = FALSE))
+    vapply(tails, function(p) overlap(range(p), pi), "")
+  }
   variant <- function(desc_t, df) {
-    list(desc = verdict(overlap(span(desc_t), ti)), p = if (!is.null(df)) verdict(p_parts(df)))
+    list(desc = verdict(overlap(span(desc_t), ti)), p = if (!is.null(df)) verdict(p_parts(df)),
+         chain = if (!is.null(df)) verdict(chain_parts(desc_t, df)))
   }
   # nolint start: indentation_linter, line_length_linter
   variants <- switch(handler,
@@ -246,10 +262,10 @@ oracle_desc <- function(handler, paper, test = NULL, legacy = FALSE) {
     if ("undetectable" %in% parts) return("undetectable")
     if (all(parts == "detectable")) "detectable" else "edge"
   }
-  paths <- c(path("desc"), path("p"))
+  paths <- c(path("desc"), path("p"), path("chain"))
   if ("detectable" %in% paths) return("detectable")
   if (all(paths == "undetectable")) {
-    joint <- vapply(variants, function(v) "detectable" %in% c(v$desc, v$p), NA)
+    joint <- vapply(variants, function(v) "detectable" %in% c(v$desc, v$p, v$chain), NA)
     return(if (all(joint)) "joint-only" else "undetectable")
   }
   "edge"
@@ -280,6 +296,10 @@ oracle_oneway <- function(paper, subset) {
     f_min <- optimize(g, range(c(lo, hi)), tol = 1e-12)$objective / (k - 1) /
       (sum((n - 1) * shi^2) / (sum(n) - k))
     paths <- c(paths, verdict(overlap(c(f_min, f_max), fi)))
+    # ADR 0036: p from the F the descriptives give (no reported F in between). pf is monotone
+    # in F, so the two ends of the F box bound the p the descriptives allow.
+    p_box <- range(pf(c(f_min, f_max), df1, df2, lower.tail = FALSE))
+    paths <- c(paths, verdict(overlap(p_box, pi)))
   }
   if ("detectable" %in% paths) return("detectable")
   if (all(paths == "undetectable")) "undetectable" else "edge"
@@ -525,8 +545,9 @@ chisq_oracle <- function(paper, keys) {
     tab <- if (has("n")) stat()
     ok <- TRUE
     if (has("n") && has("chisq")) ok <- ok && tab >= ci[1L] - 1e-12 && tab <= ci[2L] + 1e-12
-    # Goodness of fit has no table-to-p path (only chi-squared to p), as in the handler.
-    if (has("n") && has("p") && length(dims) == 2L) {
+    # The check from the descriptives (ADR 0036) takes p from the table's exact chi-squared, also
+    # for goodness of fit: the table is exact, so its p must lie in the printed p interval.
+    if (has("n") && has("p")) {
       ptab <- pchisq(tab, true_df, lower.tail = FALSE)
       ok <- ok && ptab >= pi[1L] - 1e-12 && ptab <= pi[2L] + 1e-12
     }

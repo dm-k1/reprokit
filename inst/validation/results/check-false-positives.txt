@@ -1,10 +1,10 @@
 script: inst/validation/check-false-positives.R
 seed: 20261123
 package: reprokit 0.1.0
-date: 2026-11-26
-R: R version 4.6.1 (2026-06-24)
+date: 2026-12-03
+R: R version 4.6.2 (2026-10-29)
 
-tasks: 690 chunks of up to 15 designs; cores: 8 
+tasks: 690 chunks of up to 15 designs; cores: 6 
                       handler designs checks checked % min % ties |r|>=.995
                      t_paired     300   3020      65.9    60    0        59
                    t_paired_d     300   1500      37.5    30    0        51
@@ -92,89 +92,89 @@ tasks: 690 chunks of up to 15 designs; cores: 8
 
 Status of every reported number, per handler/variant:
                       handler coherent not checkable not reproducible
-                     t_paired     8160          2203               43
-                   t_paired_d     3283          2161               37
-                  cor_pearson     6446           856                0
-        t_independent_student     8146           324                0
-          t_independent_welch     7302           329                0
-                 t_one_sample     7425           662                0
-                 anova_oneway    10621           712                0
- anova_oneway_negative_omega2    17518          1145                0
-              anova_factorial    13057           367                0
-          anova_factorial_2x2    13506            66                0
-           chisq_independence     4101             0               14
-       chisq_independence_2x2     4349             0              111
-                    chisq_gof     5659             0                0
-             chisq_gof_w_gt_1     5679             0                0
-                    lm_simple    34975          1200              552
-           lm_simple_weighted    35055          1205              566
-                  lm_multiple    62248          6459             2408
-           lm_multiple_factor    65330          6797             2582
-         lm_multiple_weighted    63487          6586             2468
-                lm_moderation    60893          6147             2256
-       lm_moderation_weighted    62095          6232             2314
-              mediation_small   109483         13870                0
-              mediation_large   109574         13897                0
-              mediation_mixed   109659         13814                0
-        t_welch_df_0_decimals     7266           326                0
-               likert_student     8069           314                0
-                 likert_welch     7390           325                0
-   likert_welch_df_0_decimals     7393           328                0
-            likert_one_sample     7492           659                0
-                likert_paired     5115          1196               21
-               likert_pearson     6790           647                0
-             one_sided_paired     4822          1118               29
-            one_sided_pearson     3733           393                0
-            one_sided_student     4496           158                0
-              one_sided_welch     4156           164                0
-         one_sided_one_sample     4351           330                0
-     one_sided_likert_student     5879           215                0
-  one_sided_likert_one_sample     5772           449                0
-            lm_simple_small_n    17278           635              296
-          lm_multiple_small_n    30116          3159             1180
-        lm_moderation_small_n    30473          3050             1132
+                     t_paired     7345          2203               43
+                   t_paired_d     3021          2161               37
+                  cor_pearson     7194           856                0
+        t_independent_student     7204           324                0
+          t_independent_welch     6373           329                0
+                 t_one_sample     6567           662                0
+                 anova_oneway     8328           712                0
+ anova_oneway_negative_omega2    13764          1145                0
+              anova_factorial    11709           367                0
+          anova_factorial_2x2    10890            66                0
+           chisq_independence     3259             0               14
+       chisq_independence_2x2     3408             0              111
+                    chisq_gof     3962             0                0
+             chisq_gof_w_gt_1     3966             0                0
+                    lm_simple    35311          1200              552
+           lm_simple_weighted    35410          1205              566
+                  lm_multiple    62327          6459             2408
+           lm_multiple_factor    65452          6797             2582
+         lm_multiple_weighted    63641          6586             2468
+                lm_moderation    60956          6147             2256
+       lm_moderation_weighted    62193          6232             2314
+              mediation_small   109662         13870                0
+              mediation_large   109854         13897                0
+              mediation_mixed   109842         13814                0
+        t_welch_df_0_decimals     6337           326                0
+               likert_student     7118           314                0
+                 likert_welch     6431           325                0
+   likert_welch_df_0_decimals     6435           328                0
+            likert_one_sample     6553           659                0
+                likert_paired     4570          1196               21
+               likert_pearson     7715           647                0
+             one_sided_paired     4267          1118               29
+            one_sided_pearson     3973           393                0
+            one_sided_student     3898           158                0
+              one_sided_welch     3568           164                0
+         one_sided_one_sample     3764           330                0
+     one_sided_likert_student     5051           215                0
+  one_sided_likert_one_sample     4961           449                0
+            lm_simple_small_n    17436           635              296
+          lm_multiple_small_n    30158          3159             1180
+        lm_moderation_small_n    30560          3050             1132
  unconfirmed verified
-        1725     3629
-         363     1781
-         912     5481
-         870     5035
-        1817     4319
-         854     4562
-        1633     3945
-        2671     6510
-        1937     2634
-         525     3857
-         143     3293
-         366     3627
-         149     3159
-         128     3216
-        3125     4355
-        3077     4376
-        6246     2564
-        6789     2603
-        6493     2633
-        6201     2545
-        6335     2587
-        7490    18836
-        7765    19152
-        7581    19122
-        1819     4303
-         910     5090
-        1563     4426
-        1510     4399
-         722     4624
-         877     2345
-         650     6118
-         867     2435
-         408     3696
-         476     2996
-        1135     2664
-         374     2897
-         593     3976
-         512     3875
-        1550     2178
-        3188     1279
-        3234     1335
+        1725     4444
+         363     2043
+         912     4733
+         870     5977
+        1817     5248
+         854     5420
+        1633     6238
+        2671    10264
+        1937     3982
+         525     6473
+         143     4135
+         366     4568
+         149     4856
+         128     4929
+        3126     4018
+        3079     4019
+        6246     2485
+        6789     2481
+        6493     2479
+        6201     2482
+        6335     2489
+        7490    18657
+        7765    18872
+        7581    18939
+        1819     5232
+         910     6041
+        1563     5385
+        1510     5357
+         722     5563
+         877     2890
+         650     5193
+         867     2990
+         408     3456
+         476     3594
+        1135     3252
+         374     3484
+         593     4804
+         512     4686
+        1552     2018
+        3188     1237
+        3234     1248
 
 one-way designs with F < 1 and a negative omega2 checked and not flagged: 493 
 goodness-of-fit designs with w > 1 checked and not flagged: 276 
@@ -188,6 +188,6 @@ integer-data draws printed half-even and half-up that met an exact tie (the two 
 one_sided_likert_one_sample 
                           7 
 not tested: one-sided papers for oneway, factorial, chisq, gof (upper-tail tests, no tail to state), lm and mediation (no tail variant)
-runtime (min): 28.6 
+runtime (min): 288.2 
 
 PASS: false positives = 0, errors = 0, groups below their checked-share minimum = 0
