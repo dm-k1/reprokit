@@ -98,6 +98,8 @@
 <li><p>The app also runs in the browser, with nothing to install, at <a href="https://dm-k1.github.io/reprokit/app/" class="uri">https://dm-k1.github.io/reprokit/app/</a> (shinylive; uploaded files stay on the user’s computer). A GitHub Actions workflow builds a WebAssembly copy of reprokit and publishes it with the app; reprokit itself is still not on CRAN or r-universe.</p></li>
 <li><p>In the app, the reason for not sharing is optional. Without one, the verdict and the appendix still come, and reprokit’s warning that no reason was stated is shown next to the download. The practice cases no longer fill in a reason, and the guide to judging a reason moved from the share form to the practice cards.</p></li>
 <li><p>In the app, the sums of squares menu for a factorial ANOVA starts at type III, labelled as reprokit’s default, with no “not declared” option.</p></li>
+<li><p>In the app, every one of the twelve tests has one practice dataset (fictional psychology studies, at least 20 per group or cell). Picking one presets its test and columns.</p></li>
+<li><p>In the app, a CSV file now works for simple regression, multiple regression and moderation: the app fits the linear model from the chosen columns and gives it to <code><a href="../reference/sufficient_stats.html">sufficient_stats()</a></code>, as the saved-model route does.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="coverage-0-1-0">Coverage<a class="anchor" aria-label="anchor" href="#coverage-0-1-0"></a></h3>

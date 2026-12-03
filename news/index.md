@@ -225,6 +225,16 @@ may change.
   type III, labelled as reprokit’s default, with no “not declared”
   option.
 
+- In the app, every one of the twelve tests has one practice dataset
+  (fictional psychology studies, at least 20 per group or cell). Picking
+  one presets its test and columns.
+
+- In the app, a CSV file now works for simple regression, multiple
+  regression and moderation: the app fits the linear model from the
+  chosen columns and gives it to
+  [`sufficient_stats()`](https://dm-k1.github.io/reprokit/reference/sufficient_stats.md),
+  as the saved-model route does.
+
 ### Coverage
 
 - Independent-samples t-test (Student and Welch), paired-samples t-test,
