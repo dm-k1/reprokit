@@ -2,6 +2,11 @@
 
 use_app()
 
+# The practice datasets whose analysis uses this test.
+datasets_for <- function(datasets, test) {
+  datasets[vapply(datasets, \(x) identical(x$analysis$test, test), logical(1))]
+}
+
 test_that("every share test builds a formula reprokit accepts", {
   sleep <- datasets::sleep
   wide <- data.frame(a = sleep$extra[1:10], b = sleep$extra[11:20],
@@ -46,19 +51,140 @@ test_that("every share test builds a formula reprokit accepts", {
   expect_s3_class(mediation, "reprokit_sufficient_stats")
 })
 
+# The inputs a student sets for a practice dataset: the test, the dataset,
+# the preset's columns and options (the columns step fills them in).
+practice_inputs <- function(item, threshold = 5) {
+  a <- item$analysis
+  columns <- stats::setNames(as.list(unlist(a$columns)),
+                             paste0("col_", names(a$columns)))
+  c(list(source = "demo", test = a$test, demo = item$id, threshold = threshold,
+         sharing_reason = ""),
+    if (!is.null(a$mu)) list(mu = a$mu), columns)
+}
+
 test_that("every practice dataset gets the verdict its answer describes", {
   for (item in practice$share) {
-    a <- item$analysis
-    s <- share_verdict(share_formula(a$test, unlist(a$columns)),
-                       list(data = item$data, test = a$version))
-    expect_identical(s$verdict, item$expected_verdict, info = item$id)
-    expect_true(all(names(item$codebook) %in% names(item$data)),
-                info = item$id)
+    testServer(mod_share_server, args = list(datasets = practice$share), {
+      do.call(session$setInputs, c(practice_inputs(item, 10), list(go = 1)))
+      expect_true(fresh(), info = item$id)
+      expect_false(inherits(result(), "error"), info = item$id)
+      expect_identical(result()$verdict, item$expected_verdict, info = item$id)
+      expect_true(all(names(item$codebook) %in% names(item$data)),
+                  info = item$id)
+    })
   }
 })
 
+test_that("every practice dataset passes the disclosure check at a threshold of 10", {
+  for (item in practice$share) {
+    testServer(mod_share_server, args = list(datasets = practice$share), {
+      do.call(session$setInputs, c(practice_inputs(item, 10), list(go = 1)))
+      disclosure <- result()$disclosure
+      expect_true(disclosure$passed, info = item$id)
+      expect_identical(disclosure$threshold, 10, info = item$id)
+      expect_length(disclosure$problems, 0L)
+      expect_true(share_view(result())$disclosure$passed, info = item$id)
+    })
+  }
+})
+
+test_that("every test in the menu has exactly one practice dataset", {
+  for (id in test_ids("check")) {
+    expect_length(datasets_for(practice$share, id), 1L)
+  }
+  expect_setequal(
+    vapply(practice$share, \(x) x$analysis$test, character(1)),
+    test_ids("check")
+  )
+  expect_identical(sort(test_ids("share")), sort(test_ids("check")))
+})
+
+test_that("the regression tests have a CSV route that fits an lm", {
+  expect_setequal(c("lm_simple", "lm", "lm_moderation"),
+                  Filter(\(id) identical(test_entry(id)$share$fit, "lm"),
+                         test_ids("share")))
+  d <- datasets::mtcars
+  fit <- fit_share_model(share_formula("lm_moderation",
+                                       c(outcome = "mpg", x = "wt", moderator = "hp")), d)
+  expect_identical(class(fit), "lm")
+  expect_identical(names(stats::coef(fit)), c("(Intercept)", "wt", "hp", "wt:hp"))
+  # The optional third predictor leaves its term out.
+  two <- share_formula("lm", c(outcome = "mpg", predictor_1 = "wt",
+                               predictor_2 = "hp"))
+  expect_identical(deparse(two), "mpg ~ wt + hp")
+  expect_s3_class(fit_share_model(stats::as.formula("mpg ~ nope"), d), "error")
+})
+
+test_that("each regression practice dataset gives a verdict and an appendix", {
+  for (test_id in c("lm_simple", "lm", "lm_moderation")) {
+    item <- datasets_for(practice$share, test_id)[[1L]]
+    testServer(mod_share_server, args = list(datasets = practice$share), {
+      do.call(session$setInputs, c(practice_inputs(item), list(go = 1)))
+      expect_true(fresh(), info = test_id)
+      call <- share_call()
+      expect_identical(class(call$x), "lm", info = test_id)
+      expect_identical(call$args, list())
+      expect_true(appendix_possible(view()$verdict), info = test_id)
+      convention <- list()
+      lines <- share_appendix(result(), "No consent.", convention)
+      expect_s3_class(lines, "reprokit_appendix")
+      expect_identical(view()$handler,
+                       c(lm_simple = "lm_simple", lm = "lm_multiple",
+                         lm_moderation = "lm_moderation")[[test_id]])
+    })
+  }
+})
+
+test_that("an optional third predictor can be left empty", {
+  item <- datasets_for(practice$share, "lm")[[1L]]
+  testServer(mod_share_server, args = list(datasets = practice$share), {
+    inputs <- practice_inputs(item)
+    inputs$col_predictor_3 <- ""
+    do.call(session$setInputs, c(inputs, list(go = 1)))
+    expect_true(fresh())
+    expect_identical(all.vars(formula(share_call()$x)),
+                     c("burnout", "workload", "autonomy"))
+  })
+})
+
+test_that("a picked practice dataset presets its test, columns and options", {
+  for (item in practice$share) {
+    testServer(mod_share_server, args = list(datasets = practice$share), {
+      # testServer does not apply updateSelectInput(), so set the test as
+      # the observer would.
+      session$setInputs(source = "demo", demo = item$id,
+                        test = item$analysis$test)
+      expect_identical(preset()$columns, item$analysis$columns, info = item$id)
+    })
+  }
+  item <- datasets_for(practice$share, "one_sample")[[1L]]
+  testServer(mod_share_server, args = list(datasets = practice$share), {
+    session$setInputs(source = "demo", demo = item$id, test = "one_sample")
+    expect_equal(preset()$mu, 4)
+    session$setInputs(test = "oneway")
+    expect_null(preset())
+  })
+})
+
+test_that("a note says the test and columns came from the practice dataset", {
+  item <- practice$share[["share-04-school-anxiety"]]
+  note <- txt("share", "preset_note")
+  testServer(mod_share_server, args = list(datasets = practice$share), {
+    session$setInputs(source = "demo", demo = item$id, test = "oneway")
+    shown <- function() {
+      grepl(note, paste(as.character(output$preset_note$html), collapse = ""),
+            fixed = TRUE)
+    }
+    expect_true(shown())
+    session$setInputs(test = "independent")
+    expect_false(shown())
+    session$setInputs(test = "oneway", source = "csv")
+    expect_false(shown())
+  })
+})
+
 test_that("the appendix waits for a declared effect size", {
-  item <- practice$share[["share-01-school-anxiety"]]
+  item <- practice$share[["share-04-school-anxiety"]]
   s <- share_verdict(share_formula("oneway", unlist(item$analysis$columns)),
                      list(data = item$data, test = "oneway"))
   expect_true(appendix_choice_specs(s$handler)$convention$required)
@@ -88,10 +214,10 @@ test_that("column guesses prefer groups with few levels", {
 })
 
 test_that("a practice card loads its dataset and analysis, not a reason", {
-  item <- practice$share[["share-03-night-shift"]]
+  item <- practice$share[["share-02-face-memory"]]
   testServer(mod_share_server, args = list(datasets = practice$share), {
     session$setInputs(source = "demo", demo = item$id, test = "paired")
-    expect_identical(preset()$columns$first, "lapses_after_day")
+    expect_identical(preset()$columns$first, "face_memory_before")
     expect_identical(preset()$version, "paired")
     expect_identical(dataset(), item$data)
   })
@@ -102,7 +228,7 @@ test_that("a practice card loads its dataset and analysis, not a reason", {
 
 test_that("a version left over from another test is ignored", {
   testServer(mod_share_server, args = list(datasets = practice$share), {
-    session$setInputs(source = "demo", demo = "share-01-school-anxiety",
+    session$setInputs(source = "demo", demo = "share-04-school-anxiety",
                       test = "oneway", version = "welch",
                       col_outcome = "anxiety_after", col_group = "programme")
     expect_identical(analysis()$args$test, "oneway")
@@ -111,7 +237,7 @@ test_that("a version left over from another test is ignored", {
 
 test_that("the verdict comes without a reason, and with one", {
   testServer(mod_share_server, args = list(datasets = practice$share), {
-    session$setInputs(source = "demo", demo = "share-01-school-anxiety",
+    session$setInputs(source = "demo", demo = "share-04-school-anxiety",
                       test = "oneway", col_outcome = "anxiety_after",
                       col_group = "programme", sharing_reason = "",
                       threshold = 5, go = 1)
@@ -123,7 +249,7 @@ test_that("the verdict comes without a reason, and with one", {
 })
 
 test_that("the appendix comes without a reason and carries reprokit's warning", {
-  item <- practice$share[["share-01-school-anxiety"]]
+  item <- practice$share[["share-04-school-anxiety"]]
   s <- share_verdict(share_formula("oneway", unlist(item$analysis$columns)),
                      list(data = item$data, test = "oneway"))
   for (reason in list("", "   ", NULL)) {
@@ -311,7 +437,7 @@ test_that("the extras are checkboxes beside the choices, hidden when there are n
 
 test_that("ticked extras reach the preview, and stale ones are dropped", {
   testServer(mod_share_server, args = list(datasets = practice$share), {
-    session$setInputs(source = "demo", demo = "share-01-school-anxiety",
+    session$setInputs(source = "demo", demo = "share-04-school-anxiety",
                       test = "oneway", col_outcome = "anxiety_after",
                       col_group = "programme", sharing_reason = "No consent.",
                       threshold = 5, go = 1, convention = "eta2")
@@ -399,7 +525,7 @@ test_that("typed Student and Welch follow the version the paper names", {
 
 test_that("data and model sources still give an appendix", {
   testServer(mod_share_server, args = list(datasets = practice$share), {
-    session$setInputs(source = "demo", demo = "share-01-school-anxiety",
+    session$setInputs(source = "demo", demo = "share-04-school-anxiety",
                       test = "oneway", col_outcome = "anxiety_after",
                       col_group = "programme", threshold = 5, go = 1)
     expect_false(view()$typed)
