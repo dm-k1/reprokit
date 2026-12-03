@@ -221,7 +221,7 @@
 #'                           3, dimnames = list(vars, vars)),
 #'                b = c(wt = "-3.88", hp = "-0.03"), se = c(wt = "0.63", hp = "0.01"),
 #'                r2 = ".83")
-check_reported <-function(..., test, variants = NULL, mu = 0, dims = NULL, p0 = NULL,
+check_reported <- function(..., test, variants = NULL, mu = 0, dims = NULL, p0 = NULL,
                            effect = NULL, k = NULL) {
   tests <- check_tests()
   dots <- list(...)

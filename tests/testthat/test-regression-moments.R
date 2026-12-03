@@ -30,9 +30,9 @@ test_that("moment_fit reproduces summary(lm()) from the moments", {
 test_that("a rounded paper is confirmed by check A and a wrong coefficient is flagged", {
   s <- summary(stats::lm(mpg ~ wt + hp, mtcars))
   cf <- stats::coef(s)
-  ok <- do.call(check_reported, c(list(test = "lm", b = c(wt = two(cf[2, 1]), hp = two(cf[3, 1])),
-                                       se = c(wt = two(cf[2, 2]), hp = "0.01"), r2 = two(s$r.squared)),
-                                  lm_descriptives()))
+  reported <- list(test = "lm", b = c(wt = two(cf[2, 1]), hp = two(cf[3, 1])),
+                   se = c(wt = two(cf[2, 2]), hp = "0.01"), r2 = two(s$r.squared))
+  ok <- do.call(check_reported, c(reported, lm_descriptives()))
   expect_equal(status_of(ok, "b:wt"), "verified")
   expect_equal(status_of(ok, "r2"), "verified")
   expect_equal(status_of(ok, "m:wt"), "coherent")
@@ -57,9 +57,10 @@ test_that("a moderation without the product term's row stays unconfirmed, with a
   nm <- c("wt", "hp", "wt:hp", "mpg (outcome)")
   r <- stats::cor(d[c("wt", "hp", "xz", "mpg")])
   dimnames(r) <- list(nm, nm)
+  cols <- d[c("wt", "hp", "xz", "mpg")]
   full <- list(n = "32",
-               m = stats::setNames(two(colMeans(d[c("wt", "hp", "xz", "mpg")])), nm),
-               sd = stats::setNames(two(vapply(d[c("wt", "hp", "xz", "mpg")], stats::sd, numeric(1))), nm),
+               m = stats::setNames(two(colMeans(cols)), nm),
+               sd = stats::setNames(two(vapply(cols, stats::sd, numeric(1))), nm),
                r = fixed_matrix(r))
   with <- do.call(check_reported, c(list(test = "lm_moderation", b = b, r2 = two(fit$r.squared)),
                                     full))
@@ -137,7 +138,9 @@ test_that("ranges are exact for one predictor and sound for three", {
   }
   r <- stats::cor(d)
   vars <- c("wt", "hp", "qsec", "(response)")
-  for (i in 2:4) for (j in seq_len(i - 1L)) iv3[[moment_pair(spec3, vars[j], vars[i])]] <- point(r[j, i], 2)
+  for (i in 2:4) {
+    for (j in seq_len(i - 1L)) iv3[[moment_pair(spec3, vars[j], vars[i])]] <- point(r[j, i], 2)
+  }
   s <- stats::coef(summary(stats::lm(mpg ~ wt + hp + qsec, mtcars)))
   for (j in 1:3) {
     b <- moment_range(spec3, "b", j, iv3)
