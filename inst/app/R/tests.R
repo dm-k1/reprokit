@@ -31,6 +31,10 @@ test_choices <- function(direction) {
 # works: "{outcome} ~ {group}" becomes `score` ~ `condition`.
 share_formula <- function(id, cols) {
   text <- test_entry(id)$share$formula
+  # A column role left out (an optional predictor) leaves its term out.
+  for (role in setdiff(names(test_entry(id)$share$columns), names(cols))) {
+    text <- sub(paste0(" + {", role, "}"), "", text, fixed = TRUE)
+  }
   for (role in names(cols)) {
     text <- gsub(
       paste0("{", role, "}"),
@@ -40,6 +44,13 @@ share_formula <- function(id, cols) {
     )
   }
   stats::as.formula(text, env = globalenv())
+}
+
+# The model for a regression test (share$fit "lm"): stats::lm() on the picked
+# columns, which sufficient_stats() takes as it takes a model saved from R.
+# The fit, or the error object when lm() cannot fit the data.
+fit_share_model <- function(formula, data) {
+  tryCatch(stats::lm(formula, data = data), error = identity)
 }
 
 # Input problems the user can fix, in plain words (NULL when fine). These

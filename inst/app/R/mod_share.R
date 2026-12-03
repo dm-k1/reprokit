@@ -69,6 +69,7 @@ mod_share_ui <- function(id, datasets) {
             "input.source == 'csv' || input.source == 'demo'", ns = ns,
             selectInput(ns("test"), words$test_label,
                         choices = test_choices("share"), width = "100%"),
+            uiOutput(ns("preset_note")),
             uiOutput(ns("columns")),
             uiOutput(ns("options"))
           ),
@@ -212,6 +213,13 @@ mod_share_server <- function(id, datasets) {
       if (identical(analysis$test, input$test)) analysis
     })
 
+    # Says where the test and columns came from, while they still do.
+    output$preset_note <- renderUI({
+      if (!is.null(preset())) {
+        p(class = "small text-muted", words$preset_note)
+      }
+    })
+
     output$data <- renderUI({
       if (identical(input$source, "typed")) {
         return(explain(md(words$typed_explain), icon_name = "circle-info"))
@@ -269,9 +277,12 @@ mod_share_server <- function(id, datasets) {
       for (role in names(roles)) {
         type <- roles[[role]]$type
         choices <- column_choices(d, type)
+        optional <- isTRUE(roles[[role]]$optional)
         selected <- preset()$columns[[role]] %||%
-          default_column(d, type, taken)
+          if (optional) "" else default_column(d, type, taken)
         taken <- c(taken, selected)
+        # An optional column can be left out of the model.
+        if (optional) choices <- c(stats::setNames("", words$none_option), choices)
         selects[[role]] <- selectInput(
           ns(paste0("col_", role)), roles[[role]]$label,
           choices = choices, selected = selected, width = "100%"
@@ -295,7 +306,7 @@ mod_share_server <- function(id, datasets) {
         if ("mu" %in% options) {
           numericInput(ns("mu"),
                        label_with_help(words$mu_label, words$mu_help),
-                       value = 0)
+                       value = preset()$mu %||% 0)
         },
         if (any(c("tails", "level") %in% options)) {
           layout_columns(
@@ -322,6 +333,9 @@ mod_share_server <- function(id, datasets) {
       cols <- vapply(names(share$columns), function(role) {
         input[[paste0("col_", role)]] %||% NA_character_
       }, character(1))
+      # An optional column left empty is not part of the model.
+      optional <- vapply(share$columns, \(r) isTRUE(r$optional), logical(1))
+      cols <- cols[!(optional[names(cols)] & (is.na(cols) | cols == ""))]
       validate(need(!is.null(d) && !anyNA(cols), words$need_columns))
       problem <- column_problem(input$test, d, cols)
       validate(need(is.null(problem), problem))
@@ -334,6 +348,12 @@ mod_share_server <- function(id, datasets) {
         versions[[1L]]
       }
       formula_cols <- cols[setdiff(names(cols), unlist(share$column_args))]
+      # The regression tests take a fitted model, as the .rds route does.
+      if (identical(share$fit, "lm")) {
+        fit <- fit_share_model(share_formula(input$test, formula_cols), d)
+        if (inherits(fit, "error")) validate(conditionMessage(fit))
+        return(list(x = fit, args = list()))
+      }
       args <- list(data = d, test = version)
       for (arg in unlist(share$column_args)) args[[arg]] <- cols[[arg]]
       options <- unlist(share$options)

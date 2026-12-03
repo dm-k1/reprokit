@@ -62,7 +62,7 @@ help:
       to paste into your paper, and what readers lose.
   practice_for: For learning
   practice_steps:
-    - "Seven examples: four papers (one from the APA manual, three fictional) and three fictional datasets."
+    - "Sixteen examples: four papers (one from the APA manual, three fictional) and twelve fictional datasets, one for each test."
     - Read the story, then try it in Check Paper or Publish data.
     - Decide what you think, then open the answer.
   apa_text: >-
@@ -314,6 +314,8 @@ share:
     appendix: Appendix
     lost: What readers lose
   data_empty: Choose a file or a practice dataset above.
+  none_option: (none)
+  preset_note: Test and columns filled in from the practice dataset.
   data_rows: "{rows} rows, {cols} columns. The first rows:"
   codebook: In the file
   publish_raw: The raw data
