@@ -101,6 +101,7 @@
 <li><p>In the app, every one of the twelve tests has one practice dataset (fictional psychology studies, at least 20 per group or cell). Picking one presets its test and columns.</p></li>
 <li><p>In the app, a CSV file now works for simple regression, multiple regression and moderation: the app fits the linear model from the chosen columns and gives it to <code><a href="../reference/sufficient_stats.html">sufficient_stats()</a></code>, as the saved-model route does.</p></li>
 <li><p>In the app, Publish data asks up front whether APA reporting suffices for the data, and shows the verdict as one step on a three-step ladder: the APA numbers suffice, the APA numbers plus a few more suffice, or no summary suffices.</p></li>
+<li><p>In the app, the Check form’s “Other numbers” rows are replaced by a “Complementary statistics” block for each test: labelled boxes, with a note, for the numbers beyond the APA set that the check can use (for a paired t-test, r; for a regression, the standardized betas). The list comes from the new exported <code><a href="../reference/complementary_stats.html">complementary_stats()</a></code>, which also gives the extras the appendix offers (<code>use = "appendix"</code>); the app no longer sends a quantity the test does not take.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="coverage-0-1-0">Coverage<a class="anchor" aria-label="anchor" href="#coverage-0-1-0"></a></h3>

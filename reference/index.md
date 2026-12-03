@@ -23,6 +23,8 @@
 
 - [`coverage_table()`](https://dm-k1.github.io/reprokit/reference/coverage_table.md)
   : Coverage table generated from the handler registry
+- [`complementary_stats()`](https://dm-k1.github.io/reprokit/reference/complementary_stats.md)
+  : The complementary statistics of a test
 - [`conventions()`](https://dm-k1.github.io/reprokit/reference/conventions.md)
   : List the reporting conventions each handler accepts
 - [`handlers()`](https://dm-k1.github.io/reprokit/reference/handlers.md)
