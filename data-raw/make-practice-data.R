@@ -108,37 +108,38 @@ write_data(music, "practice-sight-reading.csv")
 workload <- round(clamp(rnorm(100, 3.4, 0.8), 1, 5), 1)
 autonomy <- round(clamp(rnorm(100, 3.2, 0.9), 1, 5), 1)
 support <- round(clamp(rnorm(100, 3.5, 0.8), 1, 5), 1)
+burnout_mean <- 2.6 + 0.55 * (workload - 3.4) - 0.3 * (autonomy - 3.2) -
+  0.05 * (support - 3.5)
 burnout <- data.frame(
   employee = ids("E", 100, 3L),
   workload = workload,
   autonomy = autonomy,
   support = support,
-  burnout = round(clamp(rnorm(100, 2.6 + 0.55 * (workload - 3.4) -
-    0.3 * (autonomy - 3.2) - 0.05 * (support - 3.5), 0.8), 1, 7), 1)
+  burnout = round(clamp(rnorm(100, burnout_mean, 0.8), 1, 7), 1)
 )
 write_data(burnout, "job-demands-burnout.csv")
 
 # 9. Stress, social support and wellbeing: 120 adults (moderation).
 stress <- round(clamp(rnorm(120, 20, 6), 0, 40))
 backing <- round(clamp(rnorm(120, 4.5, 1.1), 1, 7), 1)
+wellbeing_mean <- 60 - 0.9 * (stress - 20) + 0.6 * (stress - 20) * (backing - 4.5)
 wellbeing <- data.frame(
   participant = ids("W", 120, 3L),
   stress = stress,
   social_support = backing,
-  wellbeing = round(clamp(rnorm(120, 60 - 0.9 * (stress - 20) +
-    0.6 * (stress - 20) * (backing - 4.5), 8), 0, 100))
+  wellbeing = round(clamp(rnorm(120, wellbeing_mean, 8), 0, 100))
 )
 write_data(wellbeing, "stress-support-wellbeing.csv")
 
 # 10. Mindfulness, rumination and anxiety: 100 adults (simple mediation).
 mindful <- round(clamp(rnorm(100, 3.8, 0.8), 1, 6), 1)
 rumination <- round(clamp(rnorm(100, 3.6 - 0.5 * (mindful - 3.8), 0.7), 1, 5), 1)
+anxiety_mean <- 12 + 4 * (rumination - 3.6) - 0.4 * (mindful - 3.8)
 mediation <- data.frame(
   participant = ids("R", 100, 3L),
   mindfulness = mindful,
   rumination = rumination,
-  anxiety = round(clamp(rnorm(100, 12 + 4 * (rumination - 3.6) -
-    0.4 * (mindful - 3.8), 4), 0, 40))
+  anxiety = round(clamp(rnorm(100, anxiety_mean, 4), 0, 40))
 )
 write_data(mediation, "mindfulness-rumination-anxiety.csv")
 
