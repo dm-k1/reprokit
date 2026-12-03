@@ -43,6 +43,28 @@
       
       None: every number in block A follows from blocks A and B.
       
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 4 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "paired",
+        n = "10",
+        m = c(drug1 = "0.75", drug2 = "2.33"),
+        sd = c(drug1 = "1.79", drug2 = "2.00"),
+        t = "-4.06",
+        df = "9",
+        p = ".003",
+        d = c(drug1 = "-1.28"),
+        ci_lower = "-2.46",
+        ci_upper = "-0.70",
+        r = ".7952",
+        mu = 0,
+        variants = c("two.sided", "0.95", "d_z")
+      )
+      ```
+      
       ### Raw data
       
       Reason for not sharing the raw data: Consent did not cover public sharing.
@@ -92,6 +114,27 @@
       ### D. APA numbers a reader cannot check from these statistics
       
       None: every number in block A follows from blocks A and B.
+      
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "one_sample",
+        n = "20",
+        m = "1.54",
+        sd = "2.02",
+        t = "2.30",
+        df = "19",
+        p = ".033",
+        d = "0.52",
+        ci_lower = "0.60",
+        ci_upper = "2.48",
+        mu = 0.5,
+        variants = c("two.sided", "0.95", "cohen")
+      )
+      ```
       
       ### Raw data
       
@@ -145,6 +188,26 @@
       
       None: every number in block A follows from blocks A and B.
       
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "welch",
+        n = c("10", "10"),
+        m = structure(c("1" = "0.75", "2" = "2.33"), dim = 2L, dimnames = list(c("1", "2"))),
+        sd = structure(c("1" = "1.79", "2" = "2.00"), dim = 2L, dimnames = list(c("1", "2"))),
+        t = "-1.86",
+        df = "17.78",
+        p = ".079",
+        d = c("1" = "-0.83"),
+        ci_lower = "-3.37",
+        ci_upper = "0.21",
+        variants = c("two.sided", "0.95", "pooled", "welch")
+      )
+      ```
+      
       ### Raw data
       
       Reason for not sharing the raw data: Consent did not cover public sharing.
@@ -195,6 +258,23 @@
       
       M, SD per variable (r does not depend on them)
       
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (4 verified, 2 coherent, 2 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "pearson",
+        n = "32",
+        r = "-.87",
+        df = "30",
+        p = "< .001",
+        ci_lower = "-.93",
+        ci_upper = "-.74",
+        variants = c("two.sided", "0.95")
+      )
+      ```
+      
       ### Raw data
       
       Reason for not sharing the raw data: Consent did not cover public sharing.
@@ -243,6 +323,25 @@
       ### D. APA numbers a reader cannot check from these statistics
       
       None: every number in block A follows from blocks A and B.
+      
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "oneway",
+        n = c("10", "10", "10"),
+        m = structure(c(ctrl = "5.03", trt1 = "4.66", trt2 = "5.53"), dim = 3L, dimnames = list(c("ctrl", "trt1", "trt2"))),
+        sd = structure(c(ctrl = "0.58", trt1 = "0.79", trt2 = "0.44"), dim = 3L, dimnames = list(c("ctrl", "trt1", "trt2"))),
+        f = "4.85",
+        df1 = "2",
+        df2 = "27",
+        p = ".016",
+        eta2 = ".26",
+        variants = "eta2"
+      )
+      ```
       
       ### Raw data
       
@@ -294,6 +393,23 @@
       
       None: every number in block A follows from blocks A and B.
       
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 1 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "chisq",
+        n = matrix(c("1198", "1493", "557", "1278"), nrow = 2),
+        chisq = "91.61",
+        df = "1",
+        p = "< .001",
+        n_total = "4526",
+        v = ".14",
+        variants = "v"
+      )
+      ```
+      
       ### Raw data
       
       Reason for not sharing the raw data: Consent did not cover public sharing.
@@ -342,6 +458,22 @@
       ### D. APA numbers a reader cannot check from these statistics
       
       None: every number in block A follows from blocks A and B.
+      
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (2 verified, 1 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "gof",
+        n = c("11", "7", "14"),
+        df = "2",
+        n_total = "32",
+        dims = 3L,
+        p0 = TRUE,
+        variants = "w"
+      )
+      ```
       
       ### Raw data
       
@@ -395,6 +527,55 @@
       ### D. APA numbers a reader cannot check from these statistics
       
       None: every number in block A follows from blocks A and B.
+      
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (11 verified, 7 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "factorial",
+        n = matrix(c("10", "10", "10", "10", "10", "10"), nrow = 2),
+        m = matrix(c("13.23", "7.98", "22.70", "16.77", "26.06", "26.14"), nrow = 2),
+        sd = matrix(c("4.46", "2.75", "3.91", "2.52", "2.66", "4.80"), nrow = 2),
+        f = "15.57",
+        df1 = "1",
+        df2 = "54",
+        p = "< .001",
+        partial_eta2 = ".22",
+        dims = 2:3,
+        effect = "A",
+        variants = "partial_eta2"
+      )
+      check_reported(
+        test = "factorial",
+        n = matrix(c("10", "10", "10", "10", "10", "10"), nrow = 2),
+        m = matrix(c("13.23", "7.98", "22.70", "16.77", "26.06", "26.14"), nrow = 2),
+        sd = matrix(c("4.46", "2.75", "3.91", "2.52", "2.66", "4.80"), nrow = 2),
+        f = "92.00",
+        df1 = "2",
+        df2 = "54",
+        p = "< .001",
+        partial_eta2 = ".77",
+        dims = 2:3,
+        effect = "B",
+        variants = "partial_eta2"
+      )
+      check_reported(
+        test = "factorial",
+        n = matrix(c("10", "10", "10", "10", "10", "10"), nrow = 2),
+        m = matrix(c("13.23", "7.98", "22.70", "16.77", "26.06", "26.14"), nrow = 2),
+        sd = matrix(c("4.46", "2.75", "3.91", "2.52", "2.66", "4.80"), nrow = 2),
+        f = "4.11",
+        df1 = "2",
+        df2 = "54",
+        p = ".022",
+        partial_eta2 = ".13",
+        dims = 2:3,
+        effect = "AB",
+        variants = "partial_eta2"
+      )
+      ```
       
       ### Raw data
       
@@ -450,6 +631,49 @@
       
       None: every number in block A follows from blocks A and B.
       
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 9 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "factorial",
+        n = matrix(c("8", "14", "20", "6", "12", "9"), nrow = 2),
+        m = matrix(c("9.95", "10.99", "11.33", "10.41", "12.30", "14.24"), nrow = 2),
+        sd = matrix(c("1.45", "1.83", "2.03", "1.71", "2.26", "2.64"), nrow = 2),
+        f = "1.66",
+        df1 = "1",
+        df2 = "63",
+        p = ".202",
+        dims = 2:3,
+        effect = "A"
+      )
+      check_reported(
+        test = "factorial",
+        n = matrix(c("8", "14", "20", "6", "12", "9"), nrow = 2),
+        m = matrix(c("9.95", "10.99", "11.33", "10.41", "12.30", "14.24"), nrow = 2),
+        sd = matrix(c("1.45", "1.83", "2.03", "1.71", "2.26", "2.64"), nrow = 2),
+        f = "11.20",
+        df1 = "2",
+        df2 = "63",
+        p = "< .001",
+        dims = 2:3,
+        effect = "B"
+      )
+      check_reported(
+        test = "factorial",
+        n = matrix(c("8", "14", "20", "6", "12", "9"), nrow = 2),
+        m = matrix(c("9.95", "10.99", "11.33", "10.41", "12.30", "14.24"), nrow = 2),
+        sd = matrix(c("1.45", "1.83", "2.03", "1.71", "2.26", "2.64"), nrow = 2),
+        f = "2.48",
+        df1 = "2",
+        df2 = "63",
+        p = ".092",
+        dims = 2:3,
+        effect = "AB"
+      )
+      ```
+      
       ### Raw data
       
       Reason for not sharing the raw data: Consent did not cover public sharing.
@@ -504,6 +728,55 @@
       ### D. APA numbers a reader cannot check from these statistics
       
       None: every number in block A follows from blocks A and B.
+      
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (7 verified, 11 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "factorial",
+        n = matrix(c("8", "14", "20", "6", "12", "9"), nrow = 2),
+        m = matrix(c("9.95", "10.99", "11.33", "10.41", "12.30", "14.24"), nrow = 2),
+        sd = matrix(c("1.45", "1.83", "2.03", "1.71", "2.26", "2.64"), nrow = 2),
+        f = "1.95",
+        df1 = "1",
+        df2 = "63",
+        p = ".167",
+        partial_omega2 = ".01",
+        dims = 2:3,
+        effect = "A",
+        variants = "partial_omega2"
+      )
+      check_reported(
+        test = "factorial",
+        n = matrix(c("8", "14", "20", "6", "12", "9"), nrow = 2),
+        m = matrix(c("9.95", "10.99", "11.33", "10.41", "12.30", "14.24"), nrow = 2),
+        sd = matrix(c("1.45", "1.83", "2.03", "1.71", "2.26", "2.64"), nrow = 2),
+        f = "9.64",
+        df1 = "2",
+        df2 = "63",
+        p = "< .001",
+        partial_omega2 = ".20",
+        dims = 2:3,
+        effect = "B",
+        variants = "partial_omega2"
+      )
+      check_reported(
+        test = "factorial",
+        n = matrix(c("8", "14", "20", "6", "12", "9"), nrow = 2),
+        m = matrix(c("9.95", "10.99", "11.33", "10.41", "12.30", "14.24"), nrow = 2),
+        sd = matrix(c("1.45", "1.83", "2.03", "1.71", "2.26", "2.64"), nrow = 2),
+        f = "2.48",
+        df1 = "2",
+        df2 = "63",
+        p = ".092",
+        partial_omega2 = ".04",
+        dims = 2:3,
+        effect = "AB",
+        variants = "partial_omega2"
+      )
+      ```
       
       ### Raw data
       
@@ -572,6 +845,29 @@
       
       None: every number in block A follows from blocks A and B.
       
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (2 verified, 12 coherent, 1 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "lm_simple",
+        b = "-5.34",
+        se = "0.56",
+        t = "-9.56",
+        p = "< .001",
+        df2 = "30",
+        r2 = ".75",
+        adj_r2 = ".74",
+        df1 = "1",
+        f = "91.38",
+        p_model = "< .001",
+        n = "32",
+        sd = c("0.98", "6.03"),
+        r = "-.87"
+      )
+      ```
+      
       ### Raw data
       
       Reason for not sharing the raw data: Consent did not cover public sharing.
@@ -638,6 +934,30 @@
       ### D. APA numbers a reader cannot check from these statistics
       
       None: every number in block A follows from blocks A and B.
+      
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (2 verified, 12 coherent, 1 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "lm_simple",
+        b = "-5.34",
+        se = "0.56",
+        t = "-9.56",
+        p = "< .001",
+        df2 = "30",
+        r2 = ".75",
+        adj_r2 = ".74",
+        df1 = "1",
+        f = "91.38",
+        p_model = "< .001",
+        n = "32",
+        sd = c("0.98", "6.03"),
+        r = "-.87",
+        variants = "0.95"
+      )
+      ```
       
       ### Raw data
       
@@ -714,6 +1034,28 @@
       ### D. APA numbers a reader cannot check from these statistics
       
       None: every number in block A follows from blocks A and B.
+      
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (0 verified, 22 coherent, 7 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "lm",
+        b = c("(Intercept)" = "34.00", wt = "-2.88", hp = "-0.04", am1 = "2.08"),
+        se = c("(Intercept)" = "2.64", wt = "0.90", hp = "0.01", am1 = "1.38"),
+        t = c("(Intercept)" = "12.87", wt = "-3.18", hp = "-3.90", am1 = "1.51"),
+        p = c("(Intercept)" = "< .001", wt = ".004", hp = "< .001", am1 = ".141"),
+        df2 = "28",
+        r2 = ".84",
+        adj_r2 = ".82",
+        df1 = "3",
+        f = "48.96",
+        p_model = "< .001",
+        sd = c(wt = "0.98", hp = "68.56", am1 = "0.50", "(response)" = "6.03"),
+        variants = "0.99"
+      )
+      ```
       
       ### Raw data
       
@@ -793,6 +1135,28 @@
       
       None: every number in block A follows from blocks A and B.
       
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (0 verified, 22 coherent, 8 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "lm_moderation",
+        b = c("(Intercept)" = "49.81", wt = "-8.22", hp = "-0.12", "wt:hp" = "0.03"),
+        se = c("(Intercept)" = "3.61", wt = "1.27", hp = "0.02", "wt:hp" = "0.01"),
+        t = c("(Intercept)" = "13.82", wt = "-6.47", hp = "-4.86", "wt:hp" = "3.75"),
+        p = c("(Intercept)" = "< .001", wt = "< .001", hp = "< .001", "wt:hp" = "< .001"),
+        df2 = "28",
+        r2 = ".88",
+        adj_r2 = ".87",
+        df1 = "3",
+        f = "71.66",
+        p_model = "< .001",
+        sd = c(wt = "0.98", hp = "68.56", "wt:hp" = "341.94", "(response)" = "6.03"),
+        variants = "0.90"
+      )
+      ```
+      
       ### Raw data
       
       Reason for not sharing the raw data: Consent did not cover public sharing.
@@ -859,6 +1223,24 @@
       
       the CI of a·b (inferred by bootstrap, which resamples cases; summaries cannot)
       
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (4 verified, 18 coherent, 5 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "mediation",
+        b = c(a = "46.16", b = "-0.03", c = "-5.34", c_prime = "-3.88"),
+        se = c(a = "9.63", b = "0.01", c = "0.56", c_prime = "0.63"),
+        t = c(a = "4.80", b = "-3.52", c = "-9.56", c_prime = "-6.13"),
+        p = c(a = "< .001", b = ".001", c = "< .001", c_prime = "< .001"),
+        df = c(a = "30", b = "29", c = "30", c_prime = "29"),
+        n = "32",
+        indirect = "-1.4666",
+        variants = "0.95"
+      )
+      ```
+      
       ### Raw data
       
       Reason for not sharing the raw data: Consent did not cover public sharing.
@@ -908,6 +1290,24 @@
       ### D. APA numbers a reader cannot check from these statistics
       
       None: every number in block A follows from blocks A and B.
+      
+      ### Check at the printed precision
+      
+      These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      
+      ```r
+      check_reported(
+        test = "oneway",
+        n = c("10", "10", "10"),
+        m = structure(c(ctrl = "5.03", trt1 = "4.66", trt2 = "5.53"), dim = 3L, dimnames = list(c("ctrl", "trt1", "trt2"))),
+        sd = structure(c(ctrl = "0.58", trt1 = "0.79", trt2 = "0.44"), dim = 3L, dimnames = list(c("ctrl", "trt1", "trt2"))),
+        f = "4.85",
+        df1 = "2",
+        df2 = "27",
+        p = ".016",
+        eta2 = ".26"
+      )
+      ```
       
       ### Raw data
       
