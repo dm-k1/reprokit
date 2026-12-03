@@ -218,7 +218,7 @@ lm_simple_relations <- function(term) {
 
 # The relations of a regression handler for the coefficients named in `terms`. `k` is
 # the number of predictor columns, when known; simple regression has k = 1.
-lm_relations <- function(terms, k = NULL, simple = FALSE) {
+lm_relations <- function(terms, k = NULL, simple = FALSE, variables = NULL) {
   if (simple && length(terms) != 1L) {
     abort_input(
       "Simple regression has one coefficient (the slope); got ",
@@ -229,11 +229,18 @@ lm_relations <- function(terms, k = NULL, simple = FALSE) {
     lm_model_relations(),
     if (!is.null(k)) list(lm_df_from_n(k)),
     lapply(terms, lm_beta_relation),
-    if (simple) lm_simple_relations(terms))
+    if (simple) lm_simple_relations(terms),
+    lm_moment_relations(lm_moment_spec(variables, simple), terms, k))
 }
 
-relations_lm_simple <- function(terms = "x") lm_relations(terms, k = 1L, simple = TRUE)
-relations_lm_multiple <- function(terms = "x", k = NULL) lm_relations(terms, k)
+# `variables` (list(x = predictor names)) adds the relations that recompute the model from the
+# moments of those variables (regression-moments.R); the coefficients default to them.
+relations_lm_simple <- function(terms = NULL, variables = NULL) {
+  lm_relations(moment_terms(terms, variables), k = 1L, simple = TRUE, variables = variables)
+}
+relations_lm_multiple <- function(terms = NULL, k = NULL, variables = NULL) {
+  lm_relations(moment_terms(terms, variables), k, variables = variables)
+}
 
 # The model's R squared may be an adjusted one reported under the plain label, which
 # can be negative.
@@ -282,6 +289,7 @@ register_lm_family <- function() {
       covered = "standardized \u03b2, sign(b)\u00b7\u221aR\u00b2, or t/\u221a(t\u00b2+df)"
     )),
     relations = relations_lm_simple,
+    moment_variables = list(x = "x"),
     example = function() {
       list(x = stats::lm(mpg ~ wt, data = base_data("mtcars")), args = list())
     }
@@ -298,6 +306,7 @@ register_lm_family <- function() {
     sufficient = c("n", "m", "sd", "r_all"),
     additions = list(r_all = addition(why = lm_overlap_why)),
     relations = relations_lm_multiple,
+    moment_variables = list(x = c("x1", "x2")),
     example = function() {
       list(x = stats::lm(mpg ~ wt + hp + factor(am), data = base_data("mtcars")),
            args = list())
@@ -319,6 +328,7 @@ register_lm_family <- function() {
                                 "distributed together."))
     ),
     relations = relations_lm_multiple,
+    moment_variables = list(x = c("x", "z", "x:z")),
     example = function() {
       list(x = stats::lm(mpg ~ wt * hp, data = base_data("mtcars")), args = list())
     }

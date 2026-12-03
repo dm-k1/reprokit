@@ -58,6 +58,7 @@ register_mediation_simple <- function() {
       indirect_ci_upper = "inferred by bootstrap, which resamples cases; summaries cannot"
     ),
     relations = relations_mediation,
+    moment_variables = list(x = "x", m = "m", y = "y"),
     appendix_table = mediation_appendix_table,
     appendix_effects = function(s, answers, digits) character(),
     extras = list(
@@ -78,7 +79,7 @@ register_mediation_simple <- function() {
 # Each path is a regression coefficient with its own df: n - 2 for a and c (one
 # predictor), n - 3 for b and c' (two). Each path's CI is the lm CI relation
 # (b -/+ t_crit SE at the df of the path, levels of ADR 0014). No relation involves a*b.
-relations_mediation <- function(terms = mediation_paths()) {
+relations_mediation <- function(terms = mediation_paths(), variables = NULL) {
   unknown <- setdiff(terms, mediation_paths())
   if (length(unknown) > 0L) {
     abort_input(
@@ -102,7 +103,7 @@ relations_mediation <- function(terms = mediation_paths()) {
       lm_term_relations(path, df = paste0("df:", path)),
       if (path != "c_prime") mediation_model_relations(path, k)
     )
-  }), recursive = FALSE), indirect)
+  }), recursive = FALSE), indirect, mediation_moment_relations(variables))
 }
 
 # The model-level numbers PROCESS prints for a regression: R squared, F(df1, df2) and its

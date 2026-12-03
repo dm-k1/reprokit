@@ -14,7 +14,7 @@ is_fractional <- function(entry, quantity, variants) {
 }
 
 check_handler <- function(handler, ..., variants = NULL, mu = 0, dims = NULL, p0 = NULL,
-                          effect = NULL, k = NULL) {
+                          effect = NULL, k = NULL, variables = NULL) {
   entry <- get_handler(handler)
   if ("effect" %in% entry$test_args && is.null(effect)) {
     abort_input(
@@ -22,7 +22,8 @@ check_handler <- function(handler, ..., variants = NULL, mu = 0, dims = NULL, p0
       "`effect = \"A\"`, `\"B\"` or `\"AB\"`."
     )
   }
-  args <- test_arguments(mu = mu, dims = dims, p0 = p0, effect = effect, k = k)
+  args <- test_arguments(mu = mu, dims = dims, p0 = p0, effect = effect, k = k,
+                         variables = variables)
   dots <- list(...)
   has_terms <- !is.null(entry$design$terms)
   if (has_terms) {
@@ -151,6 +152,8 @@ relations_at <- function(entry, args = list()) {
       if (!(is.character(value) && length(value) >= 1L && !anyNA(value) && all(nzchar(value)))) {
         abort_input("`terms` must be coefficient names.")
       }
+    } else if (name == "variables") {
+      check_moment_variables(value)
     } else if (name == "k") {
       if (!(is.numeric(value) && length(value) == 1L && is.finite(value) && value >= 1 &&
               value == round(value))) {
@@ -811,6 +814,14 @@ convention_notes <- function(numbers) {
 # `evaluable` names the relations that could be evaluated, or NULL for all.
 coverage_level <- function(handler, reported_names, evaluable = NULL) {
   if (!is.null(handler$sufficient) && all(handler$sufficient %in% reported_names)) {
+    return(3L)
+  }
+  # A regression's sufficient set is named per variable once the variables are given
+  # ("m:wt", "r:wt|hp"): it is complete when every input of the moment relations is reported.
+  from_moments <- Filter(function(rel) grepl("_from_moments:", rel$name, fixed = TRUE),
+                         handler$relations)
+  if (length(from_moments) > 0L &&
+        all(unlist(lapply(from_moments, function(rel) rel$inputs)) %in% reported_names)) {
     return(3L)
   }
   usable <- Filter(function(rel) {

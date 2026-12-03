@@ -440,3 +440,37 @@ mediation_moment_relations <- function(v) {
     model(v$x, v$y, "c", "c"),
     model(c(v$x, v$m), v$y, c("c_prime", "b"), "b"))
 }
+
+# Wiring ------------------------------------------------------------------------------------
+
+# The coefficients a regression handler builds relations for: the ones given, else the
+# predictors of the variables given, else a placeholder "x".
+moment_terms <- function(terms, variables) {
+  if (!is.null(terms)) return(terms)
+  if (!is.null(variables$x)) variables$x else "x"
+}
+
+# `variables` is a list of names: `x` the predictors of a regression (the product term of a
+# moderation among them), or `x`, `m`, `y` for a mediation.
+check_moment_variables <- function(value) {
+  ok <- is.list(value) && length(value) > 0L && !is.null(names(value)) &&
+    all(names(value) %in% c("x", "m", "y")) &&
+    all(vapply(value, function(v) {
+      is.character(v) && length(v) >= 1L && !anyNA(v) && all(nzchar(v))
+    }, logical(1)))
+  if (!ok || anyDuplicated(unlist(value))) {
+    abort_input("`variables` must be a list of distinct variable names (`x`, and for a ",
+                "mediation `m` and `y`).")
+  }
+  invisible(value)
+}
+
+lm_moment_spec <- function(variables, simple) {
+  if (is.null(variables)) return(NULL)
+  if (is.null(variables$x)) abort_input("`variables` needs the predictors, `x`.")
+  if (simple && length(variables$x) != 1L) {
+    abort_input("Simple regression has one predictor; moments were given for ",
+                paste0("'", variables$x, "'", collapse = ", "), ".")
+  }
+  moment_spec(variables$x, "(response)", simple = simple)
+}
