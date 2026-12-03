@@ -125,6 +125,9 @@ test_that("the appendix extras use typeset symbols, eta squared first for a t te
   expect_identical(unname(labels), c("η²", "ω²"))
   out <- appendix(extra ~ group, data = sleep, test = "welch", extra = c("omega2", "eta2"),
                   sharing_reason = "x")
-  expect_match(paste(out, collapse = "\n"), "η²")
-  expect_false(grepl("eta2|omega2", paste(out, collapse = "\n")))
+  text <- paste(out, collapse = "\n")
+  expect_match(text, "η²")
+  # The tables use the typeset symbols; only the runnable check call names the quantities.
+  tables <- sub("(?s)```r.*?```", "", text, perl = TRUE)
+  expect_false(grepl("eta2|omega2", tables))
 })
