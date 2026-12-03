@@ -81,7 +81,7 @@
 #'   rounded to a whole unit, not an exact count. `NULL` when every count is exact.
 #' @param labels Named character vector, quantity name to the words the coverage
 #'   table and the appendix use for it (`n = "the contingency table"`), or `NULL`.
-#' @param appendix_table `function(s)` returning the markdown lines of the
+#' @param appendix_table `function(s, digits)` returning the markdown lines of the
 #'   counts table that replaces the n, M and SD table in block A of the
 #'   appendix, or `NULL`.
 #' @param appendix_effects `function(s, answers, digits)` returning the markdown

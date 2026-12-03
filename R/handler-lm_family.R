@@ -332,42 +332,59 @@ register_lm_family <- function() {
 # CI of each coefficient follows from b, SE, df and the confidence level the paper
 # states; the level is the author's, so the appendix gives no CI of its own.
 lm_appendix_table <- function(s, digits = 2L) {
-  cp <- lm_crossproducts(s)
   weighted <- isTRUE(s$meta$weighted)
-  cov <- cp$s / (cp$w - 1)
-  sd <- sqrt(diag(cov))
-  cors <- stats::cov2cor(cov)
-  vars <- names(s$stats$mean)
-  shown <- sub("^\\(response\\)$", paste0(s$meta$response, " (outcome)"), vars)
-  reproduced <- source_reproduce(s)
-  terms <- sub("^estimate:", "", grep("^estimate:", names(reproduced), value = TRUE))
-  coefs <- vapply(terms, function(term) {
-    appendix_row(c(term, appendix_number(reproduced[[paste0("estimate:", term)]], digits),
-                   appendix_number(reproduced[[paste0("se:", term)]], digits),
-                   appendix_number(reproduced[[paste0("t:", term)]], digits),
-                   appendix_p(reproduced[[paste0("p:", term)]])))
+  x <- lm_table_text(s, digits)
+  shown <- sub("^\\(response\\)$", paste0(s$meta$response, " (outcome)"), x$vars)
+  coefs <- vapply(x$terms, function(term) {
+    appendix_row(c(term, x$b[[term]], x$se[[term]], x$t[[term]], x$p[[term]]))
   }, character(1), USE.NAMES = FALSE)
   c(paste0("n = ", s$stats$n, if (weighted) paste0(" (weighted fit, sum of weights ",
-                                                   appendix_number(cp$w, digits), ")")), "",
+                                                   x$weights, ")")), "",
     appendix_row(c("Variable", "M", paste0("SD", if (weighted) " (weighted)"))),
     appendix_row(rep("---", 3L)),
-    vapply(seq_along(vars), function(i) {
-      appendix_row(c(shown[i], appendix_number(s$stats$mean[[i]], digits),
-                     appendix_number(sd[[i]], digits)))
+    vapply(seq_along(x$vars), function(i) {
+      appendix_row(c(shown[i], x$m[[i]], x$sd[[i]]))
     }, character(1), USE.NAMES = FALSE),
     "",
     "Correlations of the model columns and the outcome:", "",
-    appendix_row(c("", shown)), appendix_row(rep("---", length(vars) + 1L)),
-    vapply(seq_along(vars), function(i) {
-      appendix_row(c(shown[i], appendix_number(cors[i, ], digits, leading_zero = FALSE)))
+    appendix_row(c("", shown)), appendix_row(rep("---", length(x$vars) + 1L)),
+    vapply(seq_along(x$vars), function(i) {
+      appendix_row(c(shown[i], x$cors[i, ]))
     }, character(1), USE.NAMES = FALSE),
     "",
     appendix_row(c("Coefficient", "b", "SE", "t", "p")), appendix_row(rep("---", 5L)),
     coefs,
     "",
-    paste0("df = ", appendix_df(reproduced[["dendf"]], digits), " for every coefficient. ",
+    paste0("df = ", x$df, " for every coefficient. ",
            "Each coefficient's confidence interval is b \u00b1 t(df) \u00d7 SE at the level ",
            "the paper states."))
+}
+
+# The numbers of block A's tables as printed (strings): the variables' M and SD, their
+# correlations, each coefficient's b, SE, t and p, and the residual df. The appendix and the
+# check of what it prints both read this, so what is checked is what is printed.
+lm_table_text <- function(s, digits) {
+  cp <- lm_crossproducts(s)
+  cov <- cp$s / (cp$w - 1)
+  vars <- names(s$stats$mean)
+  reproduced <- source_reproduce(s)
+  terms <- sub("^estimate:", "", grep("^estimate:", names(reproduced), value = TRUE))
+  per_term <- function(prefix, format) {
+    stats::setNames(vapply(terms, function(term) format(reproduced[[paste0(prefix, term)]]),
+                           character(1)), terms)
+  }
+  list(
+    vars = vars, terms = terms, weights = appendix_number(cp$w, digits),
+    m = appendix_number(unname(s$stats$mean), digits),
+    sd = appendix_number(sqrt(diag(cov)), digits),
+    cors = matrix(appendix_number(stats::cov2cor(cov), digits, leading_zero = FALSE),
+                  nrow = length(vars)),
+    b = per_term("estimate:", function(v) appendix_number(v, digits)),
+    se = per_term("se:", function(v) appendix_number(v, digits)),
+    t = per_term("t:", function(v) appendix_number(v, digits)),
+    p = per_term("p:", appendix_p),
+    df = appendix_df(reproduced[["dendf"]], digits)
+  )
 }
 
 # Standardized coefficients beta = b SD_x / SD_y, one per model column (the intercept has none).
@@ -386,16 +403,26 @@ lm_beta_values <- function(s, answers, digits) {
 }
 
 lm_appendix_effects <- function(s, answers, digits) {
-  reproduced <- source_reproduce(s)
-  if (is.null(reproduced[["F"]])) return(character())
+  x <- lm_model_text(s, digits)
+  if (is.null(x)) return(character())
   c(appendix_row(c("Model", "Value")), appendix_row(c("---", "---")),
-    appendix_row(c("R\u00b2", appendix_number(reproduced[["r.squared"]], digits,
-                                              leading_zero = FALSE))),
-    appendix_row(c("Adjusted R\u00b2", appendix_number(reproduced[["adj.r.squared"]], digits,
-                                                       leading_zero = FALSE))),
-    appendix_row(c(paste0("F(", appendix_df(reproduced[["numdf"]], digits), ", ",
-                          appendix_df(reproduced[["dendf"]], digits), ")"),
-                   appendix_number(reproduced[["F"]], digits))),
-    appendix_row(c("p (model)", appendix_p(stats::pf(reproduced[["F"]], reproduced[["numdf"]],
-                                                     reproduced[["dendf"]], lower.tail = FALSE)))))
+    appendix_row(c("R\u00b2", x$r2)),
+    appendix_row(c("Adjusted R\u00b2", x$adj_r2)),
+    appendix_row(c(paste0("F(", x$df1, ", ", x$df2, ")"), x$f)),
+    appendix_row(c("p (model)", x$p_model)))
+}
+
+# The model-level numbers of the regression as printed, or NULL when there is no F.
+lm_model_text <- function(s, digits) {
+  reproduced <- source_reproduce(s)
+  if (is.null(reproduced[["F"]])) return(NULL)
+  list(
+    r2 = appendix_number(reproduced[["r.squared"]], digits, leading_zero = FALSE),
+    adj_r2 = appendix_number(reproduced[["adj.r.squared"]], digits, leading_zero = FALSE),
+    df1 = appendix_df(reproduced[["numdf"]], digits),
+    df2 = appendix_df(reproduced[["dendf"]], digits),
+    f = appendix_number(reproduced[["F"]], digits),
+    p_model = appendix_p(stats::pf(reproduced[["F"]], reproduced[["numdf"]],
+                                   reproduced[["dendf"]], lower.tail = FALSE))
+  )
 }

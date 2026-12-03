@@ -411,11 +411,10 @@ anova_factorial_reported <- function(x, data, test, ss_type = NULL, ...) {
 # Appendix -------------------------------------------------------------------------
 
 # One row per cell: the levels, then n, M and SD.
-anova_factorial_appendix_table <- function(s) {
+anova_factorial_appendix_table <- function(s, digits = 2L) {
   dims <- s$meta$dims
   names_ <- s$meta$factor_names
   levels_ <- s$meta$level_labels
-  digits <- 2L
   c(appendix_row(c(names_, "n", "M", "SD")),
     appendix_row(rep("---", 5L)),
     vapply(seq_along(s$stats$n), function(i) {
@@ -452,39 +451,52 @@ factorial_partial_effects <- function(s, answers) {
 }
 
 anova_factorial_appx_effects <- function(s, answers, digits) {
-  type <- answers$test
-  balanced <- isTRUE(s$meta$balanced)
   names_ <- s$meta$factor_names
-  dims <- s$meta$dims
   convention <- answers$convention
   convention_text <- if (is.na(convention)) "effect size" else variant_label(convention)
   header <- c(appendix_row(c("Effect", "F(df1, df2)", "p", convention_text)),
               appendix_row(rep("---", 4L)))
-  at <- function(effect_type) {
-    e <- factorial_effects(s$stats$n, s$stats$mean, s$stats$sd, dims, effect_type)
-    list(effects = e$effects, df2 = e$df2)
-  }
   rows <- vapply(c("A", "B", "AB"), function(effect) {
     label <- switch(effect, A = names_[1L], B = names_[2L],
                     AB = paste0(names_[1L], " \u00d7 ", names_[2L]))
-    needs_type <- effect != "AB" && !balanced && is.na(type)
-    if (needs_type) {
+    x <- factorial_effect_text(s, answers, digits)[[effect]]
+    if (is.null(x)) {
       return(appendix_row(c(label, "not computed: declare the SS type (block C)", "-", "-")))
     }
-    res <- at(if (is.na(type)) "III" else type)
-    e <- res$effects[[effect]]
-    size <- if (is.na(convention)) {
+    size <- if (is.null(x$size)) {
       "not computed: declare the effect-size convention (block C)"
+    } else {
+      x$size
+    }
+    appendix_row(c(label, paste0("F(", x$df1, ", ", x$df2, ") = ", x$f), x$p, size))
+  }, character(1), USE.NAMES = FALSE)
+  c(header, rows)
+}
+
+# The three F tests as printed (strings): F, its df, p and the declared effect size, per effect
+# ("A", "B", "AB"). NULL for an effect of an unbalanced design whose SS type is not declared (it
+# depends on it); `size` is NULL while the effect-size convention is not declared. The appendix
+# and the check of what it prints both read this.
+factorial_effect_text <- function(s, answers, digits) {
+  type <- answers$test
+  convention <- answers$convention
+  dims <- s$meta$dims
+  balanced <- isTRUE(s$meta$balanced)
+  at <- factorial_effects(s$stats$n, s$stats$mean, s$stats$sd, dims,
+                          if (is.na(type)) "III" else type)
+  out <- lapply(c(A = "A", B = "B", AB = "AB"), function(effect) {
+    if (effect != "AB" && !balanced && is.na(type)) return(NULL)
+    e <- at$effects[[effect]]
+    size <- if (is.na(convention)) {
+      NULL
     } else if (convention == "partial_eta2") {
       appendix_number(e$eta2, digits, leading_zero = FALSE)
     } else {
       gain <- e$df1 * (e$f - 1)
-      appendix_number(gain / (gain + res$df2 + prod(dims)), digits, leading_zero = FALSE)
+      appendix_number(gain / (gain + at$df2 + prod(dims)), digits, leading_zero = FALSE)
     }
-    appendix_row(c(label, paste0("F(", appendix_df(e$df1, digits), ", ",
-                                 appendix_df(res$df2, digits), ") = ",
-                                 appendix_number(e$f, digits)),
-                   appendix_p(e$p), size))
-  }, character(1), USE.NAMES = FALSE)
-  c(header, rows)
+    list(f = appendix_number(e$f, digits), df1 = appendix_df(e$df1, digits),
+         df2 = appendix_df(at$df2, digits), p = appendix_p(e$p), size = size)
+  })
+  out
 }
