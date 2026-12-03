@@ -13,12 +13,16 @@ on:
       scripts:
         description: "Which validation script to run (mode validate)"
         type: choice
-        options: [both, check-false-positives, check-planted-errors, check-appendix-roundtrip]
-        default: both
+        options: [all, check-false-positives, check-planted-errors, check-range-soundness, check-appendix-roundtrip]
+        default: all
       shards:
         description: "Gate shards to profile (mode profile), comma-separated, e.g. 5,6; empty = all 8"
         type: string
         default: ""
+      calibrate:
+        description: "Gate jobs: no checked-share minimum, to read the shares the run suggests"
+        type: boolean
+        default: false
 
 name: validation
 
@@ -44,7 +48,7 @@ jobs:
           echo "shards=[${list}]" >> "$GITHUB_OUTPUT"
 
   false-positives:
-    if: ${{ inputs.mode == 'validate' && (inputs.scripts == 'both' || inputs.scripts == 'check-false-positives') }}
+    if: ${{ inputs.mode == 'validate' && (inputs.scripts == 'all' || inputs.scripts == 'check-false-positives') }}
     name: false-positives (${{ matrix.name }})
     runs-on: ubuntu-latest
     strategy:
@@ -63,10 +67,15 @@ jobs:
           - {name: lm-multiple, types: "lm_multiple,lm_multiple_factor,lm_multiple_weighted,lm_multiple_small_n"}
           - {name: lm-moderation, types: "lm_moderation,lm_moderation_weighted,lm_moderation_small_n"}
           - {name: mediation, types: "mediation_small,mediation_large,mediation_mixed"}
+          - {name: moments-simple-k2, types: "moments_simple,moments_k2"}
+          - {name: moments-k3plus, types: "moments_k3plus"}
+          - {name: moments-moderation, types: "moments_moderation_product,moments_moderation_no_product"}
+          - {name: moments-mediation, types: "moments_mediation"}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       NOT_CRAN: "true"
       REPROKIT_TEST_TYPES: ${{ matrix.types }}
+      REPROKIT_VALIDATION_CALIBRATE: ${{ inputs.calibrate && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
@@ -89,17 +98,17 @@ jobs:
             inst/validation/results/check-false-positives--*.txt
 
   planted-errors:
-    if: ${{ inputs.mode == 'validate' && (inputs.scripts == 'both' || inputs.scripts == 'check-planted-errors') }}
-    name: planted-errors (${{ matrix.types }})
+    if: ${{ inputs.mode == 'validate' && (inputs.scripts == 'all' || inputs.scripts == 'check-planted-errors') }}
+    name: planted-errors (${{ matrix.sections }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        types: [t_r_f, chisq, factorial, regression, cross_complete]
+        sections: [t_r_f, chisq, factorial, regression, cross_complete, moments]
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       NOT_CRAN: "true"
-      REPROKIT_TEST_TYPES: ${{ matrix.types }}
+      REPROKIT_TEST_TYPES: ${{ matrix.sections }}
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
@@ -116,10 +125,37 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: validation-check-planted-errors-${{ matrix.types }}
+          name: validation-check-planted-errors-${{ matrix.sections }}
           path: |
             planted-errors.log
             inst/validation/results/check-planted-errors--*.txt
+
+  range-soundness:
+    if: ${{ inputs.mode == 'validate' && (inputs.scripts == 'all' || inputs.scripts == 'check-range-soundness') }}
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      NOT_CRAN: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::devtools, local::.
+          needs: check
+      - name: Run check-range-soundness.R
+        run: |
+          Rscript -e 'devtools::load_all(quiet = TRUE); source("inst/validation/check-range-soundness.R")' 2>&1 | tee range-soundness.log
+          grep -qE '^PASS' range-soundness.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-check-range-soundness
+          path: |
+            range-soundness.log
+            inst/validation/results/check-range-soundness*.txt
 
   appendix-roundtrip:
     if: ${{ inputs.mode == 'validate' && inputs.scripts == 'check-appendix-roundtrip' }}
@@ -148,9 +184,18 @@ jobs:
             appendix-roundtrip.log
             inst/validation/results/check-appendix-roundtrip*.txt
 
+  # Always runs in validate mode: fails when a gate group or planted-errors section of the
+  # scripts is in no matrix here (so a new group cannot be silently left out), or the reverse.
+  matrix-guard:
+    if: ${{ inputs.mode == 'validate' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/scripts/check-validation-matrix.sh
+
   summary:
     if: ${{ always() && inputs.mode == 'validate' }}
-    needs: [false-positives, planted-errors, appendix-roundtrip]
+    needs: [false-positives, planted-errors, range-soundness, appendix-roundtrip, matrix-guard]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
