@@ -134,6 +134,41 @@ check:
     Optional. Fill in any of these the paper also reports. They add checks,
     and some let reprokit check numbers that the APA set alone cannot.
   term_n: "Coefficient {j}"
+  moments:
+    variables_title: Variables
+    variables_help: >-
+      The mean and SD of every variable, the outcome included, as in the
+      paper's table of descriptives.
+    variable_column: Variable
+    grid_title: Correlations
+    grid_help: >-
+      The correlation of each pair of variables, as printed. Each is read
+      once, below the diagonal.
+    label_m: "Mean of {variable}"
+    label_sd: "SD of {variable}"
+    label_r: "Correlation of {row} with {column}"
+    need_every: "Fill in {label} for every variable, or leave that column empty."
+    outcome_name: outcome
+    variables:
+      predictor: Predictor
+      predictor_n: "Predictor {j}"
+      outcome: Outcome
+      x: X (predictor)
+      z: Z (moderator)
+      product: X·Z (product term, optional)
+      mediation_x: X (predictor)
+      mediation_m: M (mediator)
+      mediation_y: Y (outcome)
+    note_regression: >-
+      With these, reprokit recomputes each coefficient, its SE, R² and F from
+      the descriptives. Predictors are in the order of the coefficients table.
+    note_moderation: >-
+      The usual table of descriptives does not list the product term X·Z. Add
+      its row if the paper gives it; without it the coefficients and R² cannot
+      be confirmed from the descriptives, and the other checks still apply.
+    note_mediation: >-
+      With these, reprokit recomputes the paths a, b, c and c' from the
+      descriptives.
   complementary_notes:
     eta2: Effect size, as printed (η²).
     omega2: Effect size, as printed (ω²).
