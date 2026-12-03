@@ -1222,7 +1222,7 @@ cat(if (new_ok) "\nPASS" else "\nFAIL", ": cross-complete planted errors, errors
 # predictor), 2 predictors, 3 to 6, moderation (the X:Z row printed), simple mediation (the a and
 # b paths). Errors: b or se shifted by 10 to 50 per cent, R2 by 0.05 to 0.30 (kept in 0..1). Two
 # subsets: the target number with the descriptives, and every number of the paper with them.
-# PASS: no errors; no allowed target number flagged (in the all-numbers subset the other printed numbers of the paper are left as they were, so a flag there can come from them); every class x type cell flags at least once; the
+# PASS: no errors; no allowed number flagged in any subset; every class x type cell flags at least once; the
 # share of likely-detectable errors flagged is at least `mom_min_detect`.
 set.seed(20261203)
 mom_min_detect <- 0.70
@@ -1333,8 +1333,17 @@ for (i in seq_len(n_mom)) {
   for (sub in c("target", "all")) {
     res <- mom_check(planted, sub)
     outcome <- if (inherits(res, "error")) "error" else if (!res$consistent) "flagged" else "not flagged"
+    detail <- ""
+    if (outcome == "flagged") {
+      bad <- res$numbers[res$numbers$status == "inconsistent", ]
+      detail <- paste0("planted ", cell$type, if (!is.null(planted$term)) paste0(" of ", planted$term)
+                       else if (!is.null(planted$path)) paste0(" of path ", planted$path),
+                       " = ", planted$printed, "; flagged: ",
+                       paste0(bad$quantity, " = ", bad$reported, collapse = ", "))
+    }
     mom_rows[[length(mom_rows) + 1L]] <- data.frame(case = i, cls = cell$cls, type = cell$type,
-                                                   subset = sub, outcome = outcome, oracle = oracle)
+                                                   subset = sub, outcome = outcome, oracle = oracle,
+                                                   detail = detail)
   }
 }
 mom_results <- do.call(rbind, mom_rows)
@@ -1347,7 +1356,15 @@ print(mom_table, row.names = FALSE)
 mom_cov <- mom_results[mom_results$oracle != "edge", ]
 print(as.data.frame(table(oracle = mom_cov$oracle, outcome = mom_cov$outcome, subset = mom_cov$subset)), row.names = FALSE)
 mom_errors <- sum(mom_results$outcome == "error")
-mom_false <- sum(mom_cov$oracle == "undetectable" & mom_cov$outcome == "flagged" & mom_cov$subset == "target")
+mom_false <- sum(mom_cov$oracle == "undetectable" & mom_cov$outcome == "flagged")
+if (mom_false > 0L) {
+  cat("first oracle-allowed numbers that were flagged (design, subset, planted quantity, flagged):\n")
+  shown <- utils::head(mom_cov[mom_cov$oracle == "undetectable" & mom_cov$outcome == "flagged", ], 5L)
+  for (k in seq_len(nrow(shown))) {
+    cat("  design ", shown$case[k], " (", shown$cls[k], "), subset ", shown$subset[k], ": ",
+        shown$detail[k], "\n", sep = "")
+  }
+}
 mom_likely <- mom_cov[mom_cov$oracle == "detectable", ]
 mom_detect <- mean(mom_likely$outcome == "flagged")
 by_class <- tapply(mom_likely$outcome == "flagged", mom_likely$cls, mean)
