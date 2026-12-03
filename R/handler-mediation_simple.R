@@ -244,39 +244,57 @@ mediation_reported <- function(x, data = NULL, test = NULL, mediator = NULL, ...
   mediation_gather(fit(mn, xn), fit(yn, xn), fit(yn, c(xn, mn)), xn, mn)
 }
 
+# The indirect effect is a product of two printed numbers, so it gets two decimals more.
+mediation_indirect_digits <- function(digits) digits + 2L
+
 # Appendix (block A): n, M, SD and correlations of X, M and Y, the four paths and a*b.
 # The CI of a*b is not in the appendix's numbers: block D says why.
 mediation_appendix_table <- function(s, digits = 2L) {
-  cov <- s$stats$cov
-  vars <- names(s$stats$mean)
-  cors <- stats::cov2cor(cov)
-  reproduced <- source_reproduce(s)
+  x <- mediation_table_text(s, digits)
   labels <- c(a = "a (X to M)", b = "b (M to Y, X held constant)", c = "c (X to Y)",
               c_prime = "c' (X to Y, M held constant)")
   c(paste0("n = ", s$stats$n), "",
     appendix_row(c("Variable", "M", "SD")), appendix_row(rep("---", 3L)),
-    vapply(seq_along(vars), function(i) {
-      appendix_row(c(paste0(vars[i], c(" (X)", " (M)", " (Y)")[i]),
-                     appendix_number(s$stats$mean[[i]], digits),
-                     appendix_number(sqrt(cov[i, i]), digits)))
+    vapply(seq_along(x$vars), function(i) {
+      appendix_row(c(paste0(x$vars[i], c(" (X)", " (M)", " (Y)")[i]), x$m[[i]], x$sd[[i]]))
     }, character(1), USE.NAMES = FALSE),
     "",
     "Correlations of X, M and Y:", "",
-    appendix_row(c("", vars)), appendix_row(rep("---", length(vars) + 1L)),
-    vapply(seq_along(vars), function(i) {
-      appendix_row(c(vars[i], appendix_number(cors[i, ], digits, leading_zero = FALSE)))
+    appendix_row(c("", x$vars)), appendix_row(rep("---", length(x$vars) + 1L)),
+    vapply(seq_along(x$vars), function(i) {
+      appendix_row(c(x$vars[i], x$cors[i, ]))
     }, character(1), USE.NAMES = FALSE),
     "",
-    paste0("Indirect effect a\u00b7b (computed from the stored summaries): ",
-           appendix_number(reproduced[["indirect"]], digits + 2L), ". Its confidence interval ",
-           "is not reproducible from summaries (block D)."), "",
+    paste0("Indirect effect a\u00b7b (computed from the stored summaries): ", x$indirect,
+           ". Its confidence interval is not reproducible from summaries (block D)."), "",
     appendix_row(c("Path", "b", "SE", "t", "df", "p")), appendix_row(rep("---", 6L)),
     vapply(names(labels), function(path) {
-      appendix_row(c(labels[[path]],
-                     appendix_number(reproduced[[paste0("estimate:", path)]], digits),
-                     appendix_number(reproduced[[paste0("se:", path)]], digits),
-                     appendix_number(reproduced[[paste0("t:", path)]], digits),
-                     appendix_df(reproduced[[paste0("df:", path)]], digits),
-                     appendix_p(reproduced[[paste0("p:", path)]])))
+      appendix_row(c(labels[[path]], x$b[[path]], x$se[[path]], x$t[[path]], x$df[[path]],
+                     x$p[[path]]))
     }, character(1), USE.NAMES = FALSE))
+}
+
+# The numbers of block A as printed (strings), read by the appendix and by the check of what
+# it prints: M, SD and correlations of X, M and Y, the four paths and the indirect effect.
+mediation_table_text <- function(s, digits) {
+  cov <- s$stats$cov
+  reproduced <- source_reproduce(s)
+  paths <- c("a", "b", "c", "c_prime")
+  per_path <- function(prefix, format) {
+    stats::setNames(vapply(paths, function(path) format(reproduced[[paste0(prefix, path)]]),
+                           character(1)), paths)
+  }
+  list(
+    vars = names(s$stats$mean),
+    m = appendix_number(unname(s$stats$mean), digits),
+    sd = appendix_number(sqrt(diag(cov)), digits),
+    cors = matrix(appendix_number(stats::cov2cor(cov), digits, leading_zero = FALSE),
+                  nrow = nrow(cov)),
+    indirect = appendix_number(reproduced[["indirect"]], mediation_indirect_digits(digits)),
+    b = per_path("estimate:", function(v) appendix_number(v, digits)),
+    se = per_path("se:", function(v) appendix_number(v, digits)),
+    t = per_path("t:", function(v) appendix_number(v, digits)),
+    df = per_path("df:", function(v) appendix_df(v, digits)),
+    p = per_path("p:", appendix_p)
+  )
 }

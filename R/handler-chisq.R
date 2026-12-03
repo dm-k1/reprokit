@@ -339,7 +339,7 @@ chisq_gof_reported <- function(x, data, test, p0 = NULL, ...) {
 }
 
 # The counts table for block A of the appendix.
-chisq_appendix_table <- function(s) {
+chisq_appendix_table <- function(s, digits = 2L) {
   n <- s$stats$n
   if (length(s$meta$dims) == 2L) {
     dims <- s$meta$dims

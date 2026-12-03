@@ -190,25 +190,31 @@ appendix_block_extras <- function(h, s, answers, extra, digits) {
   if (length(extra) == 0L) return(character())
   rows <- unlist(lapply(extra, function(q) {
     spec <- h$extras[[q]]
-    value <- spec$value(s, answers, digits)
-    if (is.null(value) || !all(is.finite(value))) {
+    text <- appendix_extra_text(spec, s, answers, digits)
+    if (is.null(text)) {
       return(appendix_row(c(spec$label, "not determined by the stored summaries")))
     }
-    labels <- if (is.null(names(value))) {
+    labels <- if (is.null(names(text))) {
       spec$label
     } else if (grepl(")$", spec$label)) {
-      paste0(spec$label, ", ", names(value))
+      paste0(spec$label, ", ", names(text))
     } else {
-      paste0(spec$label, " (", names(value), ")")
+      paste0(spec$label, " (", names(text), ")")
     }
-    vapply(seq_along(value), function(i) {
-      appendix_row(c(labels[i], appendix_number(value[[i]], digits,
-                                                leading_zero = !spec$bounded)))
-    }, character(1), USE.NAMES = FALSE)
+    vapply(seq_along(text), function(i) appendix_row(c(labels[i], text[[i]])), character(1),
+           USE.NAMES = FALSE)
   }), use.names = FALSE)
   c("### Additional numbers", "",
     "Computed from the stored summaries at the author's request.", "",
     appendix_row(c("Number", "Value")), appendix_row(c("---", "---")), rows, "")
+}
+
+# One extra as printed: its numbers as strings (named like the value), or NULL when the stored
+# summaries do not determine it. The appendix and the round trip both read this.
+appendix_extra_text <- function(spec, s, answers, digits) {
+  value <- spec$value(s, answers, digits)
+  if (is.null(value) || !all(is.finite(value))) return(NULL)
+  stats::setNames(appendix_number(value, digits, leading_zero = !spec$bounded), names(value))
 }
 
 # The analysis name in running text: no parenthetical, first letter lower case
@@ -355,15 +361,16 @@ appendix_cell_labels <- function(h, s) {
 appendix_block_a <- function(h, s, vals, answers, labels, digits) {
   out <- c("### A. The numbers APA style asks for", "")
   if (!is.null(h$appendix_table)) {
-    out <- c(out, h$appendix_table(s), "")
+    out <- c(out, h$appendix_table(s, digits), "")
   } else if (identical(h$cells, 1L)) {
+    cells <- appendix_cells_text(vals, digits)
     out <- c(out, appendix_row(c("n", "M", "SD")), appendix_row(rep("---", 3L)),
-             appendix_row(c(vals$n, appendix_number(vals$m, digits),
-                            appendix_number(vals$sd, digits))), "")
+             appendix_row(c(cells$n, cells$m, cells$sd)), "")
   } else if (length(labels) > 0L) {
-    rows <- c(if (length(vals$n) > 1L) appendix_row(c("n", vals$n)),
-              appendix_row(c("M", appendix_number(vals$m, digits))),
-              appendix_row(c("SD", appendix_number(vals$sd, digits))))
+    cells <- appendix_cells_text(vals, digits)
+    rows <- c(if (length(vals$n) > 1L) appendix_row(c("n", cells$n)),
+              appendix_row(c("M", cells$m)),
+              appendix_row(c("SD", cells$sd)))
     out <- c(out, appendix_row(c("", labels)),
              appendix_row(rep("---", length(labels) + 1L)), rows, "")
     if (length(vals$n) == 1L) out <- c(out, paste0("n = ", vals$n), "")
@@ -372,37 +379,60 @@ appendix_block_a <- function(h, s, vals, answers, labels, digits) {
   statistic <- h$design$statistic
   stat_label <- c(t = "t", f = "F", r = "r", chisq = "\u03c7\u00b2")[[statistic]]
   es <- h$design$effect_size
+  text <- appendix_result_text(h, vals, answers, digits)
   es_row <- if (is.null(es) || identical(es, statistic)) NULL else if (is.null(vals[[es]])) {
     c(es, "not computed: declare the effect-size convention (block C)")
   } else {
     es_label <- if (is.na(answers$convention)) "convention not declared" else
       variant_label(answers$convention)
-    c(if (es == "v") es_label else paste0(appendix_symbol(es), ", ", es_label),
-      appendix_number(vals[[es]], digits, leading_zero = !es %in% c("eta2", "v")))
+    c(if (es == "v") es_label else paste0(appendix_symbol(es), ", ", es_label), text[[es]])
   }
   level <- if (is.null(s$meta$conf_level)) "" else
     paste0(variant_label(sprintf("%.2f", s$meta$conf_level)), " ")
-  lz <- statistic != "r"
-  ci <- if (isTRUE(h$design$ci)) {
-    paste0("[", appendix_number(vals$ci_lower, digits, lz), ", ",
-           appendix_number(vals$ci_upper, digits, lz), "]")
-  }
-  df_text <- if (identical(statistic, "f")) {
-    paste0(appendix_df(vals$df1, digits), ", ", appendix_df(vals$df2, digits))
-  } else {
-    appendix_df(vals$df, digits)
-  }
+  ci <- if (isTRUE(h$design$ci)) paste0("[", text$ci_lower, ", ", text$ci_upper, "]")
+  df_text <- if (identical(statistic, "f")) paste0(text$df1, ", ", text$df2) else text$df
   c(out,
     appendix_row(c("Result", "Value")), appendix_row(c("---", "---")),
-    appendix_row(c(paste0(stat_label, "(", df_text, ")"),
-                   appendix_number(vals[[statistic]], digits, leading_zero = statistic != "r"))),
-    appendix_row(c("p", appendix_p(vals$p))),
-    if ("n_total" %in% h$apa) appendix_row(c("N", vals$n_total)),
+    appendix_row(c(paste0(stat_label, "(", df_text, ")"), text[[statistic]])),
+    appendix_row(c("p", text$p)),
+    if ("n_total" %in% h$apa) appendix_row(c("N", text$n_total)),
     if (!is.null(es_row)) appendix_row(es_row),
     if (isTRUE(h$design$ci)) {
       appendix_row(c(paste0(level, "CI", appendix_ci_of(h, s, labels)), ci))
     },
     "")
+}
+
+# n, M and SD per condition as printed: n as it is, M and SD at `digits`.
+appendix_cells_text <- function(vals, digits) {
+  list(n = as.character(vals$n), m = appendix_number(vals$m, digits),
+       sd = appendix_number(vals$sd, digits))
+}
+
+# The statistic, its df, p, N, the effect size and the CI as printed in block A (a design
+# with a single result): named by quantity, so the round trip passes them on as they are.
+appendix_result_text <- function(h, vals, answers, digits) {
+  statistic <- h$design$statistic
+  es <- h$design$effect_size
+  lz <- statistic != "r"
+  out <- list()
+  out[[statistic]] <- appendix_number(vals[[statistic]], digits, leading_zero = lz)
+  if (identical(statistic, "f")) {
+    out$df1 <- appendix_df(vals$df1, digits)
+    out$df2 <- appendix_df(vals$df2, digits)
+  } else {
+    out$df <- appendix_df(vals$df, digits)
+  }
+  out$p <- appendix_p(vals$p)
+  if ("n_total" %in% h$apa) out$n_total <- as.character(vals$n_total)
+  if (!is.null(es) && !identical(es, statistic) && !is.null(vals[[es]])) {
+    out[[es]] <- appendix_number(vals[[es]], digits, leading_zero = !es %in% c("eta2", "v"))
+  }
+  if (isTRUE(h$design$ci)) {
+    out$ci_lower <- appendix_number(vals$ci_lower, digits, lz)
+    out$ci_upper <- appendix_number(vals$ci_upper, digits, lz)
+  }
+  out
 }
 
 # What the CI is an interval for. The registry does not say (it knows the bounds,
@@ -435,16 +465,19 @@ appendix_block_b <- function(h, vals, labels, digits) {
     } else {
       display_quantities(h, q)
     }
-    value <- if (is.null(vals[[q]])) {
-      "shown in block A"
-    } else {
-      paste(appendix_number(vals[[q]], digits, leading_zero = q != "r"), collapse = ", ")
-    }
+    text <- appendix_added_text(vals, q, digits)
+    value <- if (is.null(text)) "shown in block A" else paste(text, collapse = ", ")
     appendix_row(c(name, value,
                    paste0("APA does not require this; ", reasons[[q]])))
   }, character(1), USE.NAMES = FALSE)
   c(out, appendix_row(c("Number", "Value", "Why it is needed")),
     appendix_row(c("---", "---", "---")), rows, "")
+}
+
+# An added number as printed in block B (at `digits`), or NULL when block A shows it.
+appendix_added_text <- function(vals, q, digits) {
+  if (is.null(vals[[q]])) return(NULL)
+  appendix_number(vals[[q]], digits, leading_zero = q != "r")
 }
 
 appendix_block_c <- function(h, s, answers, labels) {
