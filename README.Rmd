@@ -269,6 +269,28 @@ check_reported("lm", b = c(wt = "-3.19", hp = "-0.04"), se = c(wt = "0.64", hp =
                t = c(wt = "-5.00", hp = "-3.67"), df2 = "29", k = 2)
 ```
 
+For a regression, a moderation or a mediation you can also give the descriptives the
+appendix prints: `n`, the mean `m` and SD `sd` of every variable (the outcome as
+`"<response> (outcome)"`, a mediation's variables as `"<name> (X)"`, `"(M)"` and `"(Y)"`)
+and the correlations `r` as a named matrix or its lower triangle. Every b, SE, beta, R
+squared, F and model p, and the mediation paths, is then recomputed from them, and
+the check says "verified" or "not consistent". The ranges are derived, not sampled:
+exact for one or two predictors (with two, the standard errors use a bound), a
+conservative bound for more, and "not evaluable" (the number is left unchecked) when the
+bound does not hold.
+
+```{r}
+vars <- c("wt", "hp", "mpg (outcome)")
+r <- matrix(c("1.00", "0.66", "-0.87", "0.66", "1.00", "-0.78", "-0.87", "-0.78", "1.00"), 3,
+            dimnames = list(vars, vars))
+res <- check_reported("lm", n = "32",
+                      m = c(wt = "3.22", hp = "146.69", "mpg (outcome)" = "20.09"),
+                      sd = c(wt = "0.98", hp = "68.56", "mpg (outcome)" = "6.03"),
+                      r = r, b = c(wt = "-3.88", hp = "-0.03"), se = c(wt = "0.63", hp = "0.01"),
+                      r2 = ".83", f = "69.21", df1 = "2", df2 = "29")
+print(res$numbers[c("quantity", "reported", "status")], row.names = FALSE)
+```
+
 ## Status and limits
 
 reprokit is version 0.1.0, the first release, with lifecycle "experimental":

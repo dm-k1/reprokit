@@ -236,3 +236,13 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
   Welch is never held to it. d is cross-checked from t and n (not falsifying).
 * eta squared (omega squared) of the t tests is checked from t and df; R squared of
   Pearson's r from r; simple mediation checks R squared, F and p per model.
+* For the regression family (`"lm_simple"`, `"lm"`, `"lm_moderation"`, `"mediation"`), `check_reported()` accepts
+  `n`, the mean `m` and SD `sd` of every variable (the outcome as `"<response> (outcome)"`, a
+  mediation's variables as `"<name> (X)"`, `"(M)"`, `"(Y)"`) and the correlations `r` as a named matrix or a
+  lower triangle. Every b, SE, beta, intercept, R squared, adjusted R squared, F and model p, and the
+  mediation paths, is recomputed from them and checked against the descriptives. A moderation without
+  the X:Z row leaves the coefficients and R squared "unconfirmed" (the internal checks still apply).
+* The ranges behind that check are derived, not sampled: exact for one predictor, exact for two
+  (the standard errors use a bound), a conservative bound for three or more, and "not evaluable" (the
+  number is left unchecked) when the bound does not hold. `inst/validation/check-range-soundness.R`
+  records that no range excluded a value the data could produce.
