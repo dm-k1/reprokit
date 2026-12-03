@@ -1,0 +1,23 @@
+script: inst/validation/check-range-soundness.R
+seed: 20261203
+package: reprokit 0.1.0
+date: 2026-12-03
+R: R version 4.6.2 (2026-10-29)
+
+           group numbers evaluable share_evaluable violations median_width result
+         k1_2dec    1350      1350           1.000          0     0.008330   PASS
+         k1_3dec    1350      1350           1.000          0     0.000862   PASS
+         k2_2dec    1800      1800           1.000          0     0.013200   PASS
+         k2_3dec    1800      1800           1.000          0     0.001330   PASS
+         k3_2dec    2250      2238           0.995          0     0.062500   PASS
+         k3_3dec    2250      2248           0.999          0     0.004450   PASS
+         k4_2dec    2700      2668           0.988          0     0.133000   PASS
+         k4_3dec    2700      2694           0.998          0     0.014100   PASS
+         k5_2dec    3150      3088           0.980          0     0.266000   PASS
+         k5_3dec    3150      3140           0.997          0     0.023700   PASS
+ moderation_2dec    2250       480           0.213          0     0.023800   PASS
+ moderation_3dec    2250       584           0.260          0     0.002410   PASS
+  mediation_2dec    2550      2550           1.000          0     0.009550   PASS
+  mediation_3dec    2550      2550           1.000          0     0.000959   PASS
+
+PASS: 0 range violations in 28540 evaluable numbers (3560 not evaluable, skipped as the engine skips them)
