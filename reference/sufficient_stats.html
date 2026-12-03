@@ -224,7 +224,7 @@ quantity is an input error; the verdict itself never errors.</p>
 <span class="r-in"><span><span class="co"># A verdict, not an error, when summaries cannot do it:</span></span></span>
 <span class="r-in"><span><span class="fu">sufficient_stats</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">am</span> <span class="op">~</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;reprokit sufficient_stats&gt;  analysis: not recognised</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Verdict: needs_raw_data</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Verdict: summaries_insufficient</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Because: reprokit does not cover glm/lm objects, so it cannot show that summary statistics are enough.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Nothing is stored: summary statistics do not make this analysis reproducible.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> What readers lose without the raw data:</span>

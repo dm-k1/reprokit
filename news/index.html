@@ -42,7 +42,7 @@
 <div class="section level3">
 <h3 id="share-for-authors-who-cannot-share-raw-data-0-1-0">Share: for authors who cannot share raw data<a class="anchor" aria-label="anchor" href="#share-for-authors-who-cannot-share-raw-data-0-1-0"></a></h3>
 <ul><li>
-<code>sufficient_stats(x, ..., threshold = 5)</code> says whether summary statistics make an analysis reproducible without the raw data, what to publish and what readers lose, and stores the summaries at full precision. It never errors on the verdict (<code>apa_suffices</code>, <code>apa_plus_suffices</code> or <code>needs_raw_data</code>); the printed object narrates the verdict, what to publish, what readers lose and which group or cell a disclosure flag fired for. Only invalid input is an error of class <code>reprokit_impossible</code>.</li>
+<code>sufficient_stats(x, ..., threshold = 5)</code> says whether summary statistics make an analysis reproducible without the raw data, what to publish and what readers lose, and stores the summaries at full precision. It never errors on the verdict (<code>apa_suffices</code>, <code>apa_plus_suffices</code> or <code>summaries_insufficient</code>); the printed object narrates the verdict, what to publish, what readers lose and which group or cell a disclosure flag fired for. Only invalid input is an error of class <code>reprokit_impossible</code>.</li>
 <li>The verdict is a tier around the APA set. <code>apa_suffices</code>: the numbers APA style asks for determine the result. <code>apa_plus_suffices</code>: a few more numbers are needed, and the advice names each one, says why, and, where the APA numbers bound it, gives the range they imply (“r is implied between .60 and .64 by the APA numbers; reporting it makes the result exact”). Each handler declares these additions, and <code><a href="../reference/coverage_table.html">coverage_table()</a></code> shows the tier per test. Simple regression is <code>apa_suffices</code> because r follows exactly from the standardized beta, sign(b) times the square root of R-squared, or t over the square root of t-squared plus df. A goodness-of-fit test needs the null proportions only when they are not equal. Every verdict ends by saying that sharing the raw data remains the standard. Synthetic data is not a verdict; the advice mentions it only, as outside reprokit, for analyses with no finite summaries.</li>
 <li>
 <code>sufficient_stats(test = "paired", n = "30", m = c("5.1", "4.6"), sd = c("1.2", "1.3"))</code> takes typed numbers as strings, with the same names, parsing and checks as <code><a href="../reference/check_reported.html">check_reported()</a></code>, and returns a verdict and the additions (present, missing or implied with a range). It holds no summaries, so <code><a href="../reference/appendix.html">appendix()</a></code> refuses it.</li>
@@ -71,7 +71,7 @@
 <code>lm_multiple</code>, <code>lm_moderation</code> and the general <code>lm</code> flag every factor level with fewer than <code>threshold</code> rows in the fit, counted unweighted (rows with weight 0 are not in the fit). The check of 0/1 columns and their pairwise tables stays.</li>
 <li>
 <code>t_one_sample</code>, <code>t_paired</code>, <code>cor_pearson</code> and <code>mediation_simple</code>, which have no groups or cells, say so, so the appendix always names what was checked (“sample size only (no groups or cells; no individual values stored)”).</li>
-<li>A flag drops the verdict to <code>needs_raw_data</code>. The check lowers the risk of identifying a participant; it is not a guarantee of anonymity.</li>
+<li>A flag drops the verdict to <code>summaries_insufficient</code>. The check lowers the risk of identifying a participant; it is not a guarantee of anonymity.</li>
 </ul></li>
 </ul></div>
 <div class="section level3">
@@ -100,6 +100,7 @@
 <li><p>In the app, the sums of squares menu for a factorial ANOVA starts at type III, labelled as reprokit’s default, with no “not declared” option.</p></li>
 <li><p>In the app, every one of the twelve tests has one practice dataset (fictional psychology studies, at least 20 per group or cell). Picking one presets its test and columns.</p></li>
 <li><p>In the app, a CSV file now works for simple regression, multiple regression and moderation: the app fits the linear model from the chosen columns and gives it to <code><a href="../reference/sufficient_stats.html">sufficient_stats()</a></code>, as the saved-model route does.</p></li>
+<li><p>In the app, Publish data asks up front whether APA reporting suffices for the data, and shows the verdict as one step on a three-step ladder: the APA numbers suffice, the APA numbers plus a few more suffice, or no summary suffices.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="coverage-0-1-0">Coverage<a class="anchor" aria-label="anchor" href="#coverage-0-1-0"></a></h3>

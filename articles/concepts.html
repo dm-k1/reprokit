@@ -120,9 +120,9 @@ paired t-test the missing number is the correlation between the two
 conditions. <code><a href="../reference/appendix.html">appendix()</a></code> prints these in block B.</p>
 <p><strong>Verdict.</strong> The outcome of
 <code><a href="../reference/sufficient_stats.html">sufficient_stats()</a></code>: <code>apa_suffices</code>,
-<code>apa_plus_suffices</code> or <code>needs_raw_data</code> (see
-<code><a href="../reference/verdicts.html">verdicts()</a></code>). A verdict is advice about what is enough; it
-is not a judgement on the author.</p>
+<code>apa_plus_suffices</code> or <code>summaries_insufficient</code>
+(see <code><a href="../reference/verdicts.html">verdicts()</a></code>). A verdict is advice about what is enough;
+it is not a judgement on the author.</p>
 <p><strong>Verdict only.</strong> Version 0.1.0 stores statistics and
 checks reported numbers for the tests in <code><a href="../reference/coverage_table.html">coverage_table()</a></code>.
 For other analyses (repeated-measures ANOVA, logistic and Poisson
@@ -157,7 +157,7 @@ counted unweighted;</li>
 <p>For tests with no groups (one-sample and paired t, Pearson, simple
 mediation) the check is the total only, and the appendix says so. A flag
 makes <code><a href="../reference/sufficient_stats.html">sufficient_stats()</a></code> return
-<code>needs_raw_data</code>.</p>
+<code>summaries_insufficient</code>.</p>
 <p>The check is risk reduction, never a guarantee. Counts above the
 threshold can still identify someone (a rare combination known to a
 reader, or a summary that is close to one person’s data), and the check

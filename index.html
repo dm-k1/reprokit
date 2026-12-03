@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Reproduce and Check Results When Raw Data Cannot be Shared">
-<meta name="description" content="Helps authors who cannot share raw data report the sufficient statistics that let readers reproduce their results exactly, or decide that a few more numbers or the raw data are needed. Helps readers check whether reported test statistics are consistent with each other. The output lists what readers lose without the raw data, because sharing raw data remains the standard. A Shiny app that wraps these functions ships with the package and starts with run_app(); it also runs in a web browser without installing anything.">
-<meta property="og:description" content="Helps authors who cannot share raw data report the sufficient statistics that let readers reproduce their results exactly, or decide that a few more numbers or the raw data are needed. Helps readers check whether reported test statistics are consistent with each other. The output lists what readers lose without the raw data, because sharing raw data remains the standard. A Shiny app that wraps these functions ships with the package and starts with run_app(); it also runs in a web browser without installing anything.">
+<meta name="description" content="Helps authors who cannot share raw data report the sufficient statistics that let readers reproduce their results exactly, or decide that a few more numbers are needed or that no summary suffices. Helps readers check whether reported test statistics are consistent with each other. The output lists what readers lose without the raw data, because sharing raw data remains the standard. A Shiny app that wraps these functions ships with the package and starts with run_app(); it also runs in a web browser without installing anything.">
+<meta property="og:description" content="Helps authors who cannot share raw data report the sufficient statistics that let readers reproduce their results exactly, or decide that a few more numbers are needed or that no summary suffices. Helps readers check whether reported test statistics are consistent with each other. The output lists what readers lose without the raw data, because sharing raw data remains the standard. A Shiny app that wraps these functions ships with the package and starts with run_app(); it also runs in a web browser without installing anything.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -100,7 +100,7 @@
 <li>
 <code>apa_plus_suffices</code>: a few numbers beyond APA style are needed (for the paired t-test, the correlation between conditions). The advice names each one, says why, and gives the range the APA numbers imply.</li>
 <li>
-<code>needs_raw_data</code>: summaries do not suffice, or the groups are so small that summaries are almost the data.</li>
+<code>summaries_insufficient</code>: no summary suffices. Summaries cannot reproduce the analysis, or the groups are so small that summaries are almost the data.</li>
 </ul>
 <p>Every verdict says that sharing the raw data remains the standard (APA Publication Manual section 1.14, Ethics Code 8.14). You can also get a verdict from typed numbers alone, without a model or data: <code>sufficient_stats(test = "paired", n = "30", m = c("5.1", "4.6"), sd = c("1.2", "1.3"))</code>.</p>
 <p>The printed object narrates the verdict, what to publish, what readers lose, and which group or cell a disclosure flag fired for. It stores the statistics at full precision:</p>
@@ -732,7 +732,7 @@
 <p>reprokit is version 0.1.0, the first release, with lifecycle “experimental”: function names and output may still change. In this version:</p>
 <ul>
 <li>It checks whether reported numbers agree with each other. It does not check whether the analysis was appropriate, whether the data are plausible, or which number is wrong.</li>
-<li>It cannot replace the raw data. For analyses where summaries do not suffice, or that are outside the list above, <code><a href="reference/sufficient_stats.html">sufficient_stats()</a></code> says so (<code>needs_raw_data</code>) and lists the alternatives; <code><a href="reference/appendix.html">appendix()</a></code> refuses.</li>
+<li>It cannot replace the raw data. For analyses where summaries do not suffice, or that are outside the list above, <code><a href="reference/sufficient_stats.html">sufficient_stats()</a></code> says so (<code>summaries_insufficient</code>) and lists the alternatives; <code><a href="reference/appendix.html">appendix()</a></code> refuses.</li>
 <li>The disclosure check flags groups, cells, categories and factor levels with fewer than 5 cases (the default <code>threshold</code>). It lowers the risk of identifying a participant; it never removes it, and passing it is not a guarantee of anonymity.</li>
 <li>The evidence for the claims is in <code>inst/validation/</code>; each script writes its result to <code>inst/validation/results/</code>, and <code><a href="articles/validation.html">vignette("validation")</a></code> shows them.</li>
 </ul>

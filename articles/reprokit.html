@@ -144,18 +144,19 @@ sharing them gains nothing.</li>
 advice names each one, says why, and, when the APA numbers bound it,
 gives the range they imply.</li>
 <li>
-<code>needs_raw_data</code>: summaries do not suffice. The raw data
-are needed.</li>
+<code>summaries_insufficient</code>: no summary suffices. Summaries
+cannot reproduce the analysis, or the sample is too small to summarise
+safely.</li>
 </ul>
 <p>Every verdict ends by saying that sharing the raw data remains the
 standard.</p>
-<p><code>needs_raw_data</code> is also the verdict when the groups are
-so small that the summaries are almost the data. By default, no group
-may rest on fewer than 5 cases and the total must be at least 10 (change
-this with <code>threshold</code>).</p>
+<p><code>summaries_insufficient</code> is also the verdict when the
+groups are so small that the summaries are almost the data. By default,
+no group may rest on fewer than 5 cases and the total must be at least
+10 (change this with <code>threshold</code>).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/verdicts.html">verdicts</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "apa_suffices"      "apa_plus_suffices" "needs_raw_data"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "apa_suffices"           "apa_plus_suffices"      "summaries_insufficient"</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="step-2--the-sufficient-statistics">Step 2. The sufficient statistics<a class="anchor" aria-label="anchor" href="#step-2--the-sufficient-statistics"></a>
@@ -189,14 +190,14 @@ formula:</p>
 mediation give the two regressions,
 <code>sufficient_stats(lm(M ~ X), lm(Y ~ X + M))</code>.</p>
 <p>If the groups are too small, the verdict is
-<code>needs_raw_data</code>, the disclosure flag is named, and the
-alternatives are listed: share the raw data, or offer federated
+<code>summaries_insufficient</code>, the disclosure flag is named, and
+the alternatives are listed: share the raw data, or offer federated
 analysis.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tiny</span> <span class="op">&lt;-</span> <span class="va">sleep</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">11</span><span class="op">:</span><span class="fl">13</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/sufficient_stats.html">sufficient_stats</a></span><span class="op">(</span><span class="va">extra</span> <span class="op">~</span> <span class="va">group</span>, data <span class="op">=</span> <span class="va">tiny</span>, test <span class="op">=</span> <span class="st">"welch"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;reprokit sufficient_stats&gt;  analysis: independent-samples t-test  (input: formula)</span></span>
-<span><span class="co">#&gt; Verdict: needs_raw_data</span></span>
+<span><span class="co">#&gt; Verdict: summaries_insufficient</span></span>
 <span><span class="co">#&gt; Because: The summaries would be close to the raw data, so they give no real privacy gain, only less information: total n = 6 is below the minimum of 10 (2 x threshold).</span></span>
 <span><span class="co">#&gt; Disclosure flag fired:</span></span>
 <span><span class="co">#&gt;   * total n = 6 is below the minimum of 10 (2 x threshold)</span></span>
@@ -339,9 +340,9 @@ guarantee. It flags a group with fewer than 5 cases (the
 category with a count above 0 and below the threshold (empty cells are
 not flagged), and for a regression with factor predictors a factor level
 with fewer rows than the threshold, counted unweighted. A flag makes
-<code><a href="../reference/sufficient_stats.html">sufficient_stats()</a></code> return <code>needs_raw_data</code>.
-Tests with no groups, such as the one-sample t-test, state that only the
-sample size was checked.</p>
+<code><a href="../reference/sufficient_stats.html">sufficient_stats()</a></code> return
+<code>summaries_insufficient</code>. Tests with no groups, such as the
+one-sample t-test, state that only the sample size was checked.</p>
 </div>
 <div class="section level3">
 <h3 id="a-test-with-a-missing-number-the-paired-t-test">A test with a missing number: the paired t-test<a class="anchor" aria-label="anchor" href="#a-test-with-a-missing-number-the-paired-t-test"></a>

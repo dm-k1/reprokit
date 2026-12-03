@@ -94,20 +94,22 @@ disclosure flag fired for. There are three verdicts:
 - `apa_plus_suffices`: a few more numbers are needed. The advice names
   each one, says why, and, when the APA numbers bound it, gives the
   range they imply.
-- `needs_raw_data`: summaries do not suffice. The raw data are needed.
+- `summaries_insufficient`: no summary suffices. Summaries cannot
+  reproduce the analysis, or the sample is too small to summarise
+  safely.
 
 Every verdict ends by saying that sharing the raw data remains the
 standard.
 
-`needs_raw_data` is also the verdict when the groups are so small that
-the summaries are almost the data. By default, no group may rest on
-fewer than 5 cases and the total must be at least 10 (change this with
-`threshold`).
+`summaries_insufficient` is also the verdict when the groups are so
+small that the summaries are almost the data. By default, no group may
+rest on fewer than 5 cases and the total must be at least 10 (change
+this with `threshold`).
 
 ``` r
 
 verdicts()
-#> [1] "apa_suffices"      "apa_plus_suffices" "needs_raw_data"
+#> [1] "apa_suffices"           "apa_plus_suffices"      "summaries_insufficient"
 ```
 
 ### Step 2. The sufficient statistics
@@ -146,16 +148,16 @@ Fitted `lm`, `aov` and
 without `data`. For a mediation give the two regressions,
 `sufficient_stats(lm(M ~ X), lm(Y ~ X + M))`.
 
-If the groups are too small, the verdict is `needs_raw_data`, the
-disclosure flag is named, and the alternatives are listed: share the raw
-data, or offer federated analysis.
+If the groups are too small, the verdict is `summaries_insufficient`,
+the disclosure flag is named, and the alternatives are listed: share the
+raw data, or offer federated analysis.
 
 ``` r
 
 tiny <- sleep[c(1:3, 11:13), ]
 sufficient_stats(extra ~ group, data = tiny, test = "welch")
 #> <reprokit sufficient_stats>  analysis: independent-samples t-test  (input: formula)
-#> Verdict: needs_raw_data
+#> Verdict: summaries_insufficient
 #> Because: The summaries would be close to the raw data, so they give no real privacy gain, only less information: total n = 6 is below the minimum of 10 (2 x threshold).
 #> Disclosure flag fired:
 #>   * total n = 6 is below the minimum of 10 (2 x threshold)
@@ -313,8 +315,8 @@ and below the threshold (empty cells are not flagged), and for a
 regression with factor predictors a factor level with fewer rows than
 the threshold, counted unweighted. A flag makes
 [`sufficient_stats()`](https://dm-k1.github.io/reprokit/reference/sufficient_stats.md)
-return `needs_raw_data`. Tests with no groups, such as the one-sample
-t-test, state that only the sample size was checked.
+return `summaries_insufficient`. Tests with no groups, such as the
+one-sample t-test, state that only the sample size was checked.
 
 ### A test with a missing number: the paired t-test
 
