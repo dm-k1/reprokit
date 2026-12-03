@@ -28,7 +28,8 @@ test_that("Pearson r2 and adjusted R2 are cross-checked, and a planted error is 
   expect_equal(status_of(fine, "r2"), "verified")
   adj <- check_reported("pearson", n = "32", r2 = "0.16", adj_r2 = "0.13")
   expect_true(adj$consistent)
-  expect_equal(status_of(adj, "adj_r2"), "verified")
+  # r2 is a reported result, not a descriptive: adj_r2 is only checked against it.
+  expect_equal(status_of(adj, "adj_r2"), "coherent")
   bad <- check_reported("pearson", n = "32", r2 = "0.16", adj_r2 = "0.50")
   expect_false(bad$consistent)
   expect_false(check_reported("pearson", n = "32", r = "0.40", r2 = "0.30")$consistent)

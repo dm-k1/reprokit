@@ -7,7 +7,8 @@ test_that("a complete paired t-test report is consistent at level 3", {
   expect_equal(checked$level, 3L)
   expect_false(any(checked$numbers$status %in% c("inconsistent", "not checkable")))
   expect_equal(status_of(checked, "t"), "verified")
-  expect_equal(status_of(checked, "p"), "coherent")
+  # p is recomputed from n, M, SD and r through t and df (ADR 0036), so it is verified too.
+  expect_equal(status_of(checked, "p"), "verified")
   # An input to a holding relation is coherent; only an output recomputed from
   # descriptives is verified.
   expect_equal(status_of(checked, "n"), "coherent")
@@ -140,7 +141,12 @@ test_that("a number with no relation reaching it is not checkable", {
 test_that("r that reaches p only through an unreported t is coherent, not 'not checkable'", {
   ok <- check_pearson(r = ".41", df = "28", p = ".024")
   expect_equal(status_of(ok, "r"), "coherent")
-  expect_equal(status_of(ok, "p"), "verified")
+  # df is a reported result, so p is checked against it, not recomputed from descriptives.
+  expect_equal(status_of(ok, "p"), "coherent")
+  # n is not reported (it is only implied by df), so the descriptives cannot recompute p yet.
+  expect_equal(ok$numbers$descriptives[ok$numbers$quantity == "p"], "unconfirmed")
+  expect_equal(ok$numbers$descriptives_against[ok$numbers$quantity == "p"], "p_from_t (needs n)")
+  expect_equal(ok$numbers$results[ok$numbers$quantity == "p"], "holds")
   expect_false("not checkable" %in% ok$numbers$status)
   bad <- check_pearson(r = ".41", df = "28", p = ".5")
   expect_equal(status_of(bad, "r"), "inconsistent")
