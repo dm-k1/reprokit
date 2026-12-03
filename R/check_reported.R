@@ -78,6 +78,22 @@
 #'   a standardized indirect effect is only checked with `beta` for a and b, a
 #'   partially standardized one is not evaluable) and `estimator` (`"sem"`, `"ml"` or
 #'   `"lavaan"` for numbers from an ML/SEM fit, which are not evaluable as a regression).
+#'
+#'   For `"lm"`, `"lm_simple"`, `"lm_moderation"` and `"mediation"`, the descriptives
+#'   of the model are accepted too, and then every coefficient, its standard error,
+#'   the standardized coefficient, the intercept, R squared, adjusted R squared, F and the
+#'   model p (and the paths of a mediation) are recomputed from them. Give `n`; `m` and `sd`
+#'   as vectors named by variable, the outcome included and named as the appendix
+#'   prints it, `"mpg (outcome)"` (for a mediation `"wt (X)"`, `"hp (M)"` and `"mpg (Y)"`);
+#'   and `r`, the correlations, as a matrix named by variable (only the lower triangle is
+#'   read) or the lower triangle by rows (a vector, `c(r21, r31, r32)`, in the order of `m`).
+#'   For a simple regression `r` is the one correlation. A moderation also needs the
+#'   product term (named as in the model, `"wt:hp"`) among the variables, with its mean,
+#'   SD and correlations; without it the coefficients and R squared stay `"unconfirmed"`
+#'   and a note says so, while the checks among the reported results still apply. A
+#'   range implied for a number from rounded descriptives is exact for one predictor, and
+#'   for two predictors except the standard errors; with more it encloses the value
+#'   (and is left out when the rounding is too coarse to bound it).
 #' @param variants Character vector restricting which variants to try (such as
 #'   `"two.sided"`, `"0.95"` or `"welch"`), or `NULL` for all. Each value
 #'   restricts only its own kind of variant (tail, confidence level, test,
@@ -195,7 +211,17 @@
 #' check_reported("lm", b = c(wt = "-3.88", hp = "-0.03"), se = c(wt = "0.63", hp = "0.01"),
 #'                t = c(wt = "-6.13", hp = "-3.52"), p = c(wt = "< .001", hp = ".001"),
 #'                r2 = ".83", f = "69.21", df1 = "2", df2 = "29", n = "32")
-check_reported <- function(..., test, variants = NULL, mu = 0, dims = NULL, p0 = NULL,
+#'
+#' # The same regression from its descriptives: the coefficients are recomputed
+#' vars <- c("wt", "hp", "mpg (outcome)")
+#' check_reported("lm", n = "32",
+#'                m = c(wt = "3.22", hp = "146.69", "mpg (outcome)" = "20.09"),
+#'                sd = c(wt = "0.98", hp = "68.56", "mpg (outcome)" = "6.03"),
+#'                r = matrix(c("1", ".66", "-.87", ".66", "1", "-.78", "-.87", "-.78", "1"),
+#'                           3, dimnames = list(vars, vars)),
+#'                b = c(wt = "-3.88", hp = "-0.03"), se = c(wt = "0.63", hp = "0.01"),
+#'                r2 = ".83")
+check_reported <-function(..., test, variants = NULL, mu = 0, dims = NULL, p0 = NULL,
                            effect = NULL, k = NULL) {
   tests <- check_tests()
   dots <- list(...)
