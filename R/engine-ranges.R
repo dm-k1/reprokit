@@ -90,7 +90,8 @@ check_handler <- function(handler, ..., variants = NULL, mu = 0, dims = NULL, p0
   implied_inputs <- derive_implied_inputs(entry$relations, intervals)
   evaluations <- evaluate_relations(entry$relations, intervals, variants, implied_inputs)
 
-  number_status <- number_statuses(reported, evaluations, entry$relations, implied_inputs)
+  number_status <- number_statuses(reported, evaluations, entry$relations, implied_inputs,
+                                   intervals)
   # An H0 proportions vector the user gave is as good as a reported one for the
   # level; the uniform default is not (ADR 0016 point 7).
   known <- c(names(reported), names(implied_inputs), if (!is.null(p0)) "p0")
@@ -233,9 +234,15 @@ uses_own_output <- function(rel, implied) {
   }, logical(1)))
 }
 
-# One row per relation and variant whose inputs are all reported. `checked` says
-# the output is reported too, so `fits` is a comparison; otherwise only the
-# derived range is recorded.
+# Two checks per reported number (ADR 0036), as two passes of the same evaluation loop:
+#   descriptives  the relations recomputed from the reported descriptives alone (n, m, sd, r
+#                 and sample sizes). A reported number that is not a descriptive is
+#                 unavailable here, so what it would be flows on as the value derived for it.
+#   results       the relations with at least one input that is a reported result (or a
+#                 count implied by one): p from the reported t and df, d from t and n.
+# The layer of a row is derived from its inputs, never declared by a handler.
+# One row per relation and variant whose inputs are available. `checked` says the output
+# is reported too, so `fits` is a comparison; otherwise only the derived range is recorded.
 evaluate_relations <- function(relations, intervals, variants, implied = list()) {
   known_variants <- unique(unlist(lapply(relations, `[[`, "variants")))
   unknown <- setdiff(variants, known_variants)
@@ -245,33 +252,128 @@ evaluate_relations <- function(relations, intervals, variants, implied = list())
       ". This test has: ", paste(known_variants, collapse = ", "), "."
     )
   }
-  rows <- list()
-  # Shared by the variants of one call (never across calls): see sd_stationary().
+  # Shared by the passes of one call (never across calls): see sd_stationary().
   memo <- new.env(parent = emptyenv())
-  # An unreported output becomes available as an input to later relations with
-  # the range derived for it (so p can be checked from r and n through t). Such
-  # a number counts as descriptive-based: it was derived from n, m, sd or r.
-  # An implied input (n from df) is available too, but it is not in `intervals`,
-  # so nothing is checked against it, and not in `basis`: it is not a descriptive.
-  available <- c(intervals, lapply(implied, function(x) x[c("lower", "upper")]))
-  basis <- intersect(names(intervals), descriptive_quantities())
-  # A relation that starts from a reported statistic (d from t and n) compares two
-  # reported numbers: it cannot verify, even when another input is a descriptive.
-  reported_statistics <- names(intervals)[quantity_base(names(intervals)) %in%
-                                            statistic_quantities()]
+  joint <- joint_variant_kinds(relations, variants)
+  assignments <- if (length(joint) == 0L) {
+    list(NULL)
+  } else {
+    grid <- expand.grid(joint, stringsAsFactors = FALSE, KEEP.OUT.ATTRS = FALSE)
+    lapply(seq_len(nrow(grid)), function(i) vapply(grid, function(column) column[i], character(1)))
+  }
+  # The descriptives pass runs once per joint choice of the kinds that intermediate numbers
+  # depend on (the test: t and df differ between Student and Welch), so that the derived
+  # number a later relation uses is the one that choice gives. A relation that did not run
+  # in every pass (a value it lacks, a range that is not finite) is dropped from all of
+  # them: ambiguity resolves towards silence.
+  passes <- lapply(assignments, function(assignment) {
+    evaluation_pass(relations, intervals, variants, implied, "descriptives", assignment, memo)
+  })
+  ran_every <- Reduce(intersect, lapply(passes, `[[`, "ran"))
+  from_descriptives <- do.call(rbind, lapply(seq_along(passes), function(i) {
+    rows <- passes[[i]]$rows
+    rows <- rows[rows$relation %in% ran_every, , drop = FALSE]
+    if (i > 1L) {
+      # A row that depends on no joint kind is the same in every pass: keep it once.
+      depends <- Reduce(`|`, lapply(names(joint), function(kind) !is.na(rows[[kind]])),
+                        rep(FALSE, nrow(rows)))
+      rows <- rows[depends, , drop = FALSE]
+    }
+    rows
+  }))
+  from_results <- evaluation_pass(relations, intervals, variants, implied, "results", NULL, memo)
+  rows <- rbind(from_descriptives, from_results$rows)
+  rownames(rows) <- NULL
+  attr(rows, "ran") <- list(descriptives = ran_every, results = from_results$ran)
+  rows
+}
+
+empty_evaluations <- function() {
+  kind_columns <- lapply(stats::setNames(nm = relation_variant_kinds()),
+                         function(kind) character())
+  head_columns <- list(relation = character(), variant = character(), kind = character())
+  tail_columns <- list(output = character(), inputs = character(), layer = character(),
+                       falsifies = logical(), checked = logical(), fits = logical(),
+                       derived_lower = numeric(), derived_upper = numeric(),
+                       chain = character(), stringsAsFactors = FALSE)
+  do.call(data.frame, c(head_columns, kind_columns, tail_columns))
+}
+
+# A sample size or another descriptive: what the descriptives layer starts from.
+is_descriptive <- function(quantity) {
+  quantity_base(quantity) %in% c(descriptive_quantities(), "n_total")
+}
+
+# The kinds of variant a later relation depends on, with the values to try: the kinds of
+# the relations whose output another relation takes as an input (the test, for t and df),
+# restricted to the values `variants` names for the kind, if any. A kind with a single
+# value needs no choice.
+joint_variant_kinds <- function(relations, variants) {
+  consumed <- unique(unlist(lapply(relations, `[[`, "inputs")))
+  feeding <- Filter(function(rel) rel$output %in% consumed, relations)
+  kinds <- intersect(relation_variant_kinds(),
+                     unlist(lapply(feeding, function(rel) names(rel$variants))))
+  values <- lapply(stats::setNames(nm = kinds), function(kind) {
+    all_values <- unique(unlist(lapply(feeding, function(rel) rel$variants[[kind]])))
+    named <- intersect(all_values, variants)
+    if (length(named) > 0L) named else all_values
+  })
+  Filter(function(v) length(v) > 1L, values)
+}
+
+# One pass of the loop. `layer` "descriptives" starts from the reported descriptives only
+# and keeps every row; "results" starts from everything reported (and the counts implied
+# by it) and keeps the rows of relations with at least one input that is not a descriptive.
+# `assignment` fixes one value of each joint kind (descriptives pass only). Returns the rows
+# and the names of the relations that ran (finite) in this pass.
+evaluation_pass <- function(relations, intervals, variants, implied, layer, assignment, memo) {
+  rows <- list()
+  from_results <- layer == "results"
+  # Unreported outputs become available as inputs to later relations with the range derived
+  # for them (so p can be checked from r and n through t). An implied input (n from df) is
+  # available in the results layer but is not in `intervals`: nothing is checked against it.
+  available <- if (from_results) {
+    c(intervals, lapply(implied, function(x) x[c("lower", "upper")]))
+  } else {
+    intervals[is_descriptive(names(intervals))]
+  }
+  # Reported results and implied counts are tainted, and so is whatever is derived from them.
+  tainted <- if (from_results) {
+    c(names(intervals)[!is_descriptive(names(intervals))], names(implied))
+  } else {
+    character()
+  }
+  # What each derived number depends on: the joint kinds, and the relations that produced it.
+  depends <- list()
+  chains <- list()
   done <- character()
+  ran <- character()
   derived_outputs <- character()
   repeat {
     progressed <- FALSE
     for (rel in relations) {
       if (rel$name %in% done || !all(rel$inputs %in% names(available)) ||
-            uses_own_output(rel, implied)) {
+            (from_results && uses_own_output(rel, implied))) {
         next
       }
+      allowed <- restrict_variants(rel$variants, variants)
+      own <- intersect(names(assignment), names(allowed))
+      if (any(!vapply(own, function(kind) assignment[[kind]] %in% allowed[[kind]],
+                      logical(1)))) {
+        next
+      }
+      for (kind in own) allowed[[kind]] <- assignment[[kind]]
       done <- c(done, rel$name)
       progressed <- TRUE
       first_row <- length(rows) + 1L
-      for (variant in variant_combinations(restrict_variants(rel$variants, variants))) {
+      from_inputs <- unlist(depends[rel$inputs])
+      extra <- assignment[setdiff(intersect(names(assignment), from_inputs), own)]
+      chain <- unique(unlist(chains[rel$inputs]))
+      has_tainted_input <- any(rel$inputs %in% tainted)
+      lower <- Inf
+      upper <- -Inf
+      finite <- TRUE
+      for (variant in variant_combinations(allowed)) {
         derived <- relation_range(rel, available, variant, memo)
         # A range that is not finite (NaN or infinite) is "not evaluable", never
         # "does not fit": the whole relation is skipped as if an input were missing.
@@ -280,8 +382,11 @@ evaluate_relations <- function(relations, intervals, variants, implied = list())
         # and sd) would be narrower than the variants allow.
         if (!all(is.finite(derived))) {
           rows <- rows[seq_len(first_row - 1L)]
+          finite <- FALSE
           break
         }
+        lower <- min(lower, derived[["lower"]])
+        upper <- max(upper, derived[["upper"]])
         checked <- rel$output %in% names(intervals)
         fits <- NA
         if (checked) {
@@ -289,42 +394,32 @@ evaluate_relations <- function(relations, intervals, variants, implied = list())
           fits <- intervals_overlap(derived[["lower"]], derived[["upper"]],
                                     target$lower, target$upper)
         }
-        row <- evaluation_row(rel, variant, checked, fits, derived,
-                              from_descriptives = any(rel$inputs %in% basis) &&
-                                !any(rel$inputs %in% reported_statistics))
-        rows[[length(rows) + 1L]] <- row
+        # Only relations with a reported result as an input are checked against the others.
+        if (from_results && !has_tainted_input) next
+        rows[[length(rows) + 1L]] <- evaluation_row(rel, variant, checked, fits, derived, layer,
+                                                    chain, extra)
       }
-      if ((!rel$output %in% names(available) || rel$output %in% derived_outputs) &&
-            length(rows) >= first_row) {
+      if (!finite) next
+      ran <- c(ran, rel$name)
+      if (!rel$output %in% names(available) || rel$output %in% derived_outputs) {
         # Hull over all combinations, so no variant is ruled out here. Relations
         # that share an output (the conventions of d, from different inputs) widen
         # it across all of them: the output fits if any of them fits.
-        mine <- do.call(rbind, rows[first_row:length(rows)])
-        lower <- min(mine$derived_lower)
-        upper <- max(mine$derived_upper)
         if (rel$output %in% derived_outputs) {
           lower <- min(lower, available[[rel$output]]$lower)
           upper <- max(upper, available[[rel$output]]$upper)
         }
         available[[rel$output]] <- list(lower = lower, upper = upper)
         derived_outputs <- union(derived_outputs, rel$output)
-        if (any(rel$inputs %in% basis)) basis <- union(basis, rel$output)
+        depends[[rel$output]] <- union(depends[[rel$output]], c(from_inputs, own))
+        chains[[rel$output]] <- union(chains[[rel$output]], c(chain, rel$name))
+        if (has_tainted_input) tainted <- union(tainted, rel$output)
       }
     }
     if (!progressed) break
   }
-  if (length(rows) == 0L) {
-    kind_columns <- lapply(stats::setNames(nm = relation_variant_kinds()),
-                           function(kind) character())
-    head_columns <- list(relation = character(), variant = character(), kind = character())
-    tail_columns <- list(output = character(), inputs = character(),
-                         from_descriptives = logical(), falsifies = logical(),
-                         checked = logical(), fits = logical(),
-                         derived_lower = numeric(), derived_upper = numeric(),
-                         stringsAsFactors = FALSE)
-    return(do.call(data.frame, c(head_columns, kind_columns, tail_columns)))
-  }
-  do.call(rbind, rows)
+  rows <- if (length(rows) == 0L) empty_evaluations() else do.call(rbind, rows)
+  list(rows = rows, ran = ran)
 }
 
 # `variants` of a relation restricted to the values the user named: each value
@@ -346,9 +441,13 @@ variant_values <- function(rel, combo) {
 
 # One row per relation and combination of variants. `variant` and `kind` join the
 # values and kinds with "+", in the same order; one column per kind holds the
-# row's value or NA.
-evaluation_row <- function(rel, combo, checked, fits, derived, from_descriptives) {
-  values <- variant_values(rel, combo)
+# row's value or NA. A relation without variants of its own still carries the kinds its
+# derived inputs depend on (`extra`: p from a t that the test decides carries the test), so
+# that shared_choice() can link them. `chain` names the relations that derived its inputs.
+evaluation_row <- function(rel, combo, checked, fits, derived, layer, chain = character(),
+                           extra = NULL) {
+  values <- c(variant_values(rel, combo), unlist(extra))
+  values <- values[intersect(relation_variant_kinds(), names(values))]
   per_kind <- lapply(stats::setNames(nm = relation_variant_kinds()), function(kind) {
     if (kind %in% names(values)) values[[kind]] else NA_character_
   })
@@ -356,11 +455,20 @@ evaluation_row <- function(rel, combo, checked, fits, derived, from_descriptives
   kind_label <- if (length(values) > 0L) paste(names(values), collapse = "+") else NA_character_
   head_columns <- list(relation = rel$name, variant = variant_label, kind = kind_label)
   tail_columns <- list(output = rel$output, inputs = paste(rel$inputs, collapse = ", "),
-                       from_descriptives = from_descriptives, falsifies = rel$falsifies,
+                       layer = layer, falsifies = rel$falsifies,
                        checked = checked, fits = fits,
                        derived_lower = derived[["lower"]], derived_upper = derived[["upper"]],
+                       chain = paste(chain, collapse = ", "),
                        stringsAsFactors = FALSE)
   do.call(data.frame, c(head_columns, per_kind, tail_columns))
+}
+
+# A relation is told apart by its layer: p from t is one relation of the descriptives layer
+# (from the t and df the descriptives give) and another of the results layer (from the
+# reported t and df).
+layer_key <- function(evaluations) {
+  if (nrow(evaluations) == 0L) return(character())
+  paste0(evaluations$layer, ":", evaluations$relation)
 }
 
 # A relation holds when at least one of its variants fits. That is the relation
@@ -368,83 +476,148 @@ evaluation_row <- function(rel, combo, checked, fits, derived, from_descriptives
 # choice per kind.
 relation_outcomes <- function(evaluations) {
   checked <- evaluations[evaluations$checked, , drop = FALSE]
-  names_checked <- unique(checked$relation)
+  keys <- layer_key(checked)
+  names_checked <- unique(keys)
   data.frame(
-    relation = names_checked,
-    holds = vapply(names_checked, function(name) any(checked$fits[checked$relation == name]),
+    key = names_checked,
+    holds = vapply(names_checked, function(key) any(checked$fits[keys == key]),
                    logical(1)),
     stringsAsFactors = FALSE
   )
 }
 
-# Status of each reported number from the relations that involve it, as an
-# input or as the output:
-#   inconsistent  - involved in a relation that fails under every variant, or in a
-#                   set of relations that no single choice of test, level and
-#                   tail satisfies at once (we cannot tell which of its numbers
-#                   is the wrong one). Relations that cannot falsify
-#                   (`falsifies = FALSE`) never count here.
+# The two checks of each reported number, from the relations that involve it as an input
+# or as the output, one layer at a time (layer_outcome()):
+#   holds            - every relation involving it holds
+#   fails            - one fails under every variant, or the relations of a component have
+#                      no single choice of test, level and tail that satisfies them at once
+#                      (we cannot tell which of its numbers is the wrong one). Relations
+#                      that cannot falsify (`falsifies = FALSE`) never count here.
 #   not reproducible - the output of such a relation, and none of its variants
-#                   (conventions) reproduces it; a remark, not an accusation
-#   verified      - the OUTPUT of a holding relation computed from descriptives
-#                   (n, m, sd, r), reported or derived from reported numbers,
-#                   i.e. recomputed from more basic numbers
-#   coherent      - holds, but only as an input of such a relation, or through
-#                   relations among derived numbers
-#   unconfirmed   - none of the above, but it belongs to a relation whose output
-#                   is reported and which could not be evaluated because another
-#                   input is missing; `checked_against` says which
-#   not checkable - no relation reaches it
-# A number also counts as involved in a checked relation when it feeds that
-# relation through unchecked ones: with r, df and p reported, t is derived from
+#                      (conventions) reproduces it; a remark, not an accusation
+#   unconfirmed      - none of the above, but it belongs to a relation whose output
+#                      is reported and which could not be evaluated because another
+#                      input is missing; `*_against` says which
+#   NA               - no relation reaches it in that layer
+# The descriptives layer only involves a number that is not a descriptive as the output of a
+# relation: a reported t is not an input there, the t the descriptives give is.
+# Overall status:
+#   inconsistent  - either check fails
+#   verified      - the output of a holding relation of the descriptives layer, i.e.
+#                   recomputed from n, m, sd or r
+#   coherent      - holds, but only against other reported results, or as an input
+#   not reproducible, unconfirmed, not checkable - as in the layers, in that order
+# A number also counts as involved in a checked relation when it feeds that relation
+# through unchecked ones (the chain): with r, df and p reported, t is derived from
 # r and df (t_from_r, not checked since t is not reported) and then compared
 # with p (p_from_t). r reaches p through that chain, so it is coherent, not
-# "not checkable". Such relations are named in `checked_against`.
-number_statuses <- function(reported, evaluations, relations, implied = list()) {
+# "not checkable". Such relations are named in `*_against`. When a failing relation has a
+# chain relation that is itself checked and holds, the numbers behind that chain relation
+# are not blamed: the reported number it computes already agrees with them.
+number_statuses <- function(reported, evaluations, relations, implied = list(),
+                            intervals = NULL) {
+  layers <- c("descriptives", "results")
+  ran <- attr(evaluations, "ran")
+  if (is.null(ran)) {
+    ran <- lapply(stats::setNames(nm = layers), function(layer) {
+      unique(evaluations$relation[evaluations$layer == layer])
+    })
+  }
+  evaluations$key <- layer_key(evaluations)
   outcomes <- relation_outcomes(evaluations)
   # Relations of a component with no fitting joint choice: each holds alone, but
   # no single analysis produces them all, so none counts as holding.
   jointly_failing <- unlist(lapply(shared_choice(evaluations), function(component) {
     if (any(component$fits)) NULL else component$relations
   }))
+  by_name <- stats::setNames(relations, vapply(relations, `[[`, character(1), "name"))
+  inputs_of <- function(names) {
+    unique(unlist(lapply(by_name[intersect(names, names(by_name))], `[[`, "inputs")))
+  }
+  holds_key <- function(key) {
+    i <- match(key, outcomes$key)
+    !is.na(i) && outcomes$holds[i] && !key %in% jointly_failing
+  }
   detail <- unique(evaluations[evaluations$checked,
-                               c("relation", "output", "inputs", "from_descriptives",
-                                 "falsifies")])
+                               c("key", "relation", "layer", "output", "inputs", "falsifies",
+                                 "chain")])
+  holding <- vapply(detail$key, holds_key, logical(1))
+  chain_names <- strsplit(detail$chain, ", ", fixed = TRUE)
+  direct <- strsplit(detail$inputs, ", ", fixed = TRUE)
+  inputs_all <- lapply(seq_len(nrow(detail)), function(i) {
+    union(direct[[i]], inputs_of(chain_names[[i]]))
+  })
+  inputs_blame <- lapply(seq_len(nrow(detail)), function(i) {
+    open <- chain_names[[i]][!vapply(chain_names[[i]], function(name) {
+      holds_key(paste0(detail$layer[i], ":", name))
+    }, logical(1))]
+    union(direct[[i]], inputs_of(open))
+  })
+  reported_names <- names(reported)
+  outputs_of <- function(names) vapply(by_name[names], `[[`, character(1), "output")
   # What an unevaluated relation lacks: inputs neither reported nor derived.
-  have <- c(names(reported), names(implied), evaluations$output)
-  stalled <- Filter(function(rel) {
-    !rel$name %in% evaluations$relation && rel$output %in% names(reported) &&
-      !uses_own_output(rel, implied)
+  have_results <- c(reported_names, names(implied), outputs_of(ran$results))
+  have_descriptives <- c(reported_names[is_descriptive(reported_names)],
+                         outputs_of(ran$descriptives))
+  stalled_results <- Filter(function(rel) {
+    !rel$name %in% ran$results && rel$output %in% reported_names &&
+      !uses_own_output(rel, implied) && any(!is_descriptive(rel$inputs))
   }, relations)
-  # Unchecked relations that were evaluated: their outputs are derived numbers.
-  bridges <- unique(evaluations[!evaluations$checked, c("relation", "output", "inputs")])
-  bridges <- bridges[!bridges$relation %in% detail$relation, , drop = FALSE]
-  # Inputs of a checked relation, followed back through unchecked relations
-  # whose output feeds it. `seen` guards against cycles.
-  expand_inputs <- function(inputs) {
-    via <- character()
-    repeat {
-      feeding <- bridges[bridges$output %in% inputs & !bridges$relation %in% via, ,
-                         drop = FALSE]
-      if (nrow(feeding) == 0L) break
-      via <- c(via, feeding$relation)
-      inputs <- union(inputs, unlist(strsplit(feeding$inputs, ", ")))
+  lacking_results <- lapply(stalled_results, function(rel) setdiff(rel$inputs, have_results))
+  # In the descriptives layer a relation lacks the descriptives its inputs are derived from.
+  needs <- function(quantity, seen = character()) {
+    if (quantity %in% have_descriptives) return(character())
+    if (is_descriptive(quantity)) return(quantity)
+    if (quantity %in% seen) return(NA_character_)
+    options <- lapply(Filter(function(rel) rel$output == quantity, relations), function(rel) {
+      parts <- unlist(lapply(rel$inputs, needs, seen = c(seen, quantity)))
+      if (anyNA(parts)) NA_character_ else as.character(unique(parts))
+    })
+    options <- Filter(function(set) !anyNA(set), options)
+    if (length(options) == 0L) NA_character_ else options[[which.min(lengths(options))]]
+  }
+  stalled_descriptives <- list()
+  lacking_descriptives <- list()
+  for (rel in relations) {
+    if (rel$name %in% ran$descriptives || !rel$output %in% reported_names ||
+          uses_own_output(rel, implied)) {
+      next
     }
-    list(inputs = inputs, via = via)
+    lacking <- as.character(unique(unlist(lapply(rel$inputs, needs))))
+    if (anyNA(lacking)) next
+    stalled_descriptives[[length(stalled_descriptives) + 1L]] <- rel
+    lacking_descriptives[[length(lacking_descriptives) + 1L]] <- lacking
   }
-  detail$inputs_all <- detail$inputs
-  detail$via <- rep("", nrow(detail))
-  for (i in seq_len(nrow(detail))) {
-    expanded <- expand_inputs(strsplit(detail$inputs[i], ", ")[[1L]])
-    detail$inputs_all[i] <- paste(expanded$inputs, collapse = ", ")
-    detail$via[i] <- paste(expanded$via, collapse = ", ")
+  show_chain <- function(rows) {
+    unique(ifelse(nzchar(rows$chain), paste0(rows$relation, " (via ", rows$chain, ")"),
+                  rows$relation))
   }
-  per_quantity <- lapply(names(reported), function(quantity) {
-    involved <- detail[detail$output == quantity |
-                         vapply(strsplit(detail$inputs_all, ", "),
-                                function(i) quantity %in% i, logical(1)), , drop = FALSE]
-    holds <- outcomes$holds[match(involved$relation, outcomes$relation)] &
-      !involved$relation %in% jointly_failing
+  waiting_text <- function(stalled, lacking, quantity, layer) {
+    mine <- vapply(stalled, function(rel) {
+      rel$output == quantity ||
+        (quantity %in% rel$inputs && (layer == "results" || is_descriptive(quantity)))
+    }, logical(1))
+    waiting <- stalled[mine]
+    lacking <- lacking[mine]
+    keep <- drop_dominated_waiting(waiting, lacking)
+    if (!any(keep)) return(NA_character_)
+    paste(vapply(which(keep), function(i) {
+      paste0(waiting[[i]]$name, if (length(lacking[[i]]) > 0L) {
+        paste0(" (needs ", paste(lacking[[i]], collapse = ", "), ")")
+      } else {
+        " (not evaluable for these values)"
+      })
+    }, character(1)), collapse = "; ")
+  }
+  layer_outcome <- function(quantity, layer) {
+    in_layer <- detail$layer == layer
+    member <- vapply(seq_len(nrow(detail)), function(i) {
+      quantity %in% if (holding[i]) inputs_all[[i]] else inputs_blame[[i]]
+    }, logical(1))
+    reaches <- in_layer & (detail$output == quantity |
+                             (member & (layer == "results" | is_descriptive(quantity))))
+    involved <- detail[reaches, , drop = FALSE]
+    holds <- holding[reaches]
     # A failing relation that cannot falsify is set aside: it neither accuses
     # nor confirms. `unreproduced` is what it says about its own output.
     unreproduced <- involved[!holds & !involved$falsifies & involved$output == quantity, ,
@@ -452,63 +625,134 @@ number_statuses <- function(reported, evaluations, relations, implied = list()) 
     keep <- holds | involved$falsifies
     involved <- involved[keep, , drop = FALSE]
     holds <- holds[keep]
-    waiting <- Filter(function(rel) quantity %in% c(rel$inputs, rel$output), stalled)
+    out <- list(outcome = NA_character_, against = NA_character_, range = NA_character_,
+                involved = involved)
     if (nrow(involved) > 0L) {
-      status <- if (any(!holds)) {
-        "inconsistent"
-      } else if (any(involved$from_descriptives & involved$output == quantity)) {
-        "verified"
-      } else {
-        "coherent"
-      }
-      shown <- ifelse(nzchar(involved$via) & involved$output != quantity,
-                      paste0(involved$relation, " (via ", involved$via, ")"), involved$relation)
-      against <- paste(shown, collapse = "; ")
-      if (status == "coherent") {
-        against <- paste0(against, upgrade_hint(quantity, stalled, have))
-      }
-      list(status = status, against = against)
+      out$outcome <- if (any(!holds)) "fails" else "holds"
+      out$against <- paste(show_chain(involved[if (any(!holds)) !holds else holds, ,
+                                               drop = FALSE]), collapse = "; ")
+      out$range <- derived_range_text(evaluations, detail, holding, quantity, layer, out$outcome,
+                                      intervals)
     } else if (nrow(unreproduced) > 0L) {
-      list(status = "not reproducible",
-           against = paste0("no ", variant_kind_noun(unreproduced$relation, relations),
+      out$outcome <- "not reproducible"
+      out$against <- paste0("no ", variant_kind_noun(unreproduced$relation, relations),
                             " tried reproduces it (", paste(unreproduced$relation, collapse = "; "),
-                            ")"))
-    } else if (length(waiting) > 0L) {
-      waiting <- drop_dominated_waiting(waiting, have)
-      against <- vapply(waiting, function(rel) {
-        lacking <- setdiff(rel$inputs, have)
-        paste0(rel$name, if (length(lacking) > 0L) {
-          paste0(" (needs ", paste(lacking, collapse = ", "), ")")
-        } else {
-          " (not evaluable for these values)"
-        })
-      }, character(1))
-      list(status = "unconfirmed", against = paste(against, collapse = "; "))
+                            ")")
     } else {
-      list(status = "not checkable", against = NA_character_)
+      text <- if (layer == "results") {
+        waiting_text(stalled_results, lacking_results, quantity, layer)
+      } else {
+        waiting_text(stalled_descriptives, lacking_descriptives, quantity, layer)
+      }
+      if (!is.na(text)) {
+        out$outcome <- "unconfirmed"
+        out$against <- text
+      }
     }
+    out
+  }
+  # Today's hint for a number that holds only against other results: which relation from
+  # descriptives would verify it, and what it needs.
+  stalled_any <- Filter(function(rel) {
+    !rel$name %in% c(ran$descriptives, ran$results) && rel$output %in% reported_names &&
+      !uses_own_output(rel, implied)
+  }, relations)
+  have_any <- union(have_results, outputs_of(ran$descriptives))
+  per_quantity <- lapply(reported_names, function(quantity) {
+    first <- layer_outcome(quantity, "descriptives")
+    second <- layer_outcome(quantity, "results")
+    outcomes <- c(first$outcome, second$outcome)
+    status <- if ("fails" %in% outcomes) {
+      "inconsistent"
+    } else if (identical(first$outcome, "holds") && any(first$involved$output == quantity)) {
+      "verified"
+    } else if ("holds" %in% outcomes) {
+      "coherent"
+    } else if ("not reproducible" %in% outcomes) {
+      "not reproducible"
+    } else if ("unconfirmed" %in% outcomes) {
+      "unconfirmed"
+    } else {
+      "not checkable"
+    }
+    parts <- c(first$against, second$against)
+    against <- if (all(is.na(parts))) NA_character_ else paste(parts[!is.na(parts)],
+                                                               collapse = "; ")
+    if (status == "coherent") {
+      against <- paste0(against, upgrade_hint(quantity, stalled_any, have_any))
+    }
+    list(status = status, against = against, first = first, second = second)
   })
+  field <- function(name, layer) {
+    vapply(per_quantity, function(x) x[[layer]][[name]], character(1))
+  }
   data.frame(
-    quantity = names(reported),
+    quantity = reported_names,
     reported = vapply(reported, function(x) paste(x, collapse = ", "), character(1)),
     status = vapply(per_quantity, `[[`, character(1), "status"),
     checked_against = vapply(per_quantity, `[[`, character(1), "against"),
+    descriptives = field("outcome", "first"),
+    descriptives_against = field("against", "first"),
+    descriptives_range = field("range", "first"),
+    results = field("outcome", "second"),
+    results_against = field("against", "second"),
+    results_range = field("range", "second"),
     stringsAsFactors = FALSE, row.names = NULL
   )
 }
 
+# What the output relations of a number derive for it, as "lower to upper": over the
+# variants that fit when the check holds, over every variant of the failing relations when
+# it fails. NA when no relation of the layer has the number as its output.
+derived_range_text <- function(evaluations, detail, holding, quantity, layer, outcome,
+                               intervals) {
+  rows <- evaluations[evaluations$layer == layer & evaluations$output == quantity &
+                        evaluations$checked, , drop = FALSE]
+  if (outcome == "holds") {
+    rows <- rows[rows$fits %in% TRUE, , drop = FALSE]
+  } else {
+    failing <- detail$key[!holding & detail$falsifies]
+    rows <- rows[rows$key %in% failing, , drop = FALSE]
+    # A one-sided p is the other tail's complement: a range spanning both tails says
+    # nothing, so the two-sided one stands for the tail kind.
+    if (any(rows$tail %in% "two.sided")) {
+      rows <- rows[is.na(rows$tail) | rows$tail == "two.sided", , drop = FALSE]
+    }
+  }
+  if (nrow(rows) == 0L) return(NA_character_)
+  lower <- min(rows$derived_lower)
+  upper <- max(rows$derived_upper)
+  decimals <- reported_decimals(intervals[[quantity]])
+  if (is.na(decimals)) {
+    return(paste(format(signif(lower, 4L)), "to", format(signif(upper, 4L))))
+  }
+  # One decimal beyond the reported ones, rounded outwards so the range still contains the
+  # derived values.
+  scale <- 10^(decimals + 1L)
+  paste(formatC(floor(lower * scale + 1e-9) / scale, format = "f", digits = decimals + 1L), "to",
+        formatC(ceiling(upper * scale - 1e-9) / scale, format = "f", digits = decimals + 1L))
+}
+
+# The decimals a reported number carries, from the width of its rounding interval; NA for an
+# exact count or an interval that is not one.
+reported_decimals <- function(interval) {
+  if (is.null(interval)) return(NA_integer_)
+  bounds <- interval_bounds(interval)
+  width <- bounds$upper[1L] - bounds$lower[1L]
+  if (!is.finite(width) || width <= 0 || width > 1) return(NA_integer_)
+  as.integer(round(-log10(width)))
+}
+
 # Of the relations waiting on the same number, those that lack strictly more than another
 # one that also applies are redundant to list (ADR 0031): Student's df needs n alone,
-# so "df from n and sd" is left out.
-drop_dominated_waiting <- function(waiting, have) {
-  lacking <- lapply(waiting, function(rel) setdiff(rel$inputs, have))
-  keep <- vapply(seq_along(waiting), function(i) {
+# so "df from n and sd" is left out. `lacking` holds what each lacks; returns which to keep.
+drop_dominated_waiting <- function(waiting, lacking) {
+  vapply(seq_along(waiting), function(i) {
     !any(vapply(seq_along(waiting), function(j) {
       j != i && waiting[[j]]$output == waiting[[i]]$output && length(lacking[[j]]) > 0L &&
         all(lacking[[j]] %in% lacking[[i]]) && length(lacking[[j]]) < length(lacking[[i]])
     }, logical(1)))
   }, logical(1))
-  waiting[keep]
 }
 
 # What would turn a coherent number into a verified one: the relations that compute it from
@@ -733,7 +977,8 @@ smallest_joint_set <- function(handler, reported_names, level, candidates) {
 shared_choice <- function(evaluations) {
   rows <- evaluations[evaluations$checked & evaluations$falsifies, , drop = FALSE]
   if (nrow(rows) == 0L) return(list())
-  kinds_of <- lapply(split(rows, rows$relation), function(r) {
+  rows$key <- layer_key(rows)
+  kinds_of <- lapply(split(rows, rows$key), function(r) {
     Filter(function(kind) any(!is.na(r[[kind]])), relation_variant_kinds())
   })
   kinds_of <- Filter(function(kinds) length(kinds) > 0L, kinds_of)
@@ -745,17 +990,17 @@ shared_choice <- function(evaluations) {
   lapply(groups, function(group) {
     group <- intersect(relation_variant_kinds(), group)
     relations <- names(kinds_of)[vapply(kinds_of, function(k) all(k %in% group), logical(1))]
-    mine <- rows[rows$relation %in% relations, , drop = FALSE]
+    mine <- rows[rows$key %in% relations, , drop = FALSE]
     values <- lapply(stats::setNames(nm = group), function(kind) {
       v <- mine[[kind]]
       unique(v[!is.na(v)])
     })
     assignments <- expand.grid(values, stringsAsFactors = FALSE, KEEP.OUT.ATTRS = FALSE)
     holding <- relations[vapply(relations, function(relation) {
-      any(mine$fits[mine$relation == relation])
+      any(mine$fits[mine$key == relation])
     }, logical(1))]
     agrees <- function(i, relation) {
-      fitting <- mine[mine$relation == relation & mine$fits, , drop = FALSE]
+      fitting <- mine[mine$key == relation & mine$fits, , drop = FALSE]
       any(vapply(seq_len(nrow(fitting)), function(j) {
         all(vapply(kinds_of[[relation]], function(kind) {
           identical(fitting[[kind]][j], assignments[[kind]][i])
@@ -793,8 +1038,13 @@ variant_fits <- function(evaluations) {
     } else {
       values <- checked[[kind]]
       variants <- unique(values[!is.na(values)])
+      # Across the choices of the kinds that other numbers depend on, a relation fits a
+      # convention when some of its rows do.
+      keys <- layer_key(checked)
       fits <- vapply(variants, function(v) {
-        all(checked$fits[!is.na(values) & values == v])
+        at <- !is.na(values) & values == v
+        all(vapply(unique(keys[at]), function(key) any(checked$fits[at & keys == key]),
+                   logical(1)))
       }, logical(1))
     }
     data.frame(variant = variants, fits = unname(fits), stringsAsFactors = FALSE,
