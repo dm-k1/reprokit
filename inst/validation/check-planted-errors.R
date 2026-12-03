@@ -125,19 +125,19 @@ options(width = 200)
 n_papers <- 1000L
 set.seed(20261124)
 t_start <- Sys.time()
-# REPROKIT_TEST_TYPES (comma-separated: t_r_f, chisq, factorial, regression, cross_complete),
+# REPROKIT_TEST_TYPES (comma-separated: t_r_f, chisq, factorial, regression, cross_complete, moments),
 # when set, runs only those sections. Every section but the first starts with its own set.seed(),
 # and the first section's papers are drawn above under the same seed, so a section gives the
 # same result alone as in the full run. A skipped section counts as passed in the final line.
 # Unset: the full run, unchanged.
-section_names <- c("t_r_f", "chisq", "factorial", "regression", "cross_complete")
+section_names <- c("t_r_f", "chisq", "factorial", "regression", "cross_complete", "moments")
 only_sections <- trimws(strsplit(Sys.getenv("REPROKIT_TEST_TYPES"), ",", fixed = TRUE)[[1L]])
 only_sections <- only_sections[nzchar(only_sections)]
 if (!all(only_sections %in% section_names)) {
   stop("unknown REPROKIT_TEST_TYPES: ", paste(setdiff(only_sections, section_names), collapse = ", "))
 }
 run_section <- function(name) length(only_sections) == 0L || name %in% only_sections
-ok <- chisq_ok <- fact_ok <- reg_ok <- new_ok <- TRUE
+ok <- chisq_ok <- fact_ok <- reg_ok <- new_ok <- mom_ok <- TRUE
 
 source("inst/validation/check-designs.R")
 
@@ -1224,6 +1224,7 @@ cat(if (new_ok) "\nPASS" else "\nFAIL", ": cross-complete planted errors, errors
 # subsets: the target number with the descriptives, and every number of the paper with them.
 # PASS: no errors; no allowed number flagged in any subset; every class x type cell flags at least once; the
 # share of likely-detectable errors flagged is at least `mom_min_detect`.
+if (run_section("moments")) {
 set.seed(20261203)
 mom_min_detect <- 0.70
 mom_classes <- c("simple", "k2", "k3plus", "moderation", "mediation")
@@ -1376,6 +1377,7 @@ cat(if (mom_ok) "\nPASS" else "\nFAIL", ": descriptives planted errors, errors =
     ", oracle-allowed flagged = ", mom_false, ", cells never flagged = ", mom_dead,
     ", likely-detectable flagged = ", round(100 * mom_detect, 1), "% (minimum ", 100 * mom_min_detect,
     "%)\n", sep = "")
+}  # run_section("moments")
 
 pass_all <- ok && chisq_ok && fact_ok && reg_ok && new_ok && mom_ok
 cat(if (pass_all) "\nPASS" else "\nFAIL", ": all planted-error sections (t/r/F, chi-squared, factorial, regression, mediation, the cross-complete quantities and the descriptives)\n", sep = "")
