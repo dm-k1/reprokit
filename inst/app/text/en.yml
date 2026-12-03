@@ -222,6 +222,42 @@ check:
     status: Status
     meaning: What that means
     checked_with: Checked with
+    descriptives: From the descriptives
+    results: Against the other results
+  with: with
+  and: and
+  gives: gives
+  # The outcome of one check of one number (check_columns in the check result).
+  outcomes:
+    holds:
+      label: Holds
+      icon: circle-check
+      class: success
+    fails:
+      label: Fails
+      icon: xmark
+      class: danger
+    not reproducible:
+      label: Not reproducible
+      icon: question
+      class: warning
+    unconfirmed:
+      label: Unconfirmed
+      icon: ellipsis
+      class: secondary
+    none:
+      label: Not checked
+      icon: minus
+      class: light
+  two_checks_title: Two checks for each number
+  two_checks_text: >-
+    Every reported number is checked twice, and the two are shown apart. "From
+    the descriptives" recomputes it from the sample sizes, means, standard
+    deviations and correlations alone, through the numbers in between (p from
+    the t and df that n, M and SD give). "Against the other results" compares
+    it with the other reported results: p with the reported t and df, d with
+    the reported t and n. A number can pass one and fail the other, and each
+    says what the other numbers give.
   choices_help: >-
     Every common option is tried; ticked ones fit all the numbers at once.
   choices_none: This test has no analysis choices to try.
@@ -422,17 +458,21 @@ statuses:
     checked: true
     icon: circle-check
     class: success
-    meaning: Recomputed from more basic numbers (e.g. t from n, M, SD); it matches.
+    meaning: Recomputed from the descriptives (n, M, SD, r), also through t and df; it matches.
   coherent:
     checked: true
     icon: check
     class: info
-    meaning: Fits the other numbers, but was used only as an input.
+    meaning: >-
+      Agrees with the other reported results, but was not recomputed from the descriptives
+      (they are missing, or it needs a reported result).
   inconsistent:
     checked: true
     icon: xmark
     class: danger
-    meaning: Cannot be right together with the other numbers. Not which one is off.
+    meaning: >-
+      Fails one of its two checks: the descriptives or the other results do not give it. Not
+      which number is off.
   not reproducible:
     icon: question
     class: warning
@@ -633,6 +673,7 @@ relations:
   chisq_from_counts: chi-squared recomputed from the counts
   t_from_r: t from r and df
   t_from_b_se: t from b and SE
+  r_from_b: r from b and the SDs
   f_from_r2: F from R squared and df
   f_from_t: F from t (F = t squared)
   eta2_from_f: eta squared from F and df

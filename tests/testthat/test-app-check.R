@@ -110,3 +110,39 @@ test_that("both t-test versions show among the choices that fit", {
   expect_false(grepl("Technical output", html))
   expect_match(html, "Welch&#39;s t|Welch's t")
 })
+
+test_that("the numbers table shows the two checks, each with an outcome word and its reason", {
+  welch <- function(...) {
+    reported <- list(n = c("10", "10"), m = c("0.75", "2.33"), sd = c("1.79", "2.00"),
+                     t = "-1.86", df = "17.78", p = "0.079")
+    check_numbers("independent", utils::modifyList(reported, list(...)), claimed = "welch")
+  }
+  html <- function(out) as.character(check_numbers_table(out$result$numbers))
+  ok <- html(welch())
+  expect_match(ok, "From the descriptives", fixed = TRUE)
+  expect_match(ok, "Against the other results", fixed = TRUE)
+  expect_match(ok, "Holds", fixed = TRUE)
+  expect_no_match(ok, "Fails", fixed = TRUE)
+  # The chain in words, not codes.
+  expect_match(ok, "p from t and df, with t from n, M and SD", fixed = TRUE)
+  expect_no_match(ok, "t_from_descriptives", fixed = TRUE)
+  # p fits the reported t and df, not the descriptives: fails with the range they give.
+  off <- html(welch(t = "-2.50", df = "17.78", p = "0.022"))
+  expect_match(off, "Fails", fixed = TRUE)
+  expect_match(off, "Holds", fixed = TRUE)
+  expect_match(off, "gives -?[0-9.]+ to -?[0-9.]+")
+  # What was not checked reads as words too.
+  paired <- check_view(reprokit::check_reported(
+    "paired", n = "10", m = c("0.75", "2.33"), sd = c("1.79", "2.00"), t = "-4.06",
+    df = "9", p = ".003"
+  ))
+  html_paired <- as.character(check_numbers_table(paired$numbers))
+  expect_match(html_paired, "Unconfirmed", fixed = TRUE)
+  expect_match(html_paired, "(needs r)", fixed = TRUE)
+  # An older reprokit result without the two columns still draws.
+  old <- unclass(reprokit::check_reported("paired", n = "10", m = c("0.75", "2.33"),
+                                          sd = c("1.79", "2.00")))
+  old$numbers <- old$numbers[, c("quantity", "reported", "status", "checked_against")]
+  expect_match(as.character(check_numbers_table(check_view(old)$numbers)), "Not checked",
+               fixed = TRUE)
+})

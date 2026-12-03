@@ -159,6 +159,9 @@ checked_with_words <- function(text) {
         collapse = "; ")
 }
 
+# A relation that runs through other relations reads "p_from_t (via t_from_descriptives)":
+# "p from t and df, with t from n, M and SD". The words of a relation that recomputes a
+# number ("t recomputed from n, M and SD") drop "recomputed" there.
 relation_words <- function(part) {
   code <- sub(" .*$", "", part)
   remark <- substring(part, nchar(code) + 1L)
@@ -166,8 +169,27 @@ relation_words <- function(part) {
   term <- if (grepl(":", code, fixed = TRUE)) {
     paste0(" (", sub("^[^:]+:", "", code), ")")
   }
-  label <- app_store$text$relations[[name]] %||% gsub("_", " ", name)
+  label <- relation_label(name)
+  via <- regmatches(remark, regexec("^ \\(via (.*)\\)$", remark))[[1L]]
+  if (length(via) == 2L) {
+    chain <- strsplit(via[[2L]], ", ", fixed = TRUE)[[1L]]
+    chain <- vapply(chain, function(link) {
+      sub(" recomputed from ", " from ", relation_label(sub(":.*$", "", link)), fixed = TRUE)
+    }, character(1), USE.NAMES = FALSE)
+    return(paste0(label, term, ", ", txt("check", "with"), " ",
+                  join_words(chain, txt("check", "and"))))
+  }
   paste0(label, term, remark)
+}
+
+relation_label <- function(name) {
+  app_store$text$relations[[name]] %||% gsub("_", " ", name)
+}
+
+# "a, b and c".
+join_words <- function(x, and = "and") {
+  if (length(x) < 2L) return(paste(x, collapse = ""))
+  paste0(paste(x[-length(x)], collapse = ", "), " ", and, " ", x[[length(x)]])
 }
 
 # The coverage-table row of a test, found by its label (coverage_table() has
