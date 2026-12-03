@@ -15,12 +15,29 @@ on:
         type: choice
         options: [both, check-false-positives, check-planted-errors, check-appendix-roundtrip]
         default: both
+      shards:
+        description: "Gate shards to profile (mode profile), comma-separated, e.g. 5,6; empty = all 8"
+        type: string
+        default: ""
 
 name: validation
 
 permissions: read-all
 
 jobs:
+  setup:
+    if: ${{ inputs.mode == 'profile' }}
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.pick.outputs.shards }}
+    steps:
+      - id: pick
+        env:
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          list=$(echo "${SHARDS:-1,2,3,4,5,6,7,8}" | tr -d ' ')
+          echo "shards=[${list}]" >> "$GITHUB_OUTPUT"
+
   false-positives:
     if: ${{ inputs.mode == 'validate' && (inputs.scripts == 'both' || inputs.scripts == 'check-false-positives') }}
     name: false-positives (${{ matrix.name }})
@@ -148,7 +165,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   profile-suite:
-    if: ${{ inputs.mode == 'profile' }}
+    if: ${{ inputs.mode == 'profile' && inputs.shards == '' }}
     runs-on: ubuntu-latest
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -174,13 +191,14 @@ jobs:
 
   # Rprof cannot see mclapply children, so the gate is profiled in 8 shards with 1 core each.
   profile-gate:
+    needs: setup
     if: ${{ inputs.mode == 'profile' }}
     name: profile-gate (${{ matrix.shard }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: ${{ fromJSON(needs.setup.outputs.shards) }}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       NOT_CRAN: "true"
@@ -208,7 +226,7 @@ jobs:
           path: out
 
   profile-other:
-    if: ${{ inputs.mode == 'profile' }}
+    if: ${{ inputs.mode == 'profile' && inputs.shards == '' }}
     name: profile-other (${{ matrix.script }})
     runs-on: ubuntu-latest
     strategy:

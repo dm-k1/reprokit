@@ -1,12 +1,13 @@
 #!/bin/bash
 # Makes the instrumented copies in $PROFILE_OUT/copies (tracked scripts are not changed). Run from the package root.
-# GATE_SHARD / GATE_SHARDS select a slice of the gate's families.
+# GATE_SHARD / GATE_SHARDS select a slice of the gate's families (by family) through the gate's own
+# `selected` / `keep`, so tasks, streams and data are those of the real gate.
 set -e
 V=inst/validation; H=$PWD/inst/validation/profile; O=${PROFILE_OUT:-.}/copies; mkdir -p $O
 sed -e "s#^source(\"inst/validation/record.R\")#source(\"$H/instr.R\")#" \
     -e '/^tasks <- list()$/r '$H/gate_wrap.R \
     -e "s#^chunks <- par_run(tasks, run_chunk, seed, only = keep)#chunks <- par_run(tasks, run_chunk, seed, only = keep); saveRDS(as.list(.gt), file.path(.PDIR, 'gate_gt.rds'))#" \
-    -e "s#^\# One chunk of designs of one family#if (nzchar(Sys.getenv('GATE_SHARD'))) { k <- as.integer(Sys.getenv('GATE_SHARD')); m <- as.integer(Sys.getenv('GATE_SHARDS')); families <- families[seq_along(families) %% m == k %% m] }\n&#" \
+    -e "s#^groups <- if (length(selected)#if (nzchar(Sys.getenv('GATE_SHARD'))) { k <- as.integer(Sys.getenv('GATE_SHARD')); m <- as.integer(Sys.getenv('GATE_SHARDS')); selected <- names(families)[seq_along(families) %% m == k %% m] }\n&#" \
     $V/check-false-positives.R > $O/gate.R
 F=${PLANTED_PCT:-10}
 sed -e "s#^source(\"inst/validation/record.R\")#source(\"$H/instr.R\")#" \
