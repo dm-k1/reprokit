@@ -1,0 +1,37 @@
+type: share
+title: "A buffer against stress"
+field: "Clinical health psychology"
+story: >
+  Does social support soften the link between stress and wellbeing? A clinical team
+  recruited 120 adults from the waiting rooms of an outpatient clinic. Each rated
+  their perceived stress (0 to 40) and the social support they receive (1 to 7), and
+  completed a wellbeing index from 0 to 100. The team tests whether the effect of
+  stress on wellbeing depends on support, with a regression that includes the
+  interaction (moderation).
+reason_label: "Their reason for not sharing the raw data"
+scenario_reason: >
+  Participants are patients of one clinic and gave health information. The consent form
+  excludes sharing, and the exact combination of stress, support and wellbeing scores
+  could single out a patient for staff who know them.
+file: stress-support-wellbeing.csv
+codebook:
+  participant: "participant code"
+  stress: "perceived stress score (0 to 40)"
+  social_support: "perceived social support (1 to 7)"
+  wellbeing: "wellbeing index (0 to 100)"
+analysis:
+  test: lm_moderation
+  version: lm_moderation
+  columns:
+    outcome: wellbeing
+    x: stress
+    moderator: social_support
+expected_verdict: apa_plus_suffices
+question: >
+  In Publish data, choose the test the story names, then pick this practice dataset and run it. Let stress be X and social support the moderator. Is the reason for not sharing a good
+  one? Would summary statistics be enough, and what would readers still lose?
+answer: >
+  Summaries suffice if the means and covariance matrix include the product of stress
+  and support: its moments depend on how the two are distributed together. The reason is
+  a good one: patient health data without consent to share. Readers lose the residuals
+  and the chance to probe the interaction at other values.

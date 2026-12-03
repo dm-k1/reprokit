@@ -1,0 +1,38 @@
+type: share
+title: "Night shift, slow mind?"
+field: "Occupational psychology"
+story: >
+  Do long night shifts wear down attention, and does coffee help? Ninety-six nurses from
+  several hospital wards did a ten-minute reaction-time task at the end of a shift,
+  pressing a button whenever a counter appeared on a screen. Half had just finished a day
+  shift and half a night shift; within each half, 24 nurses had had a coffee in the
+  previous hour and 24 had not. The outcome is the number of lapses (responses slower
+  than half a second). The team analyses it with a two-way ANOVA and plans to
+  recommend rota changes to the hospital board.
+reason_label: "Their reason for not sharing the raw data"
+scenario_reason: >
+  The hospital board paid for the study and asked the authors not to release the data
+  until it has decided on the new rota, which may take a year.
+file: night-shift-attention.csv
+codebook:
+  nurse: "participant code"
+  years_on_ward: "years of experience on the ward"
+  shift: "Day shift or Night shift (the shift just finished)"
+  caffeine: "Coffee or No coffee (in the previous hour)"
+  lapses: "number of lapses in the task (responses slower than half a second)"
+analysis:
+  test: factorial
+  version: factorial
+  columns:
+    outcome: lapses
+    factor_a: shift
+    factor_b: caffeine
+expected_verdict: apa_suffices
+question: >
+  In Publish data, choose the test the story names, then pick this practice dataset and run it. Is the reason for not sharing a good one? Would summary statistics be enough, and
+  what would readers still lose?
+answer: >
+  Summary statistics suffice: n, mean and SD for each of the four cells give every
+  F test. The reason holds only for a while. A funder's embargo ends, and the data should
+  be shared then. Meanwhile readers lose the individual lapse counts and what years on
+  the ward might add.

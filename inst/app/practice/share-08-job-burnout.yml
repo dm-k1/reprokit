@@ -1,0 +1,37 @@
+type: share
+title: "Running on empty"
+field: "Occupational health psychology"
+story: >
+  Which working conditions go with burnout? An occupational health team surveyed 100
+  employees of a regional hospital group. Each rated, from 1 to 5, how heavy their
+  workload is, how much say they have over their work (autonomy) and how supported
+  they feel by colleagues, and filled in a burnout inventory scored from 1 to 7. The
+  team predicts burnout from the three ratings with a multiple regression.
+reason_label: "Their reason for not sharing the raw data"
+scenario_reason: >
+  The authors plan a follow-up survey and fear that other groups would publish from the
+  data before they do.
+file: job-demands-burnout.csv
+codebook:
+  employee: "participant code"
+  workload: "workload rating (1 to 5)"
+  autonomy: "autonomy rating (1 to 5)"
+  support: "colleague support rating (1 to 5)"
+  burnout: "burnout score (1 to 7)"
+analysis:
+  test: lm
+  version: lm
+  columns:
+    outcome: burnout
+    predictor_1: workload
+    predictor_2: autonomy
+    predictor_3: support
+expected_verdict: apa_plus_suffices
+question: >
+  In Publish data, choose the test the story names, then pick this practice dataset and run it. Predict burnout from the three ratings. Is the reason for not sharing a good one?
+  Would summary statistics be enough, and what would readers still lose?
+answer: >
+  Summaries suffice only with the means and the covariance matrix of all four
+  variables: the coefficients depend on how the predictors overlap, which n, means and SDs
+  do not show. The reason is weak. Fear of being scooped protects no participant; a
+  timed embargo is the usual answer. Readers lose the residuals.

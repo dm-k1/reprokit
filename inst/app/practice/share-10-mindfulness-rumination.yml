@@ -1,0 +1,37 @@
+type: share
+title: "Quieting the mind"
+field: "Clinical psychology"
+story: >
+  Does mindfulness lower anxiety because it reduces rumination? A team surveyed 100
+  adults who had signed up for a university mindfulness course. Before the course,
+  each completed a trait mindfulness scale (1 to 6), a rumination scale (1 to 5) and
+  an anxiety inventory (0 to 40). The team tests whether rumination carries the
+  effect of mindfulness on anxiety with a simple mediation analysis.
+reason_label: "Their reason for not sharing the raw data"
+scenario_reason: >
+  Participants were told that only the research team would see their answers, and the
+  anxiety inventory asks about symptoms. Passing individual records on would break that
+  promise.
+file: mindfulness-rumination-anxiety.csv
+codebook:
+  participant: "participant code"
+  mindfulness: "trait mindfulness score (1 to 6)"
+  rumination: "rumination score (1 to 5)"
+  anxiety: "anxiety inventory score (0 to 40)"
+analysis:
+  test: mediation
+  version: mediation
+  columns:
+    x: mindfulness
+    mediator: rumination
+    y: anxiety
+expected_verdict: apa_plus_suffices
+question: >
+  In Publish data, choose the test the story names, then pick this practice dataset and run it. Let mindfulness be X, rumination the mediator and anxiety the outcome. Is the reason
+  for not sharing a good one? Would summary statistics be enough, and what would readers
+  still lose?
+answer: >
+  Summaries suffice with the means and covariance matrix of X, M and Y: the paths b and
+  c-prime depend on how X and M overlap, which n, means and SDs do not show. The reason is
+  a good one: a confidentiality promise about symptoms. Readers lose the residuals and
+  the individual scores behind each path.
