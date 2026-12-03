@@ -547,3 +547,46 @@ test_that("step 3 asks for nothing on the typed route, which would throw it away
   expect_match(panel("threshold"), "input.source != &#39;typed&#39;", fixed = TRUE)
   expect_match(html, "Nothing to enter here", fixed = TRUE)
 })
+
+# The appendix is checked at its printed precision (ADR 0040) ----------------------
+
+test_that("the preview shows the check as a completed step, with reasons", {
+  item <- practice$share[["share-06-sleep-stress"]]
+  expect_false(is.null(item))
+  s <- share_verdict(share_formula("pearson", unlist(item$analysis$columns)),
+                     list(data = item$data, test = "pearson"))
+  lines <- share_appendix(s, "No consent.", list(convention = NULL))
+  expect_s3_class(lines, "reprokit_appendix")
+  words <- txt("share")
+  html <- as.character(appendix_check_ui(lines, words))
+  expect_match(html, words$check_step_title, fixed = TRUE)
+  check <- attr(lines, "check")
+  expect_match(html, paste0(sum(check$status == "verified"), " verified"), fixed = TRUE)
+  expect_match(html, "not checkable", fixed = TRUE)
+  # The reason the handler declares for the Pearson descriptives is shown.
+  expect_match(html, check$reason[check$status == "not checkable"][[1L]], fixed = TRUE)
+})
+
+test_that("a failed check replaces the download with the message", {
+  testServer(mod_share_server, args = list(datasets = practice$share), {
+    session$setInputs(source = "demo", demo = "share-04-school-anxiety",
+                      test = "oneway", col_outcome = "anxiety_after",
+                      col_group = "programme", sharing_reason = "No consent.",
+                      threshold = 5, go = 1, convention = "eta2")
+    expect_true(fresh())
+    expect_match(output$appendix_preview$html, "download", fixed = TRUE)
+    testthat::local_mocked_bindings(
+      check_reported = function(...) {
+        structure(list(numbers = data.frame(
+          quantity = "p", reported = ".50", status = "inconsistent",
+          checked_against = "p_from_f", stringsAsFactors = FALSE)),
+          class = "reprokit_check")
+      },
+      .package = "reprokit"
+    )
+    session$setInputs(sharing_reason = "Changed.")
+    html <- output$appendix_preview$html
+    expect_match(html, "Something does not add up", fixed = TRUE)
+    expect_no_match(html, "id=\"share-download\"", fixed = TRUE)
+  })
+})

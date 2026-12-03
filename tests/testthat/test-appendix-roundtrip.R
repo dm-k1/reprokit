@@ -110,7 +110,8 @@ roundtrip_cases <- function() {
 # expectation with them).
 expected_not_checkable <- function(name) {
   h <- reprokit:::get_handler(name)
-  gaps <- if (is.null(expected_gaps[[name]])) character() else expected_gaps[[name]]
+  gaps <- expected_gaps[[name]]  # nolint: object_usage_linter.
+  if (is.null(gaps)) gaps <- character()
   unique(c(names(h$not_checkable), gaps, unconfirmed_extras[[name]]))
 }
 

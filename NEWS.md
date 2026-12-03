@@ -88,6 +88,16 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
   - A flag drops the verdict to `summaries_insufficient`. The check lowers the risk of
     identifying a participant; it is not a guarantee of anonymity.
 
+* `appendix()` checks itself at the precision it prints: the numbers go through
+  `check_reported()` exactly as printed (block A at `digits`, block B at `digits_added`,
+  extras at theirs). The result is kept on the appendix, in `attr(, "check")`, per number as
+  verified, coherent or not checkable (with the reason). If any number is inconsistent or not
+  reproducible, `appendix()` stops with an error of class `reprokit_error_roundtrip` that names
+  the numbers and the failing relation; it points to the input first. A passing appendix says so
+  and gives the runnable `check_reported()` call. `digits` and `digits_added` must be whole
+  numbers of at least 1. The app shows the check as a completed step ("Checked with reprokit at
+  the printed precision") and shows the message in place of the download when it fails.
+
 ## Check: for readers of a paper
 
 * Every reported number gets two checks, shown apart: from the descriptives (recomputed

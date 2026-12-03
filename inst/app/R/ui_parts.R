@@ -180,7 +180,9 @@ error_box <- function(error, hint = NULL) {
   if (inherits(error, "condition")) message <- conditionMessage(error)
   div(
     class = "alert alert-warning", role = "alert",
-    tags$b(error_title(error), " "), message,
+    tags$b(error_title(error), " "),
+    # A message may list the numbers one per line.
+    tags$span(style = "white-space: pre-line;", message),
     if (!is.null(hint)) p(class = "mb-0 mt-2", hint)
   )
 }
@@ -191,6 +193,8 @@ error_title <- function(error) {
   words <- txt("app", "errors")
   if (inherits(error, "reprokit_error_input") || is.character(error)) {
     words$input
+  } else if (inherits(error, "reprokit_error_roundtrip")) {
+    words$roundtrip
   } else if (inherits(error, "reprokit_impossible")) {
     words$impossible
   } else {

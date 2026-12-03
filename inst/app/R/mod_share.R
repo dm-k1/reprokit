@@ -513,6 +513,7 @@ mod_share_server <- function(id, datasets) {
       a <- appendix_lines()
       if (inherits(a, "error")) return(error_box(a))
       tagList(
+        appendix_check_ui(a, words),
         appendix_warnings_ui(a, words),
         downloadButton(ns("download"), words$download,
                        class = "btn-primary mb-3"),
@@ -674,6 +675,34 @@ share_lost_ui <- function(v, words) {
       tags$ol(lapply(unlist(words$instead), tags$li)),
       icon_name = "signs-post"
     )
+  )
+}
+
+# The completed step after the verdict: the appendix was checked with reprokit at the
+# precision it prints (the result reprokit keeps on the appendix), with the counts per
+# status and the reason for every number that cannot be checked.
+appendix_check_ui <- function(appendix, words) {
+  check <- attr(appendix, "check")
+  if (is.null(check)) return(NULL)
+  count <- function(status) sum(check$status == status)
+  open <- check[check$status == "not checkable", , drop = FALSE]
+  base <- sub(":.*$", "", open$quantity)
+  explain(
+    title = words$check_step_title,
+    p(class = "mb-1",
+      fill_in(words$check_step_counts, verified = count("verified"),
+              coherent = count("coherent"), not_checkable = count("not checkable"))),
+    if (nrow(open) > 0L) {
+      reasons <- unique(open$reason)
+      tagList(
+        p(class = "mb-1 small", words$check_step_open),
+        tags$ul(class = "small mb-0", lapply(reasons, function(reason) {
+          tags$li(tags$b(paste(unique(quantity_label(base[open$reason == reason])),
+                               collapse = ", ")), ": ", reason)
+        }))
+      )
+    },
+    icon_name = "circle-check"
   )
 }
 

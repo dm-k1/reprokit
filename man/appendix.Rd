@@ -64,8 +64,15 @@ not offer is an error that lists the ones it does. The default adds nothing, and
 of the appendix does not change.}
 }
 \value{
-A character vector of markdown lines, class \code{reprokit_appendix}. Refuses with an
-error of class \code{reprokit_impossible} when summaries do not suffice.
+A character vector of markdown lines, class \code{reprokit_appendix}. The attribute
+\code{check} is a data frame with one row per printed number: \code{quantity}, \code{printed} (the string
+as printed), \code{status} (\code{"verified"}, \code{"coherent"} or \code{"not checkable"}), \code{detail} (the
+relations that checked it) and \code{reason} (why a number is not checkable). Refuses with an
+error of class \code{reprokit_impossible} when summaries do not suffice. Refuses with an error
+of class \code{reprokit_error_roundtrip} when the numbers it would print, passed to
+\code{\link[=check_reported]{check_reported()}} exactly as printed, are inconsistent or not reproducible: something does
+not add up, which is first a matter of the input (numbers that do not belong together, too
+few printed digits). \code{digits} and \code{digits_added} must be whole numbers of at least 1.
 }
 \description{
 The APA Publication Manual (seventh edition, section 3.7) says that when the sufficient set
