@@ -1036,6 +1036,50 @@ check_reported("lm", b = c(wt = "-3.88", hp = "-0.03"), se = c(wt = "0.63", hp =
 
 Use `"lm_simple"` or `"lm_moderation"` as the test for those designs.
 
+You can also give the descriptives the appendix prints: `n`, the mean
+`m` and SD `sd` of every variable (the outcome as
+`"<response> (outcome)"`; for a mediation `"<name> (X)"`, `"(M)"` and
+`"(Y)"`) and the correlations `r`, as a named matrix or its lower
+triangle. Every b, SE, beta, R squared, F and model p (and the mediation
+paths) is then recomputed from them. For a moderation the product term
+X:Z is an optional extra variable; without it the coefficients and R
+squared stay “unconfirmed” and only the internal coherence is checked.
+The ranges are derived, not sampled: exact for one or two predictors
+(the standard errors of two use a bound), a conservative bound for more,
+and “not evaluable”, so left unchecked, when the bound does not hold.
+
+``` r
+
+vars <- c("wt", "hp", "mpg (outcome)")
+r <- matrix(c("1.00", "0.66", "-0.87", "0.66", "1.00", "-0.78", "-0.87", "-0.78", "1.00"), 3,
+            dimnames = list(vars, vars))
+res <- check_reported("lm", n = "32",
+                      m = c(wt = "3.22", hp = "146.69", "mpg (outcome)" = "20.09"),
+                      sd = c(wt = "0.98", hp = "68.56", "mpg (outcome)" = "6.03"),
+                      r = r, b = c(wt = "-3.88", hp = "-0.03"), se = c(wt = "0.63", hp = "0.01"),
+                      r2 = ".83", f = "69.21", df1 = "2", df2 = "29")
+print(res$numbers[c("quantity", "reported", "status")], row.names = FALSE)
+#>         quantity reported   status
+#>                n       32 coherent
+#>             b:wt    -3.88 verified
+#>             b:hp    -0.03 verified
+#>            se:wt     0.63 verified
+#>            se:hp     0.01 verified
+#>               r2      .83 verified
+#>                f    69.21 verified
+#>              df1        2 coherent
+#>              df2       29 verified
+#>             m:wt     3.22 coherent
+#>             m:hp   146.69 coherent
+#>     m:(response)    20.09 coherent
+#>            sd:wt     0.98 coherent
+#>            sd:hp    68.56 coherent
+#>    sd:(response)     6.03 coherent
+#>          r:wt|hp     0.66 coherent
+#>  r:wt|(response)    -0.87 coherent
+#>  r:hp|(response)    -0.78 coherent
+```
+
 ### A simple mediation
 
 `check_reported("mediation", ...)` checks the four paths (a, b, c and

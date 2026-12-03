@@ -67,6 +67,26 @@ check_reported(
   `"lavaan"` for numbers from an ML/SEM fit, which are not evaluable as
   a regression).
 
+  For `"lm"`, `"lm_simple"`, `"lm_moderation"` and `"mediation"`, the
+  descriptives of the model are accepted too, and then every
+  coefficient, its standard error, the standardized coefficient, the
+  intercept, R squared, adjusted R squared, F and the model p (and the
+  paths of a mediation) are recomputed from them. Give `n`; `m` and `sd`
+  as vectors named by variable, the outcome included and named as the
+  appendix prints it, `"mpg (outcome)"` (for a mediation `"wt (X)"`,
+  `"hp (M)"` and `"mpg (Y)"`); and `r`, the correlations, as a matrix
+  named by variable (only the lower triangle is read) or the lower
+  triangle by rows (a vector, `c(r21, r31, r32)`, in the order of `m`).
+  For a simple regression `r` is the one correlation. A moderation also
+  needs the product term (named as in the model, `"wt:hp"`) among the
+  variables, with its mean, SD and correlations; without it the
+  coefficients and R squared stay `"unconfirmed"` and a note says so,
+  while the checks among the reported results still apply. A range
+  implied for a number from rounded descriptives is exact for one
+  predictor, and for two predictors except the standard errors; with
+  more it encloses the value (and is left out when the rounding is too
+  coarse to bound it).
+
 - test:
 
   The test the numbers come from, in the vocabulary of
@@ -411,4 +431,84 @@ check_reported("lm", b = c(wt = "-3.88", hp = "-0.03"), se = c(wt = "0.63", hp =
 #>            29 to 29                -
 #>                   -                -
 #> Also report m, sd and r_all (together, to level 3) to make this fully checkable.
+
+# The same regression from its descriptives: the coefficients are recomputed
+vars <- c("wt", "hp", "mpg (outcome)")
+check_reported("lm", n = "32",
+               m = c(wt = "3.22", hp = "146.69", "mpg (outcome)" = "20.09"),
+               sd = c(wt = "0.98", hp = "68.56", "mpg (outcome)" = "6.03"),
+               r = matrix(c("1", ".66", "-.87", ".66", "1", "-.78", "-.87", "-.78", "1"),
+                          3, dimnames = list(vars, vars)),
+               b = c(wt = "-3.88", hp = "-0.03"), se = c(wt = "0.63", hp = "0.01"),
+               r2 = ".83")
+#> The analysis is consistent with the reported statistics.
+#> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
+#> 
+#>         quantity reported   status from descriptives against results
+#>                n       32 coherent             holds               -
+#>             b:wt    -3.88 verified             holds               -
+#>             b:hp    -0.03 verified             holds               -
+#>            se:wt     0.63 verified             holds               -
+#>            se:hp     0.01 verified             holds               -
+#>               r2      .83 verified             holds               -
+#>             m:wt     3.22 coherent             holds               -
+#>             m:hp   146.69 coherent             holds               -
+#>     m:(response)    20.09 coherent             holds               -
+#>            sd:wt     0.98 coherent             holds               -
+#>            sd:hp    68.56 coherent             holds               -
+#>    sd:(response)     6.03 coherent             holds               -
+#>          r:wt|hp      .66 coherent             holds               -
+#>  r:wt|(response)     -.87 coherent             holds               -
+#>  r:hp|(response)     -.78 coherent             holds               -
+#> 
+#>         quantity
+#>                n
+#>             b:wt
+#>             b:hp
+#>            se:wt
+#>            se:hp
+#>               r2
+#>             m:wt
+#>             m:hp
+#>     m:(response)
+#>            sd:wt
+#>            sd:hp
+#>    sd:(response)
+#>          r:wt|hp
+#>  r:wt|(response)
+#>  r:hp|(response)
+#>                                                                                        descriptives_against
+#>  b_from_moments:b:wt; b_from_moments:b:hp; se_from_moments:se:wt; se_from_moments:se:hp; r2_from_moments:r2
+#>                                                                                         b_from_moments:b:wt
+#>                                                                                         b_from_moments:b:hp
+#>                                                                                       se_from_moments:se:wt
+#>                                                                                       se_from_moments:se:hp
+#>                                                                                          r2_from_moments:r2
+#>  b_from_moments:b:wt; b_from_moments:b:hp; se_from_moments:se:wt; se_from_moments:se:hp; r2_from_moments:r2
+#>  b_from_moments:b:wt; b_from_moments:b:hp; se_from_moments:se:wt; se_from_moments:se:hp; r2_from_moments:r2
+#>  b_from_moments:b:wt; b_from_moments:b:hp; se_from_moments:se:wt; se_from_moments:se:hp; r2_from_moments:r2
+#>  b_from_moments:b:wt; b_from_moments:b:hp; se_from_moments:se:wt; se_from_moments:se:hp; r2_from_moments:r2
+#>  b_from_moments:b:wt; b_from_moments:b:hp; se_from_moments:se:wt; se_from_moments:se:hp; r2_from_moments:r2
+#>  b_from_moments:b:wt; b_from_moments:b:hp; se_from_moments:se:wt; se_from_moments:se:hp; r2_from_moments:r2
+#>  b_from_moments:b:wt; b_from_moments:b:hp; se_from_moments:se:wt; se_from_moments:se:hp; r2_from_moments:r2
+#>  b_from_moments:b:wt; b_from_moments:b:hp; se_from_moments:se:wt; se_from_moments:se:hp; r2_from_moments:r2
+#>  b_from_moments:b:wt; b_from_moments:b:hp; se_from_moments:se:wt; se_from_moments:se:hp; r2_from_moments:r2
+#>  results_against descriptives_range results_range
+#>                -                  -             -
+#>                -   -3.991 to -3.758             -
+#>                -   -0.034 to -0.030             -
+#>                -     0.202 to 0.871             -
+#>                -     0.002 to 0.013             -
+#>                -     0.819 to 0.845             -
+#>                -                  -             -
+#>                -                  -             -
+#>                -                  -             -
+#>                -                  -             -
+#>                -                  -             -
+#>                -                  -             -
+#>                -                  -             -
+#>                -                  -             -
+#>                -                  -             -
+#> 
+#> Note: n and df2 are not checked against each other: that needs k, the number of predictor columns. Give `k` or report df1.
 ```

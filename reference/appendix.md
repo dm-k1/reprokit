@@ -264,7 +264,7 @@ appendix(lm(mpg ~ wt + hp, data = mtcars), extra = "beta",
 #> 
 #> ### Check at the printed precision
 #> 
-#> These numbers passed reprokit's `check_reported()` at the precision printed above (0 verified, 23 coherent, 3 not checkable). The call below runs the same check on the printed values.
+#> These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 23 coherent, 1 not checkable). The call below runs the same check on the printed values.
 #> 
 #> ```r
 #> check_reported(
@@ -279,6 +279,7 @@ appendix(lm(mpg ~ wt + hp, data = mtcars), extra = "beta",
 #>   df1 = "2",
 #>   f = "69.21",
 #>   p_model = "< .001",
+#>   n = "32",
 #>   sd = c(wt = "0.98", hp = "68.56", "(response)" = "6.03"),
 #>   beta = c(wt = "−0.63", hp = "−0.36")
 #> )
