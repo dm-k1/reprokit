@@ -90,6 +90,17 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
 
 ## Check: for readers of a paper
 
+* Every reported number gets two checks, shown apart: from the descriptives (recomputed
+  from n, M, SD and r alone, through chains such as p from the t the descriptives give)
+  and against the other reported results. `$numbers` gains `descriptives`,
+  `descriptives_against`, `descriptives_range`, `results`, `results_against` and
+  `results_range`, `$relations` gains `layer` and `chain`, and the app shows the two as
+  columns. A reported result is never an input to the check from the descriptives, so a
+  p that fits the reported t and df but not the descriptives is now inconsistent.
+  `status` combines the two: `inconsistent` if either fails, `verified` if the check from
+  the descriptives holds for a recomputed number, `coherent` if a check holds without
+  that. Statuses that were `verified` through reported results alone are now `coherent`.
+
 * `check_reported(test, ...)` tests whether reported numbers are consistent with each
   other. `test` is one of `"student"`, `"welch"`, `"one_sample"`, `"paired"`,
   `"pearson"`, `"oneway"`, `"factorial"`, `"chisq"`, `"gof"`, `"mediation"`, `"lm"`,

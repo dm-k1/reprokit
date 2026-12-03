@@ -1,5 +1,7 @@
 # Two checks per reported number: from the descriptives, and against the other results.
 
+printed <- function(x, digits) formatC(unname(x), format = "f", digits = digits)
+
 sleep_groups <- function() {
   d <- datasets::sleep
   list(x = d$extra[d$group == 1], y = d$extra[d$group == 2])
@@ -9,9 +11,9 @@ sleep_groups <- function() {
 paper_welch <- function(...) {
   g <- sleep_groups()
   result <- stats::t.test(g$x, g$y)
-  paper <- list(n = c("10", "10"), m = fixed(c(mean(g$x), mean(g$y)), 2),
-                sd = fixed(c(sd(g$x), sd(g$y)), 2), t = fixed(result$statistic, 2),
-                df = fixed(result$parameter, 2), p = fixed(result$p.value, 3))
+  paper <- list(n = c("10", "10"), m = printed(c(mean(g$x), mean(g$y)), 2),
+                sd = printed(c(sd(g$x), sd(g$y)), 2), t = printed(result$statistic, 2),
+                df = printed(result$parameter, 2), p = printed(result$p.value, 3))
   replace <- list(...)
   paper[names(replace)] <- replace
   paper
@@ -103,10 +105,10 @@ test_that("the layer of every relation follows from its inputs, with none repeat
     pearson_df_only = check_pearson(r = ".41", df = "28", p = ".024"),
     oneway = check_reported(
       "oneway", n = c("10", "10", "10"),
-      m = fixed(tapply(datasets::PlantGrowth$weight, datasets::PlantGrowth$group, mean), 2),
-      sd = fixed(tapply(datasets::PlantGrowth$weight, datasets::PlantGrowth$group, sd), 2),
-      f = fixed(oneway[["F value"]][1L], 2), df1 = "2", df2 = "27",
-      p = fixed(oneway[["Pr(>F)"]][1L], 3)
+      m = printed(tapply(datasets::PlantGrowth$weight, datasets::PlantGrowth$group, mean), 2),
+      sd = printed(tapply(datasets::PlantGrowth$weight, datasets::PlantGrowth$group, sd), 2),
+      f = printed(oneway[["F value"]][1L], 2), df1 = "2", df2 = "27",
+      p = printed(oneway[["Pr(>F)"]][1L], 3)
     ),
     factorial = {
       d <- factorial_unbalanced()

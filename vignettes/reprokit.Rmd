@@ -247,19 +247,33 @@ numbers, such as p from t and df. How to read the output:
   (tails, confidence level, which test, effect-size convention). A paper rarely
   declares all of them, so reprokit tries each and keeps those that work. All
   numbers in one result must share one choice.
-* In the table, each reported number gets a status:
-  * `verified`: it is an output (such as t or df) that was recomputed from more
-    basic numbers (n, means, SDs) and matches.
-  * `coherent`: it fits the others, but only as an input to a check, or through
-    numbers derived from other numbers. For example r, df and p give t, which
-    is compared with p, so r is coherent even though t was not reported.
-  * `inconsistent`: it is involved in a relation that fails under every variant,
-    or in a set of relations that no single choice of test, level and tails
-    satisfies at once.
-  * `unconfirmed`: it belongs to a relation that could not be evaluated because
-    another input is missing; `checked_against` names what is needed.
+* In the table, each reported number gets **two checks**, shown apart:
+  * **from the descriptives**: the number is recomputed from the sample sizes,
+    means, SDs and correlations alone, through the numbers in between (p from
+    the t that the descriptives give, for example). A reported t, df or p is
+    never an input here.
+  * **against the other results**: the number is compared with the other
+    reported results, such as p from the reported t and df.
+
+  Each check reads `holds`, `fails`, `not reproducible` (an effect size that no
+  convention reproduces), `unconfirmed` (an input is missing) or `NA` (no
+  relation of this kind reaches the number). The `*_against` columns name the
+  relations used (a chain reads `p_from_t (via t_from_descriptives)`), and
+  the `*_range` columns give the values the other numbers allow, as
+  "lower to upper".
+* The overall `status` combines the two checks:
+  * `inconsistent`: either check fails, for every variant or for every joint
+    choice of test, level and tails.
+  * `verified`: the check from the descriptives holds, and an output (such as
+    t, df or p) matches what was recomputed from them.
+  * `coherent`: a check holds, but the number is only an input to it, or it
+    fits the other results without being recomputed from the descriptives. For
+    example r, df and p give t, which is compared with p, so r is coherent even
+    though t was not reported.
   * `not reproducible`: an effect size that no convention reproduces. This is
     a remark, not a conflict, because the convention is rarely stated.
+  * `unconfirmed`: a relation could not be evaluated because another input is
+    missing; `checked_against` names what is needed.
   * `not checkable`: no relation of this test reaches the number.
 
 ### An inconsistent set
@@ -275,6 +289,19 @@ This does not say which number is wrong, or that the paper is. It could be a typ
 different analysis. The check cannot tell which; only the authors or the raw
 data can. If the numbers merely cannot be tested, you get a lower level or a
 status such as `unconfirmed`, never an accusation.
+
+### A p that fits t and df, but not the descriptives
+
+The two checks catch different mistakes. Here p matches the reported t and df,
+but the descriptives give a different t, and so a different p.
+
+```{r}
+x <- check_reported("welch",
+                    n = c("10", "10"), m = c("0.75", "2.33"), sd = c("1.79", "2.00"),
+                    t = "-2.50", df = "17.8", p = ".022")
+x$numbers[x$numbers$quantity == "p",
+          c("status", "descriptives", "descriptives_range", "results")]
+```
 
 ### Missing numbers and implied ranges
 
