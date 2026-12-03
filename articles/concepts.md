@@ -34,7 +34,13 @@ suggests a reason.
     Writes the appendix from those summaries. Underneath, it reproduces
     the result from the stored statistics alone and refuses if that does
     not match the original analysis (scaled difference below 1e-8). That
-    round trip is why the statistics are called sufficient.
+    round trip is why the statistics are called sufficient. It also runs
+    the numbers it prints, at the printed precision, through
+    [`check_reported()`](https://dm-k1.github.io/reprokit/reference/check_reported.md);
+    the appendix states that it passed and gives the call, and
+    [`appendix()`](https://dm-k1.github.io/reprokit/reference/appendix.md)
+    stops with an error of class `reprokit_error_roundtrip` if something
+    does not add up.
 
 Readers use
 [`check_reported()`](https://dm-k1.github.io/reprokit/reference/check_reported.md)

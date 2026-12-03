@@ -246,21 +246,43 @@ squared and omega squared:</p>
 <code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/appendix.html">appendix</a></span><span class="op">(</span><span class="va">s0</span>, extra <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"eta2"</span>, <span class="st">"omega2"</span><span class="op">)</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>convention <span class="op">=</span> <span class="st">"pooled"</span><span class="op">)</span>,</span>
 <span>                sharing_reason <span class="op">=</span> <span class="st">"Consent did not cover public sharing."</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html" class="external-link">strsplit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">out</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"Additional numbers"</span>, <span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"Raw data"</span>, <span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ### Additional numbers</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"Additional numbers"</span>, <span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"Raw data"</span>, <span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">#&gt; ### Additional numbers</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Computed from the stored summaries at the author's request.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; | Number | Value |</span></span>
 <span><span class="co">#&gt; | --- | --- |</span></span>
 <span><span class="co">#&gt; | η² | .16 |</span></span>
-<span><span class="co">#&gt; | ω² | .11 |</span></span></code></pre></div>
+<span><span class="co">#&gt; | ω² | .11 |</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ### Check at the printed precision</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; These numbers passed reprokit's `check_reported()` at the precision printed above (8 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ```r</span></span>
+<span><span class="co">#&gt; check_reported(</span></span>
+<span><span class="co">#&gt;   test = "welch",</span></span>
+<span><span class="co">#&gt;   n = c("10", "10"),</span></span>
+<span><span class="co">#&gt;   m = structure(c("1" = "0.75", "2" = "2.33"), dim = 2L, dimnames = list(c("1", "2"))),</span></span>
+<span><span class="co">#&gt;   sd = structure(c("1" = "1.79", "2" = "2.00"), dim = 2L, dimnames = list(c("1", "2"))),</span></span>
+<span><span class="co">#&gt;   t = "−1.86",</span></span>
+<span><span class="co">#&gt;   df = "17.78",</span></span>
+<span><span class="co">#&gt;   p = ".079",</span></span>
+<span><span class="co">#&gt;   d = c("1" = "−0.83"),</span></span>
+<span><span class="co">#&gt;   ci_lower = "−3.37",</span></span>
+<span><span class="co">#&gt;   ci_upper = "0.21",</span></span>
+<span><span class="co">#&gt;   eta2 = ".16",</span></span>
+<span><span class="co">#&gt;   omega2 = ".11",</span></span>
+<span><span class="co">#&gt;   variants = c("two.sided", "0.95", "pooled", "welch")</span></span>
+<span><span class="co">#&gt; )</span></span>
+<span><span class="co">#&gt; ```</span></span></code></pre>
 <p>When <code><a href="../reference/appendix.html">appendix()</a></code> is given a model or a test result, the
 numbers it prints are the model’s own, and each is also recomputed from
 the stored summaries. A fit that disagrees is refused.</p>
 <p>R squared is checked like any other number: it follows from
 <code>r</code> for a correlation, so this is inconsistent:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"pearson"</span>, n <span class="op">=</span> <span class="st">"32"</span>, r <span class="op">=</span> <span class="st">"0.40"</span>, r2 <span class="op">=</span> <span class="st">"0.30"</span><span class="op">)</span><span class="op">$</span><span class="va">consistent</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 <ul>
@@ -279,15 +301,15 @@ pooled SD, <code>"d_av"</code> by the average of the two SDs, and
 <code>"d_z"</code> (paired design) by the SD of the differences. The
 allowed values depend on the test. If you give a wrong one, the error
 lists the allowed values.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/appendix.html">appendix</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="va">sleep</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>convention <span class="op">=</span> <span class="st">"d_av"</span><span class="op">)</span>,</span>
 <span>         sharing_reason <span class="op">=</span> <span class="st">"Consent did not cover public sharing."</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `appendix_answers()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> `choices$convention` must be one of: "pooled", "hedges_g", "average", "glass_sd1", "glass_sd2", "eta2", "omega2".</span></span></code></pre></div>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/appendix.html">appendix</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="va">sleep</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>convention <span class="op">=</span> <span class="st">"pooled"</span><span class="op">)</span>,</span>
-<span>         sharing_reason <span class="op">=</span> <span class="st">"Consent did not cover public sharing."</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ## Appendix: sufficient statistics for the independent-samples t-test</span></span>
+<span>         sharing_reason <span class="op">=</span> <span class="st">"Consent did not cover public sharing."</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">#&gt; ## Appendix: sufficient statistics for the independent-samples t-test</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; The APA Publication Manual (7th ed.) asks for "sufficient information to help readers fully understand the analyses conducted" (§3.7) and for data that "allow readers to confirm the basic reported analyses" (§6.43). When that set is extensive, "the information could be supplied in a supplementary data set or an appendix" (§3.7). This is that appendix.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -323,6 +345,26 @@ lists the allowed values.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; None: every number in block A follows from blocks A and B.</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ### Check at the printed precision</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ```r</span></span>
+<span><span class="co">#&gt; check_reported(</span></span>
+<span><span class="co">#&gt;   test = "welch",</span></span>
+<span><span class="co">#&gt;   n = c("10", "10"),</span></span>
+<span><span class="co">#&gt;   m = structure(c("1" = "0.75", "2" = "2.33"), dim = 2L, dimnames = list(c("1", "2"))),</span></span>
+<span><span class="co">#&gt;   sd = structure(c("1" = "1.79", "2" = "2.00"), dim = 2L, dimnames = list(c("1", "2"))),</span></span>
+<span><span class="co">#&gt;   t = "−1.86",</span></span>
+<span><span class="co">#&gt;   df = "17.78",</span></span>
+<span><span class="co">#&gt;   p = ".079",</span></span>
+<span><span class="co">#&gt;   d = c("1" = "−0.83"),</span></span>
+<span><span class="co">#&gt;   ci_lower = "−3.37",</span></span>
+<span><span class="co">#&gt;   ci_upper = "0.21",</span></span>
+<span><span class="co">#&gt;   variants = c("two.sided", "0.95", "pooled", "welch")</span></span>
+<span><span class="co">#&gt; )</span></span>
+<span><span class="co">#&gt; ```</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ### Raw data</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Reason for not sharing the raw data: Consent did not cover public sharing.</span></span>
@@ -332,7 +374,7 @@ lists the allowed values.</p>
 <span><span class="co">#&gt; - checking the distribution and outliers within each group</span></span>
 <span><span class="co">#&gt; - nonparametric or robust alternatives</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: group sizes. This lowers the risk of identifying a participant; it does not remove it.</span></span></code></pre></div>
+<span><span class="co">#&gt; **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: group sizes. This lowers the risk of identifying a participant; it does not remove it.</span></span></code></pre>
 <p>The disclosure check at the end lowers the risk that a small group
 identifies a participant. It does not remove it, and passing it is not a
 guarantee. It flags a group with fewer than 5 cases (the
@@ -351,7 +393,7 @@ one-sample t-test, state that only the sample size was checked.</p>
 the SD of the differences depends on the correlation between the two
 conditions. That correlation is part of the sufficient set (block B of
 the appendix).</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wide</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>drug1 <span class="op">=</span> <span class="va">sleep</span><span class="op">$</span><span class="va">extra</span><span class="op">[</span><span class="va">sleep</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span>,</span>
 <span>                   drug2 <span class="op">=</span> <span class="va">sleep</span><span class="op">$</span><span class="va">extra</span><span class="op">[</span><span class="va">sleep</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">sp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sufficient_stats.html">sufficient_stats</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Pair.html" class="external-link">Pair</a></span><span class="op">(</span><span class="va">drug1</span>, <span class="va">drug2</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">wide</span>, test <span class="op">=</span> <span class="st">"paired"</span><span class="op">)</span></span>
@@ -368,10 +410,10 @@ the appendix).</p>
 <span><span class="co">#&gt;   * nonparametric or robust alternatives</span></span>
 <span><span class="co">#&gt; Statistics stored: n, mean, sd, r</span></span>
 <span><span class="co">#&gt; Sharing the raw data remains the standard (APA Publication Manual section 1.14, Ethics Code 8.14).</span></span></code></pre></div>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/appendix.html">appendix</a></span><span class="op">(</span><span class="va">sp</span>, choices <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>convention <span class="op">=</span> <span class="st">"d_z"</span><span class="op">)</span>,</span>
-<span>         sharing_reason <span class="op">=</span> <span class="st">"Consent did not cover public sharing."</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ## Appendix: sufficient statistics for the paired-samples t-test</span></span>
+<span>         sharing_reason <span class="op">=</span> <span class="st">"Consent did not cover public sharing."</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">#&gt; ## Appendix: sufficient statistics for the paired-samples t-test</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; The APA Publication Manual (7th ed.) asks for "sufficient information to help readers fully understand the analyses conducted" (§3.7) and for data that "allow readers to confirm the basic reported analyses" (§6.43). When that set is extensive, "the information could be supplied in a supplementary data set or an appendix" (§3.7). This is that appendix.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -410,6 +452,28 @@ the appendix).</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; None: every number in block A follows from blocks A and B.</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ### Check at the printed precision</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 4 coherent, 0 not checkable). The call below runs the same check on the printed values.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ```r</span></span>
+<span><span class="co">#&gt; check_reported(</span></span>
+<span><span class="co">#&gt;   test = "paired",</span></span>
+<span><span class="co">#&gt;   n = "10",</span></span>
+<span><span class="co">#&gt;   m = c(drug1 = "0.75", drug2 = "2.33"),</span></span>
+<span><span class="co">#&gt;   sd = c(drug1 = "1.79", drug2 = "2.00"),</span></span>
+<span><span class="co">#&gt;   t = "−4.06",</span></span>
+<span><span class="co">#&gt;   df = "9",</span></span>
+<span><span class="co">#&gt;   p = ".003",</span></span>
+<span><span class="co">#&gt;   d = c(drug1 = "−1.28"),</span></span>
+<span><span class="co">#&gt;   ci_lower = "−2.46",</span></span>
+<span><span class="co">#&gt;   ci_upper = "−0.70",</span></span>
+<span><span class="co">#&gt;   r = ".7952",</span></span>
+<span><span class="co">#&gt;   mu = 0,</span></span>
+<span><span class="co">#&gt;   variants = c("two.sided", "0.95", "d_z")</span></span>
+<span><span class="co">#&gt; )</span></span>
+<span><span class="co">#&gt; ```</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ### Raw data</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Reason for not sharing the raw data: Consent did not cover public sharing.</span></span>
@@ -419,12 +483,12 @@ the appendix).</p>
 <span><span class="co">#&gt; - checking the distribution and outliers of the differences</span></span>
 <span><span class="co">#&gt; - nonparametric or robust alternatives</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: sample size only (no groups or cells; no individual values stored). This lowers the risk of identifying a participant; it does not remove it.</span></span></code></pre></div>
+<span><span class="co">#&gt; **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: sample size only (no groups or cells; no individual values stored). This lowers the risk of identifying a participant; it does not remove it.</span></span></code></pre>
 <p>To see which tests are supported, what each needs, and what each
 leaves uncheckable, use the table generated from the package’s
 <strong>registry</strong>, the internal list that records, for each
 supported test, how to store, reproduce and check it:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="../reference/coverage_table.html">coverage_table</a></span><span class="op">(</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"test"</span>, <span class="st">"sufficient"</span>, <span class="st">"missing"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
@@ -518,7 +582,7 @@ needed when they are equal)</td>
 A reported “2.85” means anything from 2.845 to 2.855, and reprokit
 checks against that whole <strong>rounding interval</strong>, not
 against the single number 2.85.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"welch"</span>,</span>
 <span>               n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"10"</span>, <span class="st">"10"</span><span class="op">)</span>, m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0.75"</span>, <span class="st">"2.33"</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1.79"</span>, <span class="st">"2.00"</span><span class="op">)</span>,</span>
 <span>               t <span class="op">=</span> <span class="st">"-1.86"</span>, df <span class="op">=</span> <span class="st">"17.8"</span>, p <span class="op">=</span> <span class="st">".079"</span><span class="op">)</span></span>
@@ -627,7 +691,7 @@ number.</li>
 <div class="section level3">
 <h3 id="an-inconsistent-set">An inconsistent set<a class="anchor" aria-label="anchor" href="#an-inconsistent-set"></a>
 </h3>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"paired"</span>, n <span class="op">=</span> <span class="st">"20"</span>, t <span class="op">=</span> <span class="st">"2.85"</span>, df <span class="op">=</span> <span class="st">"19"</span>, p <span class="op">=</span> <span class="st">".050"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; The analysis is inconsistent with the reported statistics.</span></span>
 <span><span class="co">#&gt; Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).</span></span>
@@ -668,7 +732,7 @@ accusation.</p>
 <p>The two checks catch different mistakes. Here p matches the reported
 t and df, but the descriptives give a different t, and so a different
 p.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"welch"</span>,</span>
 <span>                    n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"10"</span>, <span class="st">"10"</span><span class="op">)</span>, m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0.75"</span>, <span class="st">"2.33"</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1.79"</span>, <span class="st">"2.00"</span><span class="op">)</span>,</span>
 <span>                    t <span class="op">=</span> <span class="st">"-2.50"</span>, df <span class="op">=</span> <span class="st">"17.8"</span>, p <span class="op">=</span> <span class="st">".022"</span><span class="op">)</span></span>
@@ -682,7 +746,7 @@ p.</p>
 </h3>
 <p>If a number is left out, but the others constrain it, reprokit gives
 the range it must have been in.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"paired"</span>, n <span class="op">=</span> <span class="st">"10"</span>, m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0.75"</span>, <span class="st">"2.33"</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1.79"</span>, <span class="st">"2.00"</span><span class="op">)</span>,</span>
 <span>               t <span class="op">=</span> <span class="st">"-4.06"</span>, df <span class="op">=</span> <span class="st">"9"</span>, p <span class="op">=</span> <span class="st">".003"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; The analysis is consistent with the reported statistics.</span></span>
@@ -726,7 +790,7 @@ this fully checkable.” says what to ask the authors for.</p>
 <p>When n is not reported but df is, n is derived from df (for
 correlations and for paired and one-sample t-tests) and shown as
 such.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"pearson"</span>, r <span class="op">=</span> <span class="st">".41"</span>, df <span class="op">=</span> <span class="st">"28"</span>, p <span class="op">=</span> <span class="st">".024"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; The analysis is consistent with the reported statistics.</span></span>
 <span><span class="co">#&gt; Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).</span></span>
@@ -749,7 +813,7 @@ such.</p>
 <span><span class="co">#&gt; Derived from the reported numbers: n = 30 (from df).</span></span></code></pre></div>
 <p>For a one-sample test, give the test value with <code>mu</code> if it
 is not 0. <code>mu</code> is a plain number, not a string:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"one_sample"</span>, n <span class="op">=</span> <span class="st">"32"</span>, m <span class="op">=</span> <span class="st">"20.09"</span>, sd <span class="op">=</span> <span class="st">"6.03"</span>,</span>
 <span>               t <span class="op">=</span> <span class="st">"0.08"</span>, df <span class="op">=</span> <span class="st">"31"</span>, p <span class="op">=</span> <span class="st">".94"</span>, mu <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="co">#&gt; The analysis is consistent with the reported statistics.</span></span>
@@ -793,7 +857,7 @@ is not 0. <code>mu</code> is a plain number, not a string:</p>
 <code>variants</code>, and the check only considers those. Here the
 one-sample numbers above fit a two-sided test only, so restricting to a
 one-sided test makes them inconsistent:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"one_sample"</span>, n <span class="op">=</span> <span class="st">"32"</span>, m <span class="op">=</span> <span class="st">"20.09"</span>, sd <span class="op">=</span> <span class="st">"6.03"</span>,</span>
 <span>               t <span class="op">=</span> <span class="st">"0.08"</span>, df <span class="op">=</span> <span class="st">"31"</span>, p <span class="op">=</span> <span class="st">".94"</span>, mu <span class="op">=</span> <span class="fl">20</span>, variants <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; The analysis is inconsistent with the reported statistics.</span></span>
@@ -837,7 +901,7 @@ not have is an error that lists the ones it has. See
 <p><code>check_reported("oneway", ...)</code> takes per-group n, mean
 and SD and the reported F (lowercase <code>f</code>), both degrees of
 freedom, eta squared and p. These are the PlantGrowth data:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"oneway"</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"10"</span>, <span class="st">"10"</span>, <span class="st">"10"</span><span class="op">)</span>, m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"5.03"</span>, <span class="st">"4.66"</span>, <span class="st">"5.53"</span><span class="op">)</span>,</span>
 <span>               sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0.58"</span>, <span class="st">"0.79"</span>, <span class="st">"0.44"</span><span class="op">)</span>,</span>
 <span>               f <span class="op">=</span> <span class="st">"4.85"</span>, df1 <span class="op">=</span> <span class="st">"2"</span>, df2 <span class="op">=</span> <span class="st">"27"</span>, eta2 <span class="op">=</span> <span class="st">"0.26"</span>, p <span class="op">=</span> <span class="st">".016"</span><span class="op">)</span></span>
@@ -891,7 +955,7 @@ freedom, eta squared and p. These are the PlantGrowth data:</p>
 proportions are not equal) and the reported chi-squared, df, p and V
 (use <code>"gof"</code> for goodness of fit). A 2 x 2 table has Yates’
 correction as a variant; V is a convention.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"chisq"</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"30"</span>, <span class="st">"10"</span>, <span class="st">"20"</span>, <span class="st">"40"</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>, chisq <span class="op">=</span> <span class="st">"15.04"</span>,</span>
 <span>               df <span class="op">=</span> <span class="st">"1"</span>, p <span class="op">=</span> <span class="st">".0001"</span>, v <span class="op">=</span> <span class="st">".41"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; The analysis is consistent with the reported statistics.</span></span>
@@ -940,7 +1004,7 @@ are the levels of A, columns the levels of B) and name the
 <code>"AB"</code>. In an unbalanced design the sums of squares type
 (III, II or I) is a choice the report must settle, and the output lists
 the types that fit.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cells</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"10"</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"factorial"</span>, n <span class="op">=</span> <span class="va">cells</span>, m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"4.10"</span>, <span class="st">"5.20"</span>, <span class="st">"4.80"</span>, <span class="st">"7.40"</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>               sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"1.50"</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>, effect <span class="op">=</span> <span class="st">"A"</span>,</span>
@@ -996,7 +1060,7 @@ the types that fit.</p>
 coefficient. Here are the numbers of <code>mpg ~ wt + hp</code> in
 <code>mtcars</code> (n = 32); the check tests t = b / SE, p from t and
 the residual df, F from R squared and the df, and so on.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"lm"</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="st">"-3.88"</span>, hp <span class="op">=</span> <span class="st">"-0.03"</span><span class="op">)</span>, se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="st">"0.63"</span>, hp <span class="op">=</span> <span class="st">"0.01"</span><span class="op">)</span>,</span>
 <span>               t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="st">"-6.13"</span>, hp <span class="op">=</span> <span class="st">"-3.52"</span><span class="op">)</span>, p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="st">"&lt; .001"</span>, hp <span class="op">=</span> <span class="st">".001"</span><span class="op">)</span>,</span>
 <span>               r2 <span class="op">=</span> <span class="st">".83"</span>, f <span class="op">=</span> <span class="st">"69.21"</span>, df1 <span class="op">=</span> <span class="st">"2"</span>, df2 <span class="op">=</span> <span class="st">"29"</span>, n <span class="op">=</span> <span class="st">"32"</span><span class="op">)</span></span>
@@ -1062,7 +1126,7 @@ coherent” with a and b (a bootstrap mean can differ a little from the
 product, and the output says so). The indirect effect’s confidence
 interval is not checkable: a bootstrap resamples cases, and summaries
 cannot.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span></span>
 <span>  <span class="st">"mediation"</span>,</span>
 <span>  b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="st">"46.16"</span>, b <span class="op">=</span> <span class="st">"-0.03"</span>, c <span class="op">=</span> <span class="st">"-5.34"</span>, c_prime <span class="op">=</span> <span class="st">"-3.88"</span><span class="op">)</span>,</span>
