@@ -68,7 +68,7 @@ test_that("goodness of fit passes the expected proportions as numbers", {
   spec <- test_entry("gof")$check
   input <- list(cell_n_1 = "20", cell_n_2 = "30", cell_p0_1 = ".4",
                 cell_p0_2 = ".6")
-  out <- collect_form(input, spec, list(cells = 2L))
+  out <- collect_form(input, spec, list(cells = 2L), "gof")
   expect_identical(out$args$p0, c(0.4, 0.6))
   expect_identical(out$args$dims, 2L)
 })
@@ -145,4 +145,110 @@ test_that("the numbers table shows the two checks, each with an outcome word and
   old$numbers <- old$numbers[, c("quantity", "reported", "status", "checked_against")]
   expect_match(as.character(check_numbers_table(check_view(old)$numbers)), "Not checked",
                fixed = TRUE)
+})
+
+# Complementary statistics ----------------------------------------------------
+
+# The form for a test, as HTML, with every box empty.
+form_html <- function(test) {
+  spec <- test_entry(test)$check
+  as.character(check_form_ui(NS("x"), spec, form_shape(spec, list(), NULL),
+                             \(id, from_fill, default = "") default, test))
+}
+
+test_that("each test shows the complementary boxes reprokit lists for it", {
+  has <- function(html, id) grepl(paste0("id=\"x-", id, "\""), html, fixed = TRUE)
+  heading <- "Complementary statistics"
+
+  independent <- form_html("independent")
+  expect_match(independent, heading, fixed = TRUE)
+  expect_true(has(independent, "num_eta2") && has(independent, "num_omega2"))
+
+  # Paired t: the addition r, with its reason, after the APA boxes.
+  paired <- form_html("paired")
+  expect_true(has(paired, "num_r"))
+  expect_match(paired, "spread of the difference scores", fixed = TRUE)
+  expect_lt(regexpr(heading, paired, fixed = TRUE)[[1L]],
+            regexpr("id=\"x-num_r\"", paired, fixed = TRUE)[[1L]])
+  expect_lt(regexpr("id=\"x-num_t\"", paired, fixed = TRUE)[[1L]],
+            regexpr(heading, paired, fixed = TRUE)[[1L]])
+
+  # One-way ANOVA: eta squared is APA, omega squared is not.
+  oneway <- form_html("oneway")
+  expect_true(has(oneway, "num_omega2"))
+  expect_equal(lengths(gregexpr("id=\"x-num_eta2\"", oneway, fixed = TRUE)), 1L)
+
+  # Counts: expected proportions are one box per category.
+  gof <- form_html("gof")
+  expect_true(has(gof, "cell_p0_1") && has(gof, "cell_n_1"))
+  expect_false(grepl(heading, form_html("chisq"), fixed = TRUE))
+
+  # Coefficients and the regressions of a mediation have their own rows.
+  lm_simple <- form_html("lm_simple")
+  expect_true(has(lm_simple, "term_beta_1") && has(lm_simple, "num_r"))
+  mediation <- form_html("mediation")
+  expect_true(has(mediation, "term_r2_3") && has(mediation, "term_f_1"))
+  expect_false(has(mediation, "term_r2_4"))
+
+  # A test with none shows no block.
+  expect_false(grepl(heading, form_html("one_sample"), fixed = TRUE))
+})
+
+test_that("every box the form offers is one check_reported() takes", {
+  for (id in names(app_store$tests)) {
+    handler <- reprokit:::get_handler(test_entry(id)$handler)
+    taken <- c(reprokit:::applicable_quantities(handler), "p0")
+    expect_true(all(offered_quantities(id) %in% taken), info = id)
+  }
+})
+
+test_that("a filled complementary box is collected and checked", {
+  spec <- test_entry("paired")$check
+  input <- list(num_n = "20", cell_m_1 = "5.1", cell_m_2 = "4.6",
+                cell_sd_1 = "1.2", cell_sd_2 = "1.1", num_t = "2.85",
+                num_df = "19", num_p = ".010", num_r = ".50", arg_mu = 0)
+  got <- collect_form(input, spec, list(cells = 2L), "paired")
+  expect_identical(got$reported$r, ".50")
+  out <- check_numbers("paired", got$reported, got$args)
+  expect_false(inherits(out, "error"))
+
+  # Per-coefficient and per-regression values keep their names.
+  got <- collect_form(list(term_name_1 = "x", term_b_1 = "1.2",
+                           term_beta_1 = ".4"),
+                      test_entry("lm_simple")$check, list(terms = 1L),
+                      "lm_simple")
+  expect_identical(got$reported$beta, c(x = ".4"))
+  got <- collect_form(list(term_r2_1 = ".3", term_r2_3 = ".5"),
+                      test_entry("mediation")$check, list(terms = 4L),
+                      "mediation")
+  expect_identical(got$reported$r2, c(a = ".3", c = ".5"))
+})
+
+test_that("a quantity the test does not take never reaches check_reported()", {
+  welch <- list(n = c("34", "33"), m = c("41.3", "47.6"),
+                sd = c("9.8", "10.4"), t = "-2.55", df = "65", p = ".013")
+  # The app drops it ...
+  out <- check_numbers("independent", c(welch, list(beta = ".2", chisq = "1")))
+  expect_false(inherits(out, "error"))
+  # ... and reprokit rejects it, listing what the test takes.
+  err <- tryCatch(
+    do.call(reprokit::check_reported, c(list("welch"), welch, list(beta = ".1"))),
+    error = identity
+  )
+  expect_s3_class(err, "reprokit_error_input")
+  expect_match(conditionMessage(err), "omega2", fixed = TRUE)
+})
+
+test_that("in the app, a filled paired r is checked, not rejected", {
+  testServer(mod_check_server, {
+    session$setInputs(test = "paired", claim_tail = "", num_n = "20",
+                      cell_m_1 = "5.1", cell_m_2 = "4.6", cell_sd_1 = "1.2",
+                      cell_sd_2 = "1.1", num_t = "2.85", num_df = "19",
+                      num_p = ".010", num_r = ".50", arg_mu = 0, go = 1)
+    expect_true(fresh())
+    expect_false(inherits(outcome(), "error"))
+    numbers <- outcome()$result$numbers
+    expect_true(nzchar(numbers$status[numbers$quantity == "r"]))
+    expect_false("r" %in% outcome()$result$missing$quantity)
+  })
 })

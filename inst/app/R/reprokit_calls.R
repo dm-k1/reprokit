@@ -45,38 +45,15 @@ share_appendix <- function(stats, sharing_reason, choices = list(),
 }
 
 # The further numbers appendix(extra = ) can add for this result, as a named
-# vector: the label coverage_table() shows (its `extras` column) names each
-# code. reprokit exports the labels but not the codes; the codes come from
-# the error appendix() gives for a name the test does not offer, which lists
-# the valid ones. Empty when the test offers none.
+# vector: the code appendix() takes, named by the label coverage_table() shows.
+# Empty when the test offers none, or for anything that is not a result.
 appendix_extra_choices <- function(stats) {
-  probe <- "<none>"
-  said <- tryCatch(
-    {
-      suppressWarnings(reprokit::appendix(stats, extra = probe))
-      ""
-    },
-    error = conditionMessage
-  )
-  said <- sub("^.*Valid extras:", "", said)
-  codes <- regmatches(said, gregexpr("`[^`]+`", said))[[1L]]
-  codes <- setdiff(gsub("`", "", codes, fixed = TRUE), probe)
-  if (length(codes) == 0L) return(character())
-  labels <- extra_labels(get_field(stats, "handler", ""))
-  if (length(labels) != length(codes)) labels <- codes
-  stats::setNames(codes, labels)
-}
-
-# The labels in the coverage table's `extras` cell for a handler, in the order
-# reprokit lists the extras. Found through the test that uses the handler.
-extra_labels <- function(handler) {
-  ids <- names(app_store$tests)
-  id <- ids[vapply(ids, \(x) identical(test_entry(x)$handler, handler),
-                   logical(1))]
-  if (length(id) == 0L) return(character())
-  row <- coverage_row(id[[1L]])
-  if (is.null(row)) return(character())
-  strsplit(row$extras[[1L]], ", ", fixed = TRUE)[[1L]]
+  handler <- get_field(stats, "handler", "")
+  if (!(is.character(handler) && handler %in% reprokit::handlers())) {
+    return(character())
+  }
+  rows <- reprokit::complementary_stats(handler, use = "appendix")
+  stats::setNames(rows$quantity, rows$label)
 }
 
 # The appendix choices an author still has to make for a handler: the
@@ -102,11 +79,34 @@ appendix_choice_specs <- function(handler) {
 
 # Check ------------------------------------------------------------------------
 
+# The complementary statistics reprokit can check for a test (a test id of
+# tests.yml): quantity, label, kind, values, note. No rows without a test.
+complementary_fields <- function(test) {
+  if (!nzchar(test %||% "")) {
+    return(data.frame(quantity = character(), label = character(),
+                      kind = character(), values = character(),
+                      note = character()))
+  }
+  reprokit::complementary_stats(test_entry(test)$handler)
+}
+
+# Every quantity the form offers for a test: its APA boxes and its
+# complementary ones. Nothing else is ever sent to check_reported().
+offered_quantities <- function(test) {
+  spec <- test_entry(test)$check
+  unique(c(unlist(spec$cells$quantities), unlist(spec$matrix$quantities),
+           unlist(spec$terms$quantities), unlist(spec$single),
+           complementary_fields(test)$quantity))
+}
+
 # Runs check_reported() for a test. A two-version test (independent groups)
 # is checked under both versions; `claimed` is the version the paper names,
 # or "" when it does not say. Returns list(result, by_version, fits,
 # claimed), or the error object.
 check_numbers <- function(id, reported, args = list(), claimed = "") {
+  # Only what the form offers for this test goes to reprokit, which rejects a
+  # quantity that does not apply.
+  reported <- reported[names(reported) %in% offered_quantities(id)]
   tests <- unlist(test_entry(id)$check$tests)
   run <- function(test) {
     tryCatch(

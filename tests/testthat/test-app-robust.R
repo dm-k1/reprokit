@@ -115,23 +115,6 @@ test_that("dark is the default colour scheme", {
                fixed = TRUE)
 })
 
-test_that("other numbers can be typed from reprokit's list of names", {
-  spec <- test_entry("pearson")$check
-  shape <- form_shape(spec, list(), NULL)
-  html <- as.character(other_block(NS("x"), spec, \(id, from_fill) ""))
-  expect_match(html, "Other numbers", fixed = TRUE)
-  expect_false(grepl("value=\"r\"", html, fixed = TRUE))
-  input <- list(num_n = "30", num_r = ".41", other_pearson_q_1 = "r2",
-                other_pearson_v_1 = ".17")
-  got <- collect_form(input, spec, shape, "pearson")
-  expect_identical(got$reported$r2, ".17")
-  # Another test has its own rows.
-  expect_null(collect_form(input, spec, shape, "paired")$reported$r2)
-  input$other_pearson_q_2 <- "r2"
-  input$other_pearson_v_2 <- ".18"
-  expect_match(collect_form(input, spec, shape, "pearson")$problem, "already")
-})
-
 test_that("every answer is short", {
   for (item in c(practice$check, practice$share)) {
     words <- length(strsplit(trimws(item$answer), "\\s+")[[1L]])

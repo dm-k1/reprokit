@@ -181,6 +181,12 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
 * In the app, Publish data asks up front whether APA reporting suffices for the data, and
   shows the verdict as one step on a three-step ladder: the APA numbers suffice, the APA
   numbers plus a few more suffice, or no summary suffices.
+* In the app, the Check form's "Other numbers" rows are replaced by a "Complementary
+  statistics" block for each test: labelled boxes, with a note, for the numbers beyond the
+  APA set that the check can use (for a paired t-test, r; for a regression, the standardized
+  betas). The list comes from the new exported `complementary_stats()`, which also gives the
+  extras the appendix offers (`use = "appendix"`); the app no longer sends a quantity the test
+  does not take.
 
 ## Coverage
 
