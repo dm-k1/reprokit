@@ -47,10 +47,12 @@ roundtrip_test_name <- function(h, answers) {
 # The author's answers that are variant codes check_reported() restricts to (an answer that
 # no relation of the test knows, such as a sums of squares type, is not one).
 roundtrip_variants <- function(h, answers) {
-  # A regression's convention says which effect size the author reports (adjusted R squared,
-  # say); its printed R squared is the plain one, so restricting the R squared relations to
-  # the adjusted variant would be wrong.
-  kinds <- c("tail", "level", if (is.null(h$design$terms)) "convention")
+  # Rule: the regression family's R squared convention is never passed. The appendix prints
+  # plain R squared and adjusted R squared on separate rows, so restricting the R squared
+  # relations to the adjusted variant would make f_from_r2 un-adjust a plain value and flag
+  # a correct appendix.
+  regression <- h$name %in% c("lm_simple", "lm_multiple", "lm_moderation", "mediation_simple")
+  kinds <- c("tail", "level", if (!regression) "convention")
   codes <- unlist(answers[kinds])
   codes <- codes[!is.na(codes)]
   # Only the independent t test restricts to its version (Student or Welch): the other

@@ -204,3 +204,21 @@ test_that("appendix() takes digits of at least 1", {
   expect_error(appendix(s, sharing_reason = "Testing.", digits_added = 1.5),
                class = "reprokit_error_input")
 })
+
+test_that("the regression family's R squared convention is never passed to the check", {
+  expect_identical(
+    reprokit:::roundtrip_variants(reprokit:::get_handler("lm_multiple"),
+                                  list(level = 0.99, convention = "adj_r2")),
+    "0.99")
+  no_inconsistent <- function(model, choices) {
+    out <- suppressWarnings(appendix(model, sharing_reason = "Testing.", choices = choices))
+    check <- attr(out, "check")
+    expect_false(any(check$status %in% c("inconsistent", "not reproducible")))
+  }
+  no_inconsistent(stats::lm(mpg ~ wt + hp + am, datasets::mtcars),
+                  list(level = 0.99, convention = "adj_r2"))
+  no_inconsistent(stats::lm(mpg ~ wt, datasets::mtcars),
+                  list(level = 0.99, convention = "adj_r2"))
+  no_inconsistent(stats::lm(mpg ~ wt * hp, datasets::mtcars),
+                  list(level = 0.95, convention = "r2"))
+})
