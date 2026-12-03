@@ -125,12 +125,22 @@ check:
     numbers_detail: Number by number
     choices: Choices that fit
   numbers_subtitle: As printed. Leave a box empty if the paper does not report it.
-  other_title: Other numbers
-  other_help: >-
-    Anything else the paper reports. reprokit says if a number does not apply
-    to this test.
-  other_value: As printed
-  other_twice: "{label} is already in the form above."
+  complementary_title: Complementary statistics
+  complementary_help: >-
+    Numbers beyond the usual APA set that this test can use. Each is optional;
+    the boxes above are the ones to fill first.
+  complementary_intro: >-
+    Optional. Fill in any of these the paper also reports. They add checks,
+    and some let reprokit check numbers that the APA set alone cannot.
+  term_n: "Coefficient {j}"
+  complementary_notes:
+    eta2: Effect size, as printed (η²).
+    omega2: Effect size, as printed (ω²).
+    partial_eta2: Effect size of the tested effect, as printed (partial η²).
+    partial_omega2: Effect size of the tested effect, as printed (partial ω²).
+    r2: Proportion of variance shared by the two variables (r²).
+    beta: Standardized coefficient, one per coefficient above.
+    f: The F test of the whole model, one per regression.
   together_note: these are needed together
   edit_hint: Change any number and press Check again.
   exact_title: Why exactly as printed?

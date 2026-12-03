@@ -208,10 +208,12 @@ a { color: var(--link); }
   color: var(--heading); box-shadow: none; }
 [data-bs-theme="dark"] .accordion-button::after { filter: brightness(0) invert(.9); }
 .tool-inputs .accordion-body { padding: .75rem .9rem; }
-/* Rows for "other numbers": a name and a value side by side. */
-.other-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: .4rem; }
-.other-row .shiny-input-container { margin-bottom: .35rem; }
+/* Complementary statistics: set apart from, and lighter than, the APA boxes. */
+.complementary-block { border-top: 1px dashed var(--border); padding-top: .75rem;
+  margin-top: 1rem; }
+.complementary-block .form-block { margin-bottom: .5rem; }
+.field-note { margin: -.25rem 0 .5rem; }
+.field-notes { padding-left: 1.1rem; }
 /* A plain fold-out inside a step (opens without closing the step). */
 .fold { border: 1px solid var(--border); border-radius: .35rem; margin: .5rem 0; }
 .fold > summary { cursor: pointer; padding: .45rem .7rem; font-weight: 600;

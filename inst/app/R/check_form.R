@@ -69,47 +69,79 @@ check_form_ui <- function(ns, spec, shape, value_for, test = "") {
     if (!is.null(spec$terms)) terms_block(ns, spec$terms, shape, value_for),
     single_block(ns, unlist(spec$single), value_for),
     args_block(ns, unlist(spec$args), value_for),
-    other_block(ns, spec, value_for, test)
+    complementary_block(ns, spec, shape, value_for, complementary_fields(test))
   )
 }
 
-# The quantities the form for a test already has boxes for.
-form_quantities <- function(spec) {
-  unique(c(unlist(spec$cells$quantities), unlist(spec$matrix$quantities),
-           unlist(spec$terms$quantities), unlist(spec$single)))
-}
-
-other_rows <- 2L
-
-# The ids of one "other number" row. They include the test, so each test has
-# its own rows and a number typed for one test never follows to another.
-other_ids <- function(test, i) {
-  c(q = paste0("other_", test, "_q_", i), v = paste0("other_", test, "_v_", i))
-}
-
-# Rows for numbers the form has no box for, picked from the names reprokit
-# knows (quantity_names()), so a number reprokit learns later can be typed
-# in without changing the app. reprokit says if one does not apply.
-other_block <- function(ns, spec, value_for, test = "") {
+# The complementary statistics (reprokit::complementary_stats()): what a paper
+# may report beyond the APA set that the check can use. Each kind of quantity
+# is drawn like the main form draws it, so the APA boxes stay the first thing
+# seen. Nothing is drawn for a test with none.
+complementary_block <- function(ns, spec, shape, value_for, fields) {
+  if (nrow(fields) == 0L) return(NULL)
   words <- txt("check")
-  known <- tryCatch(reprokit::quantity_names(), error = \(e) character())
-  names <- setdiff(known, c(form_quantities(spec), "p0"))
-  if (length(names) == 0L) return(NULL)
-  choices <- c(stats::setNames("", "\u2014"),
-               stats::setNames(names, quantity_label(names)))
+  of <- function(values) fields[fields$values == values, , drop = FALSE]
+  cells <- with_quantities(spec$cells, of("per_condition"))
+  terms <- with_quantities(spec$terms, of("per_term"))
+  models <- with_quantities(model_block(spec$terms), of("per_model"))
   div(
-    class = "form-block other-block",
-    tags$h6(label_with_help(words$other_title, words$other_help)),
-    lapply(seq_len(other_rows), function(i) {
-      ids <- other_ids(test, i)
-      div(
-        class = "other-row",
-        selectInput(ns(ids[["q"]]), NULL, choices = choices,
-                    selected = value_for(ids[["q"]], \(f) ""),
-                    width = "100%"),
-        textInput(ns(ids[["v"]]), NULL, value = value_for(ids[["v"]], \(f) ""),
-                  placeholder = words$other_value, width = "100%")
-      )
+    class = "form-block complementary-block",
+    tags$h6(label_with_help(words$complementary_title,
+                            words$complementary_help)),
+    p(class = "text-muted small", words$complementary_intro),
+    single_block(ns, of("one")$quantity, value_for, heading = NULL,
+                 notes = complementary_notes(of("one"))),
+    if (!is.null(cells)) {
+      cells_block(ns, cells, shape, value_for, heading = NULL)
+    },
+    if (!is.null(terms)) {
+      terms_block(ns, terms, shape, value_for, heading = NULL,
+                  typed_names = FALSE)
+    },
+    if (!is.null(models)) {
+      terms_block(ns, models, list(terms = length(models$names)), value_for,
+                  heading = NULL)
+    },
+    complementary_note_list(fields[fields$values != "one", , drop = FALSE])
+  )
+}
+
+# A form block with only the given quantities, or NULL when there are none.
+with_quantities <- function(block, fields) {
+  if (is.null(block) || nrow(fields) == 0L) return(NULL)
+  block$quantities <- fields$quantity
+  block
+}
+
+# The regressions of a mediation, which a model-level number belongs to: the
+# fixed paths a, b, c (as in tests.yml). NULL for a test without them.
+model_block <- function(terms) {
+  if (is.null(terms$model_names)) return(NULL)
+  list(names = terms$model_names, labels = terms$model_labels,
+       fixed_names = TRUE)
+}
+
+# What each complementary quantity adds, by quantity: reprokit's reason for an
+# addition, the app's short note for a conventional extra.
+complementary_notes <- function(fields) {
+  notes <- vapply(seq_len(nrow(fields)), function(i) {
+    note <- fields$note[[i]]
+    if (is.na(note)) {
+      return(txt("check", "complementary_notes", fields$quantity[[i]]))
+    }
+    paste0(toupper(substr(note, 1L, 1L)), substring(note, 2L))
+  }, character(1))
+  stats::setNames(notes, fields$quantity)
+}
+
+# The notes of the quantities drawn as tables, one line each.
+complementary_note_list <- function(fields) {
+  if (nrow(fields) == 0L) return(NULL)
+  notes <- complementary_notes(fields)
+  tags$ul(
+    class = "field-notes text-muted small",
+    lapply(names(notes), function(q) {
+      tags$li(tags$b(quantity_label(q)), ": ", notes[[q]])
     })
   )
 }
@@ -121,7 +153,7 @@ shape_inputs <- function(ns, spec, shape) {
                 selected = shape[[sub("shape_", "", id)]], width = "100%")
   }
   is_counts <- identical(unlist(spec$matrix$quantities), "n") ||
-    "p0" %in% unlist(spec$cells$quantities)
+    isTRUE(spec$cells$counts)
   inputs <- list(
     one("shape_cells", spec$cells$count,
         txt("check", "shape", if (is_counts) "categories" else "groups")),
@@ -152,13 +184,14 @@ quantity_header <- function(q) {
   tags$th(label_with_help(quantity_label(q), quantity_help(q)))
 }
 
-cells_block <- function(ns, block, shape, value_for) {
+# `heading` is the key of the block's title in the text, or NULL for none.
+cells_block <- function(ns, block, shape, value_for,
+                        heading = if (shape$cells > 1L) "cells_title" else "cells_title_one") {
   k <- shape$cells
   quantities <- unlist(block$quantities)
-  title <- if (k > 1L) "cells_title" else "cells_title_one"
   div(
     class = "form-block",
-    tags$h6(txt("check", title)),
+    if (!is.null(heading)) tags$h6(txt("check", heading)),
     div(
       class = "table-responsive",
       tags$table(
@@ -210,7 +243,10 @@ matrix_block <- function(ns, block, shape, value_for) {
   do.call(layout_column_wrap, c(list(width = "15rem"), grids))
 }
 
-terms_block <- function(ns, block, shape, value_for) {
+# With `typed_names` the names are boxes (the ones the user fills in); without,
+# the rows only say which coefficient they belong to, by position.
+terms_block <- function(ns, block, shape, value_for, heading = "terms_title",
+                        typed_names = TRUE) {
   quantities <- unlist(block$quantities)
   count <- shape$terms
   defaults <- rep_len(unlist(block$names), count)
@@ -218,7 +254,7 @@ terms_block <- function(ns, block, shape, value_for) {
   fixed <- isTRUE(block$fixed_names)
   div(
     class = "form-block",
-    tags$h6(txt("check", "terms_title")),
+    if (!is.null(heading)) tags$h6(txt("check", heading)),
     div(
       class = "table-responsive",
       tags$table(
@@ -231,6 +267,8 @@ terms_block <- function(ns, block, shape, value_for) {
           name_id <- paste0("term_name_", j)
           name_cell <- if (fixed) {
             tags$th(labels[[j]])
+          } else if (!typed_names) {
+            tags$th(fill_in(txt("check", "term_n"), j = j))
           } else {
             tags$td(field(
               ns, name_id,
@@ -254,18 +292,23 @@ terms_block <- function(ns, block, shape, value_for) {
   )
 }
 
-single_block <- function(ns, quantities, value_for) {
+# `notes` (named by quantity) puts a line of explanation under a box.
+single_block <- function(ns, quantities, value_for,
+                         heading = "results_title", notes = NULL) {
   if (length(quantities) == 0L) return(NULL)
   fields <- lapply(quantities, function(q) {
     id <- paste0("num_", q)
-    field(
-      ns, id, value_for(id, \(f) f$reported[[q]]),
-      label = label_with_help(quantity_label(q), quantity_help(q))
+    div(
+      field(
+        ns, id, value_for(id, \(f) f$reported[[q]]),
+        label = label_with_help(quantity_label(q), quantity_help(q))
+      ),
+      if (!is.null(notes[[q]])) p(class = "field-note text-muted small", notes[[q]])
     )
   })
   div(
     class = "form-block",
-    tags$h6(txt("check", "results_title")),
+    if (!is.null(heading)) tags$h6(txt("check", heading)),
     do.call(layout_column_wrap, c(list(width = "10rem"), fields))
   )
 }
@@ -327,8 +370,13 @@ collect_form <- function(input, spec, shape, test = "") {
   args <- list()
   problem <- function(text) list(reported = NULL, args = NULL, problem = text)
   value <- function(id) trimws(input[[id]] %||% "")
+  # The complementary boxes are read like the main ones, by how many values
+  # each quantity takes.
+  more <- complementary_fields(test)
+  of <- function(values) more$quantity[more$values == values]
+  cell_quantities <- c(unlist(spec$cells$quantities), of("per_condition"))
 
-  for (q in unlist(spec$cells$quantities)) {
+  for (q in cell_quantities) {
     values <- vapply(seq_len(shape$cells),
                      \(i) value(paste0("cell_", q, "_", i)), character(1))
     if (!any(nzchar(values))) next
@@ -363,18 +411,17 @@ collect_form <- function(input, spec, shape, test = "") {
     } else {
       vapply(seq_len(count), \(j) value(paste0("term_name_", j)), character(1))
     }
-    for (q in unlist(spec$terms$quantities)) {
-      values <- vapply(seq_len(count),
-                       \(j) value(paste0("term_", q, "_", j)), character(1))
-      if (!any(nzchar(values))) next
-      if (!all(nzchar(names[nzchar(values)]))) {
-        return(problem(txt("check", "need_term_names")))
-      }
-      reported[[q]] <- stats::setNames(values, names)[nzchar(values)]
+    for (q in c(unlist(spec$terms$quantities), of("per_term"))) {
+      found <- collect_named(value, q, names)
+      if (anyNA(found)) return(problem(txt("check", "need_term_names")))
+      reported[[q]] <- found
     }
   }
+  for (q in of("per_model")) {
+    reported[[q]] <- collect_named(value, q, unlist(spec$terms$model_names))
+  }
 
-  for (q in unlist(spec$single)) {
+  for (q in c(unlist(spec$single), of("one"))) {
     if (nzchar(value(paste0("num_", q)))) {
       reported[[q]] <- value(paste0("num_", q))
     }
@@ -386,24 +433,22 @@ collect_form <- function(input, spec, shape, test = "") {
     if (arg == "k" && isTRUE(is.finite(raw))) args$k <- as.integer(raw)
     if (arg == "effect") args$effect <- raw %||% "A"
   }
-  for (i in seq_len(other_rows)) {
-    ids <- other_ids(test, i)
-    q <- value(ids[["q"]])
-    raw <- value(ids[["v"]])
-    if (!nzchar(q) || !nzchar(raw)) next
-    if (q %in% names(reported)) {
-      return(problem(fill_in(txt("check", "other_twice"),
-                             label = quantity_label(q))))
-    }
-    # Several values (one per group) are separated by commas or semicolons.
-    reported[[q]] <- trimws(strsplit(raw, "[;,]\\s+|;")[[1L]])
-  }
 
-  if ("p0" %in% unlist(spec$cells$quantities) && !is.null(reported$n)) {
+  if ("p0" %in% cell_quantities && !is.null(reported$n)) {
     args$dims <- length(reported$n)
   }
 
   list(reported = reported, args = args, problem = NULL)
+}
+
+# One quantity's values over named rows (coefficients, paths): the typed ones
+# as a named vector, NULL when none was typed, NA when a value has no name.
+collect_named <- function(value, q, names) {
+  values <- vapply(seq_along(names),
+                   \(j) value(paste0("term_", q, "_", j)), character(1))
+  if (!any(nzchar(values))) return(NULL)
+  if (!all(nzchar(names[nzchar(values)]))) return(NA)
+  stats::setNames(values, names)[nzchar(values)]
 }
 
 # A practice example from YAML (text/examples.yml, practice/*.yml) in the

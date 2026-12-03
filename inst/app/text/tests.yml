@@ -14,9 +14,13 @@
 # check: which reported numbers the form asks for
 #   tests:  reprokit's check_reported() test codes (two: the paper chooses)
 #   cells:  quantities with one value per group, condition or category
+#           (counts: true for a table of counts)
 #   matrix: quantities with one value per cell of a rows x columns table
 #   terms:  quantities with one value per coefficient or path
 #   single: quantities with one value
+#   The complementary statistics after these are not listed here: they come
+#   from reprokit::complementary_stats() (model_names/model_labels in terms
+#   name the regressions its model-level numbers belong to).
 #   args:   test arguments typed as plain numbers or choices (mu, k, effect)
 #   claims: what the paper may say it did (tail)
 
@@ -63,7 +67,7 @@ paired:
   check:
     tests: [paired]
     cells: {quantities: [m, sd], count: 2, names: [Condition 1, Condition 2]}
-    single: [n, r, t, df, p, d, ci_lower, ci_upper]
+    single: [n, t, df, p, d, ci_lower, ci_upper]
     args: [mu]
     claims: [tail]
 
@@ -237,7 +241,9 @@ mediation:
     terms: {quantities: [b, se, t, p, ci_lower, ci_upper], count: 4,
             names: [a, b, c, c_prime], fixed_names: true,
             labels: ["a (X to M)", "b (M to Y)", "c (total effect)",
-                     "c' (direct effect)"]}
+                     "c' (direct effect)"],
+            model_names: [a, b, c],
+            model_labels: ["a (X to M)", "b (M to Y)", "c (total effect)"]}
     single: [n, indirect, indirect_ci_lower, indirect_ci_upper]
 
 chisq:
@@ -275,5 +281,5 @@ gof:
     options: [p0]
   check:
     tests: [gof]
-    cells: {quantities: [n, p0], count: [2, 8, 3], names: Category}
+    cells: {quantities: [n], count: [2, 8, 3], names: Category, counts: true}
     single: [chisq, df, p, n_total, v]
