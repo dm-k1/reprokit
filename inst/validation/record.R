@@ -8,7 +8,10 @@
 record_start <- function(script, seed) {
   dir <- file.path("inst", "validation", "results")
   dir.create(dir, showWarnings = FALSE, recursive = TRUE)
-  path <- file.path(dir, paste0(script, ".txt"))
+  # A run restricted with REPROKIT_TEST_TYPES must not overwrite the recorded full run.
+  types <- Sys.getenv("REPROKIT_TEST_TYPES")
+  suffix <- if (nzchar(types)) paste0("--", gsub("[^A-Za-z0-9_]+", "-", types)) else ""
+  path <- file.path(dir, paste0(script, suffix, ".txt"))
   version <- tryCatch(as.character(utils::packageVersion("reprokit")), error = function(e) NA)
   writeLines(c(paste0("script: inst/validation/", script, ".R"),
                paste0("seed: ", paste(seed, collapse = ", ")),

@@ -125,6 +125,19 @@ options(width = 200)
 n_papers <- 1000L
 set.seed(20261124)
 t_start <- Sys.time()
+# REPROKIT_TEST_TYPES (comma-separated: t_r_f, chisq, factorial, regression, cross_complete),
+# when set, runs only those sections. Every section but the first starts with its own set.seed(),
+# and the first section's papers are drawn above under the same seed, so a section gives the
+# same result alone as in the full run. A skipped section counts as passed in the final line.
+# Unset: the full run, unchanged.
+section_names <- c("t_r_f", "chisq", "factorial", "regression", "cross_complete")
+only_sections <- trimws(strsplit(Sys.getenv("REPROKIT_TEST_TYPES"), ",", fixed = TRUE)[[1L]])
+only_sections <- only_sections[nzchar(only_sections)]
+if (!all(only_sections %in% section_names)) {
+  stop("unknown REPROKIT_TEST_TYPES: ", paste(setdiff(only_sections, section_names), collapse = ", "))
+}
+run_section <- function(name) length(only_sections) == 0L || name %in% only_sections
+ok <- chisq_ok <- fact_ok <- reg_ok <- new_ok <- TRUE
 
 source("inst/validation/check-designs.R")
 
@@ -305,6 +318,7 @@ oracle_oneway <- function(paper, subset) {
   if (all(paths == "undetectable")) "undetectable" else "edge"
 }
 
+if (run_section("t_r_f")) {
 # Jobs: one per planted paper x subset that contains the planted number ---------------------
 jobs <- do.call(c, lapply(names(cases), function(g) {
   handler <- planted_groups[[g]]$handler
@@ -508,7 +522,9 @@ cat(if (ok) "PASS" else "FAIL", ": errors = ", errors, ", oracle-detectable not 
     ", flagged on a subset but not on all = ", hidden_by_more, ", oracle-detectable on a subset",
     " but not flagged on all = ", all_gate_missed, ", cells never flagged = ", dead_cells, " (lowest large-error rate, informational = ", round(by_group_min, 1), "%)\n",
     sep = "")
+}  # run_section("t_r_f")
 
+if (run_section("chisq")) {
 # Chi-squared planted errors -------------------------------------------------------------------
 set.seed(20261124)
 chisq_types <- list(chisq_independence = c("count_change", "chisq_digit", "p_digit", "df_wrong",
@@ -640,7 +656,9 @@ chisq_ok <- chisq_errors == 0 && chisq_missed == 0 && chisq_false == 0 && chisq_
 cat(if (chisq_ok) "\nPASS" else "\nFAIL", ": chi-squared planted errors, errors = ", chisq_errors,
     ", oracle-detectable not flagged = ", chisq_missed, ", oracle-undetectable flagged = ",
     chisq_false, ", cells never flagged = ", chisq_dead, "\n", sep = "")
+}  # run_section("chisq")
 
+if (run_section("factorial")) {
 # Factorial ANOVA planted errors ---------------------------------------------------------------
 set.seed(20261124)
 fact_types <- c("cell_mean_change", "f_digit", "p_digit", "df2_wrong", "type_mix")
@@ -744,7 +762,9 @@ cat(if (fact_ok) "\nPASS" else "\nFAIL", ": factorial planted errors, errors = "
     ", oracle-detectable not flagged = ", fact_missed, ", oracle-undetectable flagged = ",
     fact_false, ", flagged on f/df/p but not on all = ", fact_hidden, ", cells never flagged = ",
     fact_dead, "\n", sep = "")
+}  # run_section("factorial")
 
+if (run_section("regression")) {
 # Regression family planted errors (ADR 0020) ---------------------------------------------------
 # Claim: check_reported() on the regression and mediation tests never errors on a paper with ONE planted error, flag it
 # inconsistent whenever the error is detectable from the reported numbers, and never flag one that
@@ -984,7 +1004,9 @@ cat(if (reg_ok) "\nPASS" else "\nFAIL", ": regression planted errors, errors = "
     ", oracle-detectable not flagged = ", reg_missed, ", oracle-undetectable flagged = ",
     reg_false, ", flagged on a narrow subset but not on all = ", reg_hidden,
     ", cells never flagged = ", reg_dead, "\n", sep = "")
+}  # run_section("regression")
 
+if (run_section("cross_complete")) {
 # Cross-complete quantity planted errors (ADR 0031) --------------------------------------------
 # Claim: the relations added for the cross-complete quantity sets flag a planted error in the
 # quantity they cover whenever the oracle (independent of the package) says the error is
@@ -1185,6 +1207,7 @@ cat(if (new_ok) "\nPASS" else "\nFAIL", ": cross-complete planted errors, errors
     ", oracle-detectable not flagged = ", new_missed, ", oracle-undetectable flagged = ",
     new_false, ", flagged on a narrow subset but not on all = ", new_hidden,
     ", cells never flagged = ", new_dead, "\n", sep = "")
+}  # run_section("cross_complete")
 
 pass_all <- ok && chisq_ok && fact_ok && reg_ok && new_ok
 cat(if (pass_all) "\nPASS" else "\nFAIL", ": all planted-error sections (t/r/F, chi-squared, factorial, regression, mediation and the cross-complete quantities)\n", sep = "")

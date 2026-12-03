@@ -70,6 +70,9 @@
 # Run (from the package root):
 #   Rscript -e 'devtools::load_all(quiet=TRUE); source("inst/validation/check-false-positives.R")'
 # Exits with status 1 on FAIL under Rscript.
+# REPROKIT_TEST_TYPES (comma-separated group names, e.g. "t_paired,lm_simple"), when set, runs
+# only those groups: every chunk keeps its stream of the full run, so a group's result is the
+# same as in the full run; the record goes to results/<script>--<types>.txt. Unset: the full run.
 
 
 source("inst/validation/record.R")
@@ -388,10 +391,19 @@ for (g in names(families)) {
 seed <- 20261123
 smoke <- nzchar(Sys.getenv("REPROKIT_VALIDATION_SMOKE"))  # one chunk per group, to test the script itself
 if (smoke) tasks <- tasks[!duplicated(vapply(tasks, function(t) t$group, ""))]
-cat("tasks:", length(tasks), "chunks of up to", chunk, "designs; cores:", par_cores(), "\n")
-chunks <- par_run(tasks, run_chunk, seed)
+selected <- trimws(strsplit(Sys.getenv("REPROKIT_TEST_TYPES"), ",", fixed = TRUE)[[1L]])
+selected <- selected[nzchar(selected)]
+if (length(selected) > 0L && !all(selected %in% names(families))) {
+  stop("unknown REPROKIT_TEST_TYPES: ", paste(setdiff(selected, names(families)), collapse = ", "))
+}
+groups <- if (length(selected) > 0L) intersect(names(families), selected) else names(families)
+keep <- which(vapply(tasks, function(t) t$group %in% groups, logical(1)))
+cat("tasks:", length(keep), "of", length(tasks), "chunks of up to", chunk, "designs; cores:",
+    par_cores(), "\n")
+chunks <- par_run(tasks, run_chunk, seed, only = keep)
+tasks <- tasks[keep]
 
-results <- lapply(names(families), function(g) {
+results <- lapply(groups, function(g) {
   mine <- chunks[vapply(tasks, function(t) t$group == g, logical(1))]
   if (smoke && length(mine) == 0L) return(NULL)
   out <- list(designs = 0L, checks = 0L, checked = 0L, first_checked = 0L, ties = 0L,
@@ -405,7 +417,7 @@ results <- lapply(names(families), function(g) {
   }
   out
 })
-names(results) <- names(families)
+names(results) <- groups
 
 # Minimum checked share per group: the share observed in the recorded run minus 5 percentage
 # points, rounded down to a multiple of 5 points. It guards against a relation silently
@@ -502,11 +514,15 @@ first_ok <- vapply(names(results), function(h) {
 # group must meet at least one exact tie.
 tie_groups <- setdiff(grep("^(one_sided_)?likert", names(results), value = TRUE), "likert_pearson")
 ties_ok <- all(vapply(results[tie_groups], function(r) r$ties > 0L, logical(1)))
-w1_count <- results$chisq_gof_w_gt_1$extra[["w>1"]]
+# a gate on a group that a restricted run (REPROKIT_TEST_TYPES) left out is not applied
+w1_count <- if ("chisq_gof_w_gt_1" %in% names(results)) results$chisq_gof_w_gt_1$extra[["w>1"]] else NA_integer_
+neg_count <- if ("anova_oneway_negative_omega2" %in% names(results)) {
+  results$anova_oneway_negative_omega2$designs
+} else NA_integer_
 pass <- fp_total == 0L && err_total == 0L && !any(below) && all(first_ok) && ties_ok &&
-  w1_count > 0L && results$anova_oneway_negative_omega2$designs > 0L
+  (is.na(w1_count) || w1_count > 0L) && (is.na(neg_count) || neg_count > 0L)
 cat("\none-way designs with F < 1 and a negative omega2 checked and not flagged:",
-    results$anova_oneway_negative_omega2$designs, "\n")
+    neg_count, "\n")
 cat("goodness-of-fit designs with w > 1 checked and not flagged:", w1_count, "\n")
 cat("integer-data draws printed half-even and half-up that met an exact tie (the two printings differ):\n")
 print(vapply(results[tie_groups], function(r) r$ties, 0L))

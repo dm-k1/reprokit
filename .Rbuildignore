@@ -13,3 +13,4 @@
 ^codemeta\.json$
 ^SECURITY\.md$
 ^data-raw$
+^inst/validation/profile$
