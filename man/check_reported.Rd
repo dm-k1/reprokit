@@ -110,8 +110,21 @@ the other; without it they are not, because k is never guessed from the
 number of coefficients reported (a paper may leave some out). A plain number.}
 }
 \value{
-A \code{reprokit_check} object: \verb{$numbers} (status of each reported
-number), \verb{$level} (coverage, 0 to 3), \verb{$missing} (what would raise the
+A \code{reprokit_check} object: \verb{$numbers} (a data frame with one row per
+reported number: \code{quantity}; \code{reported}, as given; \code{status}, one of
+\code{"inconsistent"} (either check fails), \code{"verified"} (it holds against the
+descriptives: it is recomputed from \code{n}, \code{m}, \code{sd} or \code{r}), \code{"coherent"} (it
+holds only against the other reported results, or as an input of a relation that
+holds), \code{"not reproducible"}, \code{"unconfirmed"} (it would be checked, but a
+number it needs was not reported) or \code{"not checkable"}; \code{checked_against}, the
+relations of both checks joined with "; "; and, for each of the two checks,
+\code{descriptives} and \code{results}, the outcome (\code{"holds"}, \code{"fails"},
+\code{"not reproducible"}, \code{"unconfirmed"} or \code{NA}), \code{descriptives_against} and
+\code{results_against}, the relations it was checked against joined with "; " (a
+relation that runs through derived numbers reads \code{"p_from_t (via t_from_descriptives)"}; an unconfirmed check names what it lacks, \code{"t_from_descriptives (needs r)"}), and \code{descriptives_range} and \code{results_range}, the range the check
+derives for the number as \code{"lower to upper"}, taken over the variants that fit
+when it holds and over all the variants of the failing relations when it fails,
+otherwise \code{NA}), \verb{$level} (coverage, 0 to 3), \verb{$missing} (what would raise the
 level, and the range implied for it: one row per number that raises the level
 on its own, and, when none does, one row with \code{together = TRUE} whose
 \code{quantity} lists the smallest set that raises it jointly, such as \code{"m, sd, r"}),
@@ -119,8 +132,9 @@ on its own, and, when none does, one row with \code{together = TRUE} whose
 frame per kind of variant the handler has, each of the variants tried and
 whether they fit: \code{tail}, \code{level}, \code{test} (Student or Welch) and
 \code{convention} (how an effect size was computed)), \verb{$relations} (one row per
-relation and variant; \verb{$variant} and \verb{$kind} join the values and kinds of a
-relation that varies over several with "+", and there is one column per
+relation and variant, with its \code{layer}, \code{"descriptives"} or \code{"results"}, and the
+\code{chain} of relations that derived its inputs; \verb{$variant} and \verb{$kind} join the values
+and kinds of a relation that varies over several with "+", and there is one column per
 kind, \code{tail}, \code{level}, \code{test}, \code{convention}, holding the row's value or
 \code{NA}), \verb{$implied},
 \verb{$implied_inputs} (numbers derived from reported ones, such as \code{n} from \code{df})
@@ -154,6 +168,31 @@ Takes the numbers a paper reports for an analysis and tests whether they can
 all be right at once, given how precisely they were reported ("2.85" means
 anything from 2.845 to 2.855). Where one input is missing but the output is
 reported, it gives the range the missing input must lie in.
+}
+\details{
+Every reported number gets two checks, shown separately.
+\itemize{
+\item \strong{From the descriptives.} The number is recomputed from the reported
+descriptives alone: \code{n}, \code{m}, \code{sd}, \code{r} and the sample sizes, per group or cell
+where there are several. The recomputation can run through intermediate numbers
+(p from the t and df that \code{n}, \code{m} and \code{sd} give), and those are always the values
+the descriptives give, never the t or df the paper reports. A reported number that
+is not a descriptive is never an input here.
+\item \strong{Against the other reported results.} The number is compared with the other
+reported results through the relations that take at least one of them as an input:
+p from the reported t and df, d from the reported t and n, F from the reported R
+squared, t from b and its standard error, an indirect effect from a times b.
+}
+
+Which check a relation belongs to follows from its inputs; nothing is declared per
+test. Each check is \code{"holds"}, \code{"fails"}, \code{"not reproducible"} (a convention such as
+the one behind a Cohen's d does not reproduce the number, which is a remark and not
+an accusation), \code{"unconfirmed"} (it would apply, but a number it needs was not
+reported) or \code{NA} (no relation reaches the number). A number that holds against the
+descriptives is \code{"verified"}: recomputed from more basic numbers. One that holds only
+against the other results is \code{"coherent"}: the reported numbers agree with each
+other, but nothing recomputes it from the descriptives. If either check fails the
+number is \code{"inconsistent"}.
 }
 \examples{
 check_reported("paired", n = "20", t = "2.85", df = "19", p = ".010")

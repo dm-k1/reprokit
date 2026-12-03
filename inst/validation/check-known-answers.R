@@ -623,7 +623,7 @@ checks7 <- c(
   `lm beta (wt)` = identical(extra_value(lm_txt, "β (standardized), wt"), unbounded2(beta_ref[["scale(wt)"]])),
   `lm beta (hp)` = identical(extra_value(lm_txt, "β (standardized), hp"), unbounded2(beta_ref[["scale(hp)"]])),
   `Student eta2` = identical(extra_value(t_txt, "η²"), apa2(t2 / (t2 + unname(st$parameter)))),
-  `Pearson R2` = identical(extra_value(p_txt, "R²"), apa2(r2)),
+  `Pearson R2` = identical(extra_value(p_txt, "r²"), apa2(r2)),
   `one-way eta2` = identical(extra_value(o_txt, "η²"), apa2(ssb / sst)),
   `one-way omega2` = identical(extra_value(o_txt, "ω²"),
                                apa2((ssb - aov1[1L, "Df"] * aov1[2L, "Mean Sq"]) / (sst + aov1[2L, "Mean Sq"]))),

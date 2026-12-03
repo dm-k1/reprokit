@@ -123,9 +123,18 @@ statistic, df, p and CI against each other). Level 2: the test statistic was
 recomputed from the descriptives. Level 3: the whole sufficient set is reported.
 Level 3 is not itself a check; the checks are the comparisons in the table.
 
+**Two checks per number.** Every reported number is checked from the descriptives
+(recomputed from n, M, SD and r alone, through the numbers in between) and against
+the other results (relations with a reported t, df, p or similar as input). The two
+are reported apart, in the `descriptives` and `results` columns, and a number can
+hold in one and fail in the other. A reported result is never an input to the check
+from the descriptives.
+
 **Status of a number.** `verified`, `coherent`, `inconsistent`, `unconfirmed`,
-`not reproducible` or `not checkable`. See `vignette("reprokit")` for what
-each means.
+`not reproducible` or `not checkable`. It combines the two checks: `inconsistent`
+if either fails, `verified` if the check from the descriptives holds for a number
+it recomputes, `coherent` if a check holds without that. See `vignette("reprokit")`
+for what each means.
 
 **Implied range.** If a number needed by a relation is not reported, but the
 others constrain it, the range it must have been in. It is a derived value, not a

@@ -162,9 +162,10 @@ Reading the check output:
 | --- | --- |
 | First line | The numbers are consistent or inconsistent with each other. |
 | Level 0 to 3 | How much could be checked: 0 nothing; 1 statistic, df and p against each other; 2 the statistic recomputed from the descriptives; 3 the whole sufficient set is reported. |
-| `verified` | An output (t, df) was recomputed from more basic numbers and matches. |
-| `coherent` | The number fits the others, but only as an input to a check, or through numbers derived from other numbers. |
-| `inconsistent` | The number is in a relation that fails under every variant, or in relations no single analysis choice satisfies together. |
+| `descriptives`, `results` | The two checks per number: recomputed from the descriptives (n, M, SD, r) alone, and against the other reported results. Each is `holds`, `fails`, `not reproducible`, `unconfirmed` or `NA`; the `*_against` and `*_range` columns say with what, and which values the others allow. |
+| `verified` | The check from the descriptives holds for a number it recomputes (t, df, p). |
+| `coherent` | A check holds, but the number is only an input to it, or it fits the other results without being recomputed from the descriptives. |
+| `inconsistent` | Either check fails, under every variant or under every joint choice of the analysis. |
 | `not checkable` | No relation of this test reaches the number. |
 | `unconfirmed` | The number's relation could not be evaluated because another input is missing. |
 | Missing numbers | If a number was not reported but the others constrain it, its implied range is shown. |

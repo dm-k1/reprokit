@@ -145,8 +145,8 @@
 #'   whether they fit: `tail`, `level`, `test` (Student or Welch) and
 #'   `convention` (how an effect size was computed)), `$relations` (one row per
 #'   relation and variant, with its `layer`, `"descriptives"` or `"results"`, and the
-#'   `chain` of relations that derived its inputs; `$variant` and `$kind` join the values and kinds of a
-#'   relation that varies over several with "+", and there is one column per
+#'   `chain` of relations that derived its inputs; `$variant` and `$kind` join the values
+#'   and kinds of a relation that varies over several with "+", and there is one column per
 #'   kind, `tail`, `level`, `test`, `convention`, holding the row's value or
 #'   `NA`), `$implied`,
 #'   `$implied_inputs` (numbers derived from reported ones, such as `n` from `df`)
