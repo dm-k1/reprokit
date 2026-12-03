@@ -1209,6 +1209,157 @@ cat(if (new_ok) "\nPASS" else "\nFAIL", ": cross-complete planted errors, errors
     ", cells never flagged = ", new_dead, "\n", sep = "")
 }  # run_section("cross_complete")
 
-pass_all <- ok && chisq_ok && fact_ok && reg_ok && new_ok
-cat(if (pass_all) "\nPASS" else "\nFAIL", ": all planted-error sections (t/r/F, chi-squared, factorial, regression, mediation and the cross-complete quantities)\n", sep = "")
+# Planted errors against the descriptives (ADR 0039) -----------------------------------------------
+# Claim: when a paper prints n, the mean and SD of every variable and the correlations, a planted
+# error in a coefficient (b), its standard error (se) or R2 is flagged whenever the printed
+# descriptives rule the printed number out, and a number the descriptives allow is never flagged.
+# The oracle is written independently of the package: 400 draws inside the rounding box of the
+# printed SDs and correlations (each +-half a unit of its last digit), the regression solved from
+# each draw with solve(); the draws lie inside the exact range, so a printed number that falls in
+# their range is certainly allowed ("undetectable": flagging it is a false positive), and one that
+# falls outside is "likely detectable" (the draws may under-cover the range, so a miss there is
+# reported as the share not flagged, not required to be zero). Classes: simple regression (1
+# predictor), 2 predictors, 3 to 6, moderation (the X:Z row printed), simple mediation (the a and
+# b paths). Errors: b or se shifted by 10 to 50 per cent, R2 by 0.05 to 0.30 (kept in 0..1). Two
+# subsets: the target number with the descriptives, and every number of the paper with them.
+# PASS: no errors; no allowed target number flagged (in the all-numbers subset the other printed numbers of the paper are left as they were, so a flag there can come from them); every class x type cell flags at least once; the
+# share of likely-detectable errors flagged is at least `mom_min_detect`.
+set.seed(20261203)
+mom_min_detect <- 0.70
+mom_classes <- c("simple", "k2", "k3plus", "moderation", "mediation")
+mom_numbers <- function(m) as.numeric(m)
+mom_box <- function(mo, pred, out, n, draws = 400L) {
+  nm <- names(mo$sd)
+  p <- length(nm)
+  dec <- n_decimals(mo$sd[[1L]])
+  h <- 0.5 * 10^-dec
+  sd0 <- mom_numbers(mo$sd)
+  r0 <- matrix(mom_numbers(mo$r), p)
+  up <- upper.tri(r0)
+  b <- se <- matrix(NA_real_, 0L, length(pred))
+  r2 <- numeric()
+  for (d in seq_len(draws)) {
+    jitter <- d > 1L
+    s <- sd0 + if (jitter) stats::runif(p, -h, h) else 0
+    R <- r0
+    R[up] <- pmin(pmax(r0[up] + if (jitter) stats::runif(sum(up), -h, h) else 0, -0.999999), 0.999999)
+    R[lower.tri(R)] <- t(R)[lower.tri(R)]
+    diag(R) <- 1
+    Rxx <- R[pred, pred, drop = FALSE]
+    if (min(eigen(Rxx, symmetric = TRUE, only.values = TRUE)$values) <= 1e-8) next
+    inv <- solve(Rxx)
+    ry <- R[pred, out]
+    beta <- drop(inv %*% ry)
+    q <- sum(beta * ry)
+    if (q >= 1) next
+    scale <- s[out] / s[pred]
+    b <- rbind(b, beta * scale)
+    se <- rbind(se, scale * sqrt((1 - q) / (n - length(pred) - 1) * diag(inv)))
+    r2 <- c(r2, q)
+  }
+  list(b = b, se = se, r2 = r2)
+}
+mom_paper <- function(cls) {
+  switch(cls,
+    simple = lm_moments_paper("lm_simple"),
+    k2 = lm_moments_paper("lm_multiple", k = 2L),
+    k3plus = lm_moments_paper("lm_multiple", k = sample(3:6, 1L)),
+    moderation = lm_moments_paper("lm_moderation"),
+    mediation = mediation_paper(mediation_raw()))
+}
+mom_plant <- function(cls, type) {
+  paper <- mom_paper(cls)
+  mo <- attr(paper, "moments")
+  nm <- names(mo$sd)
+  shift <- function(s, rel) {
+    d <- n_decimals(s)
+    fmt(as.numeric(s) * (1 + rel), d)
+  }
+  rel <- sample(c(-1, 1), 1L) * sample(10:50, 1L) / 100
+  if (cls == "mediation") {
+    if (type == "r2") return(NULL)
+    path <- sample(c("a", "b"), 1L)
+    paper[[type]][[path]] <- shift(paper[[type]][[path]], if (type == "se") abs(rel) else rel)
+    pred <- if (path == "a") 1L else 1:2
+    out <- if (path == "a") 2L else 3L
+    return(list(paper = paper, cls = cls, type = type, path = path, pred = pred, out = out,
+                at = length(pred), printed = paper[[type]][[path]]))
+  }
+  terms <- setdiff(names(paper$b), "(Intercept)")
+  term <- sample(terms, 1L)
+  if (type == "r2") {
+    v <- as.numeric(paper$r2) + sample(c(-1, 1), 1L) * sample(5:30, 1L) / 100
+    if (v <= 0 || v >= 1) return(NULL)
+    paper$r2 <- fmt(v, 2L)
+    printed <- paper$r2
+  } else {
+    paper[[type]][[term]] <- shift(paper[[type]][[term]], if (type == "se") abs(rel) else rel)
+    printed <- paper[[type]][[term]]
+  }
+  k <- length(nm) - 1L
+  list(paper = paper, cls = cls, type = type, term = term, pred = seq_len(k), out = k + 1L,
+       at = match(term, nm), printed = printed)
+}
+mom_oracle <- function(p) {
+  draws <- mom_box(attr(p$paper, "moments"), p$pred, p$out, as.numeric(p$paper$n))
+  vals <- if (p$type == "r2") draws$r2 else draws[[p$type]][, p$at]
+  if (length(vals) == 0L) return("edge")
+  target <- interval(p$printed)
+  r2digits <- p$type == "r2"
+  if (r2digits) target <- pmin(pmax(target, 0), 1)
+  verdict(overlap(range(vals), target))
+}
+mom_check <- function(p, sub) {
+  paper <- p$paper
+  if (sub == "all") keys <- names(paper) else keys <- if (p$type == "r2") "r2" else p$type
+  if (p$cls == "mediation") {
+    run_mediation_moments_check(paper, keys, p$path)
+  } else {
+    run_lm_moments_check(paper, keys, if (!is.null(p$term)) p$term else NULL)
+  }
+}
+mom_rows <- list()
+n_mom <- 700L
+mom_cells <- expand.grid(type = c("b", "se", "r2"), cls = mom_classes, stringsAsFactors = FALSE)
+for (i in seq_len(n_mom)) {
+  cell <- mom_cells[(i - 1L) %% nrow(mom_cells) + 1L, ]
+  planted <- NULL
+  for (attempt in 1:100) {
+    planted <- mom_plant(cell$cls, cell$type)
+    if (!is.null(planted)) break
+  }
+  if (is.null(planted)) next
+  oracle <- mom_oracle(planted)
+  for (sub in c("target", "all")) {
+    res <- mom_check(planted, sub)
+    outcome <- if (inherits(res, "error")) "error" else if (!res$consistent) "flagged" else "not flagged"
+    mom_rows[[length(mom_rows) + 1L]] <- data.frame(case = i, cls = cell$cls, type = cell$type,
+                                                   subset = sub, outcome = outcome, oracle = oracle)
+  }
+}
+mom_results <- do.call(rbind, mom_rows)
+mom_table <- aggregate(outcome ~ cls + type + subset, mom_results,
+                       function(o) c(n = length(o), flagged = sum(o == "flagged")))
+mom_table <- cbind(mom_table[1:3], as.data.frame(mom_table$outcome))
+mom_table$`% flagged` <- round(100 * mom_table$flagged / mom_table$n, 1)
+cat("\n== Planted errors against the descriptives ==\n")
+print(mom_table, row.names = FALSE)
+mom_cov <- mom_results[mom_results$oracle != "edge", ]
+print(as.data.frame(table(oracle = mom_cov$oracle, outcome = mom_cov$outcome, subset = mom_cov$subset)), row.names = FALSE)
+mom_errors <- sum(mom_results$outcome == "error")
+mom_false <- sum(mom_cov$oracle == "undetectable" & mom_cov$outcome == "flagged" & mom_cov$subset == "target")
+mom_likely <- mom_cov[mom_cov$oracle == "detectable", ]
+mom_detect <- mean(mom_likely$outcome == "flagged")
+by_class <- tapply(mom_likely$outcome == "flagged", mom_likely$cls, mean)
+cat("share of likely-detectable errors flagged, by class:\n")
+print(round(by_class, 3))
+mom_dead <- sum(mom_table$flagged == 0)
+mom_ok <- mom_errors == 0 && mom_false == 0 && mom_dead == 0 && mom_detect >= mom_min_detect
+cat(if (mom_ok) "\nPASS" else "\nFAIL", ": descriptives planted errors, errors = ", mom_errors,
+    ", oracle-allowed flagged = ", mom_false, ", cells never flagged = ", mom_dead,
+    ", likely-detectable flagged = ", round(100 * mom_detect, 1), "% (minimum ", 100 * mom_min_detect,
+    "%)\n", sep = "")
+
+pass_all <- ok && chisq_ok && fact_ok && reg_ok && new_ok && mom_ok
+cat(if (pass_all) "\nPASS" else "\nFAIL", ": all planted-error sections (t/r/F, chi-squared, factorial, regression, mediation, the cross-complete quantities and the descriptives)\n", sep = "")
 finish_validation(pass_all)
