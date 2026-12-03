@@ -1114,6 +1114,48 @@ the residual df, F from R squared and the df, and so on.</p>
 <span><span class="co">#&gt; Also report m, sd and r_all (together, to level 3) to make this fully checkable.</span></span></code></pre></div>
 <p>Use <code>"lm_simple"</code> or <code>"lm_moderation"</code> as the
 test for those designs.</p>
+<p>You can also give the descriptives the appendix prints:
+<code>n</code>, the mean <code>m</code> and SD <code>sd</code> of every
+variable (the outcome as <code>"&lt;response&gt; (outcome)"</code>; for
+a mediation <code>"&lt;name&gt; (X)"</code>, <code>"(M)"</code> and
+<code>"(Y)"</code>) and the correlations <code>r</code>, as a named
+matrix or its lower triangle. Every b, SE, beta, R squared, F and model
+p (and the mediation paths) is then recomputed from them. For a
+moderation the product term X:Z is an optional extra variable; without
+it the coefficients and R squared stay “unconfirmed” and only the
+internal coherence is checked. The ranges are derived, not sampled:
+exact for one or two predictors (the standard errors of two use a
+bound), a conservative bound for more, and “not evaluable”, so left
+unchecked, when the bound does not hold.</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wt"</span>, <span class="st">"hp"</span>, <span class="st">"mpg (outcome)"</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1.00"</span>, <span class="st">"0.66"</span>, <span class="st">"-0.87"</span>, <span class="st">"0.66"</span>, <span class="st">"1.00"</span>, <span class="st">"-0.78"</span>, <span class="st">"-0.87"</span>, <span class="st">"-0.78"</span>, <span class="st">"1.00"</span><span class="op">)</span>, <span class="fl">3</span>,</span>
+<span>            dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">vars</span>, <span class="va">vars</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span><span class="st">"lm"</span>, n <span class="op">=</span> <span class="st">"32"</span>,</span>
+<span>                      m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="st">"3.22"</span>, hp <span class="op">=</span> <span class="st">"146.69"</span>, <span class="st">"mpg (outcome)"</span> <span class="op">=</span> <span class="st">"20.09"</span><span class="op">)</span>,</span>
+<span>                      sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="st">"0.98"</span>, hp <span class="op">=</span> <span class="st">"68.56"</span>, <span class="st">"mpg (outcome)"</span> <span class="op">=</span> <span class="st">"6.03"</span><span class="op">)</span>,</span>
+<span>                      r <span class="op">=</span> <span class="va">r</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="st">"-3.88"</span>, hp <span class="op">=</span> <span class="st">"-0.03"</span><span class="op">)</span>, se <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>wt <span class="op">=</span> <span class="st">"0.63"</span>, hp <span class="op">=</span> <span class="st">"0.01"</span><span class="op">)</span>,</span>
+<span>                      r2 <span class="op">=</span> <span class="st">".83"</span>, f <span class="op">=</span> <span class="st">"69.21"</span>, df1 <span class="op">=</span> <span class="st">"2"</span>, df2 <span class="op">=</span> <span class="st">"29"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">numbers</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"quantity"</span>, <span class="st">"reported"</span>, <span class="st">"status"</span><span class="op">)</span><span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         quantity reported   status</span></span>
+<span><span class="co">#&gt;                n       32 coherent</span></span>
+<span><span class="co">#&gt;             b:wt    -3.88 verified</span></span>
+<span><span class="co">#&gt;             b:hp    -0.03 verified</span></span>
+<span><span class="co">#&gt;            se:wt     0.63 verified</span></span>
+<span><span class="co">#&gt;            se:hp     0.01 verified</span></span>
+<span><span class="co">#&gt;               r2      .83 verified</span></span>
+<span><span class="co">#&gt;                f    69.21 verified</span></span>
+<span><span class="co">#&gt;              df1        2 coherent</span></span>
+<span><span class="co">#&gt;              df2       29 verified</span></span>
+<span><span class="co">#&gt;             m:wt     3.22 coherent</span></span>
+<span><span class="co">#&gt;             m:hp   146.69 coherent</span></span>
+<span><span class="co">#&gt;     m:(response)    20.09 coherent</span></span>
+<span><span class="co">#&gt;            sd:wt     0.98 coherent</span></span>
+<span><span class="co">#&gt;            sd:hp    68.56 coherent</span></span>
+<span><span class="co">#&gt;    sd:(response)     6.03 coherent</span></span>
+<span><span class="co">#&gt;          r:wt|hp     0.66 coherent</span></span>
+<span><span class="co">#&gt;  r:wt|(response)    -0.87 coherent</span></span>
+<span><span class="co">#&gt;  r:hp|(response)    -0.78 coherent</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="a-simple-mediation">A simple mediation<a class="anchor" aria-label="anchor" href="#a-simple-mediation"></a>
@@ -1126,7 +1168,7 @@ coherent” with a and b (a bootstrap mean can differ a little from the
 product, and the output says so). The indirect effect’s confidence
 interval is not checkable: a bootstrap resamples cases, and summaries
 cannot.</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_reported.html">check_reported</a></span><span class="op">(</span></span>
 <span>  <span class="st">"mediation"</span>,</span>
 <span>  b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="st">"46.16"</span>, b <span class="op">=</span> <span class="st">"-0.03"</span>, c <span class="op">=</span> <span class="st">"-5.34"</span>, c_prime <span class="op">=</span> <span class="st">"-3.88"</span><span class="op">)</span>,</span>
