@@ -720,8 +720,8 @@ quantities:
     label: "Partial omega squared"
     help: "A less biased partial effect size."
   r_all:
-    label: "Correlations of the predictors and the outcome"
-    help: "The three correlations between predictor, mediator and outcome."
+    label: "Correlation matrix"
+    help: "The correlations between every pair of variables, the outcome included."
   xz:
     label: "Interaction term"
     help: "The product of predictor and moderator."
