@@ -31,7 +31,7 @@ question: >
   In Publish data, pick this practice dataset and run it. Let stress be X and social support the moderator. Is the reason for not sharing a good
   one? Would summary statistics be enough, and what would readers still lose?
 answer: >
-  Summaries suffice if the means and covariance matrix include the product of stress
+  Summaries suffice if the means, SDs and correlations include the product of stress
   and support: its moments depend on how the two are distributed together. The reason is
   a good one: patient health data without consent to share. Readers lose the residuals
   and the chance to probe the interaction at other values.
