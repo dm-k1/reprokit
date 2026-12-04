@@ -89,14 +89,14 @@ t_paired_relations <- function(mu = 0) {
     relation("t_from_descriptives", from, "t", function(vals, variant) {
       d <- from_descriptives(vals)
       (d$mean_diff - mu) / d$se
-    }, stationary = at_sd_minimum),
+    }, stationary = at_sd_minimum, invert = list(r = paired_r_from_t(mu))),
     relation_p_from_statistic("t"),
     relation("ci_lower_from_descriptives", from, "ci_lower", ci_bound(1L),
              variants = confidence_levels(), variant_kind = "level",
-             stationary = at_sd_minimum),
+             stationary = at_sd_minimum, invert = list(r = paired_r_from_ci(1L))),
     relation("ci_upper_from_descriptives", from, "ci_upper", ci_bound(2L),
              variants = confidence_levels(), variant_kind = "level",
-             stationary = at_sd_minimum),
+             stationary = at_sd_minimum, invert = list(r = paired_r_from_ci(2L))),
     # d of a paired design (Lakens, 2013), signed first minus second. How it was
     # computed is rarely declared, so none of these falsifies: a d that no
     # convention reproduces is "not reproducible". d_z and d_rm need r; d_av does

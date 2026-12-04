@@ -54,7 +54,7 @@ cor_pearson_relations <- function() {
              inverse = function(df) df + 2),
     relation("t_from_r", c("r", "n"), "t", function(vals, variant) {
       vals$r * sqrt(vals$n - 2) / sqrt(1 - vals$r^2)
-    }),
+    }, invert = list(r = correlation_r_from_t())),
     relation_p_from_statistic("t"),
     # r squared is r squared. Its minimum is 0 when the rounding box of r straddles it, which
     # the corners miss, so the exact range is given.
@@ -73,9 +73,11 @@ cor_pearson_relations <- function() {
       1 - (1 - vals$r2) * (vals$n - 1) / (vals$n - 2)
     }),
     relation("ci_lower_from_r", c("r", "n"), "ci_lower", fisher_bound(-1),
-             variants = confidence_levels(), variant_kind = "level"),
+             variants = confidence_levels(), variant_kind = "level",
+             invert = list(r = correlation_r_from_ci(-1))),
     relation("ci_upper_from_r", c("r", "n"), "ci_upper", fisher_bound(1),
-             variants = confidence_levels(), variant_kind = "level")
+             variants = confidence_levels(), variant_kind = "level",
+             invert = list(r = correlation_r_from_ci(1)))
   )
 }
 
