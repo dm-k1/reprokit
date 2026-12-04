@@ -362,7 +362,7 @@ check_level_ui <- function(x) {
     ),
     card_body(
       level_ladder(x$level),
-      p(class = "small text-muted mb-2", x$ceiling),
+      if (nzchar(x$ceiling)) p(class = "small text-muted mb-2", x$ceiling),
       if (nrow(x$missing) > 0L) {
         explain(
           title = words$raise_title,

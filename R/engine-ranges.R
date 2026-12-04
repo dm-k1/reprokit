@@ -92,7 +92,7 @@ check_handler <- function(handler, ..., variants = NULL, mu = 0, dims = NULL, p0
   evaluations <- evaluate_relations(entry$relations, intervals, variants, implied_inputs)
 
   number_status <- number_statuses(reported, evaluations, entry$relations, implied_inputs,
-                                   intervals)
+                                   intervals, entry)
   # An H0 proportions vector the user gave is as good as a reported one for the
   # level; the uniform default is not (ADR 0016 point 7).
   known <- c(names(reported), names(implied_inputs), if (!is.null(p0)) "p0")
@@ -102,8 +102,8 @@ check_handler <- function(handler, ..., variants = NULL, mu = 0, dims = NULL, p0
     handler = handler,
     numbers = number_status,
     level = level,
-    ceiling = check_ceiling(entry$relations),
-    ceiling_level = check_ceiling_level(entry$relations),
+    ceiling = check_ceiling(entry$relations, entry),
+    ceiling_level = check_ceiling_level(entry$relations, entry),
     missing = missing_numbers(entry, known, level, implied),
     variants = variant_fits(evaluations),
     relations = evaluations,
@@ -524,7 +524,7 @@ relation_outcomes <- function(evaluations) {
 # chain relation that is itself checked and holds, the numbers behind that chain relation
 # are not blamed: the reported number it computes already agrees with them.
 number_statuses <- function(reported, evaluations, relations, implied = list(),
-                            intervals = NULL) {
+                            intervals = NULL, entry = NULL) {
   layers <- c("descriptives", "results")
   ran <- attr(evaluations, "ran")
   if (is.null(ran)) {
@@ -673,7 +673,7 @@ number_statuses <- function(reported, evaluations, relations, implied = list(),
       !uses_own_output(rel, implied)
   }, relations)
   have_any <- union(have_results, outputs_of(ran$descriptives))
-  ceiling_level <- check_ceiling_level(relations)
+  ceiling_level <- check_ceiling_level(relations, entry)
   per_quantity <- lapply(reported_names, function(quantity) {
     first <- layer_outcome(quantity, "descriptives")
     second <- layer_outcome(quantity, "results")
@@ -827,7 +827,11 @@ status_with_results <- function() "coherent with the results"
 # descriptives" when a correlation enters together with per-variable summaries (m, sd), as in
 # a paired t, a regression or a mediation; "with the results" when it enters with nothing
 # else per variable, because the correlation is itself the result (a Pearson correlation).
-check_ceiling_level <- function(relations) {
+check_ceiling_level <- function(relations, entry = NULL) {
+  # A regression or mediation names its variables to get the moment relations (n, M, SD
+  # and the correlations); without them the relation list lacks those, but the test's
+  # ceiling does not change.
+  if ("variables" %in% entry$test_args) return(status_with_descriptives())
   with_correlation <- Filter(function(rel) any(is_correlation_quantity(rel$inputs)), relations)
   if (length(with_correlation) == 0L) return(status_verified())
   with_summaries <- vapply(with_correlation, function(rel) {
@@ -837,8 +841,8 @@ check_ceiling_level <- function(relations) {
 }
 
 # The ceiling as the line the check prints.
-check_ceiling <- function(relations) {
-  level <- check_ceiling_level(relations)
+check_ceiling <- function(relations, entry = NULL) {
+  level <- check_ceiling_level(relations, entry)
   if (identical(level, status_verified())) {
     return("Highest level from summaries: verified")
   }

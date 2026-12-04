@@ -47,7 +47,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 9 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 9 coherent with the descriptives, 0 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -119,7 +119,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 0 coherent with the descriptives, 3 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -192,7 +192,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 0 coherent with the descriptives, 3 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -261,7 +261,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 0 coherent with the descriptives, 3 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -330,7 +330,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 1 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 0 coherent with the descriptives, 1 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -396,7 +396,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (2 verified, 1 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (2 verified, 0 coherent with the descriptives, 1 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -465,7 +465,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (11 verified, 7 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (11 verified, 0 coherent with the descriptives, 7 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -568,7 +568,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 9 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 0 coherent with the descriptives, 9 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -666,7 +666,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (7 verified, 11 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (7 verified, 0 coherent with the descriptives, 11 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -784,7 +784,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 13 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 3 coherent with the descriptives, 10 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -876,7 +876,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 13 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 3 coherent with the descriptives, 10 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -978,7 +978,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 36 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 26 coherent with the descriptives, 10 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -1083,7 +1083,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 36 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 26 coherent with the descriptives, 10 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -1176,7 +1176,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (4 verified, 27 coherent, 2 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (4 verified, 27 coherent with the descriptives, 0 coherent with the results, 2 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -1247,7 +1247,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 0 coherent with the descriptives, 3 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
