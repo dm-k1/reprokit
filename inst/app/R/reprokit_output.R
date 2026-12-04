@@ -191,7 +191,7 @@ verdict_catalogue <- function() {
 
 check_known <- c("handler", "numbers", "level", "missing", "variants",
                  "relations", "implied", "implied_inputs", "checked", "notes",
-                 "consistent")
+                 "consistent", "ceiling", "ceiling_level")
 
 # The columns of the two checks of each number, per check: the outcome, the relations it was
 # checked against and the range they give.
@@ -219,6 +219,7 @@ check_view <- function(x) {
     handler = as_text(get_field(x, "handler", "")),
     numbers = numbers,
     level = if (is.na(level)) 0L else level,
+    ceiling = as_text(get_field(x, "ceiling", "")),
     missing = missing,
     variants = variants,
     implied = range_list(get_field(x, "implied", list())),
