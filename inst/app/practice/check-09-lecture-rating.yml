@@ -1,0 +1,41 @@
+type: check
+title: "Is the new lecture rated above average?"
+field: "Educational psychology"
+story: >
+  A department introduced a flipped version of its research methods lecture. After the
+  course, 62 students rated how much they liked it on a 7-point scale, where 4 is the
+  midpoint, "neutral". The paper compares the mean with the midpoint using a one-sample
+  t-test and states in its methods that all tests were two-tailed. It reports the result
+  as support for rolling the flipped format out to all courses.
+scenario_reason: >
+  "The data are available on request from the corresponding author."
+as_printed: >
+  Students rated the lecture above the scale midpoint of 4 (M = 4.23, SD = 1.00),
+  t(61) = 1.79, p = .039, d = 0.23, 95% CI [3.97, 4.48]. All tests were two-tailed.
+question: >
+  Type the numbers into Check Paper (test value 4) and say in step 3 that the paper
+  states two-sided tests. Do they fit together? Look at the confidence interval and at
+  the p value: do they tell the same story?
+check:
+  test: one_sample
+  reported:
+    n: "62"
+    m: "4.23"
+    sd: "1.00"
+    t: "1.79"
+    df: "61"
+    p: ".039"
+    d: "0.23"
+    ci_lower: "3.97"
+    ci_upper: "4.48"
+  claims: {tail: two.sided}
+  args: {mu: 4}
+expected:
+  checked: true
+  consistent: true
+answer: >
+  Every number follows from M, SD and n, but only for a one-sided test: a two-tailed p
+  is .078, and the paper says two-tailed. The CI contains 4, which a two-tailed p under
+  .05 cannot allow. The check shows what the numbers fit, and the paper's claim does not
+  match. Either the claim or the p is wrong, and the result is not significant as
+  stated.

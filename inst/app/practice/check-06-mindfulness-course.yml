@@ -1,0 +1,42 @@
+type: check
+title: "Six weeks of calm"
+field: "Clinical psychology"
+story: >
+  Forty-four students followed a six-week mindfulness course offered by their university.
+  Before the first session and after the last, each rated how stressed they had felt in
+  the past month on a 10-item scale (items from 1 to 5, averaged). The paper compares the
+  two ratings with a paired test and, unlike many papers, also prints how strongly the
+  two ratings go together.
+scenario_reason: >
+  "The ratings were collected together with the students' records at the counselling
+  service, and the university cannot release those records."
+as_printed: >
+  Perceived stress fell from before the course (M = 3.51, SD = 0.76) to after it
+  (M = 3.26, SD = 0.76); the two ratings correlated r = .55. The drop was significant,
+  t(43) = 2.30, p = .026, d = 0.35, 95% CI [0.03, 0.47].
+question: >
+  Type the numbers into Check Paper. Do they fit together? Compare what the check can
+  say here with the smartphone week paper, which had no correlation.
+check:
+  test: paired
+  reported:
+    n: "44"
+    m: ["3.51", "3.26"]
+    sd: ["0.76", "0.76"]
+    r: ".55"
+    t: "2.30"
+    df: "43"
+    p: ".026"
+    d: "0.35"
+    ci_lower: "0.03"
+    ci_upper: "0.47"
+  claims: {}
+  args: {mu: 0}
+expected:
+  checked: true
+  consistent: true
+answer: >
+  Everything agrees: with r, the check recomputes t, p, d and the CI from the means,
+  SDs and n, at "coherent with the descriptives". That is the most a paired test
+  reaches from summaries, because the step goes through the correlation; verifying
+  needs the raw data. One extra number, which identifies no one, made the difference.

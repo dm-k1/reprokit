@@ -1,0 +1,49 @@
+type: check
+title: "Sleep, friends and feeling well"
+field: "Health psychology"
+story: >
+  Is wellbeing explained by how long students sleep, by how much support they feel, or
+  both? A survey of 120 students measured the average hours of sleep a night, perceived
+  social support (1 to 7) and wellbeing (1 to 5). The paper prints a table of means, SDs
+  and correlations, and then the regression coefficients with their standard errors, t
+  and p. It concludes that both sleep and support matter and that support matters more.
+scenario_reason: >
+  "The survey was run by a commercial panel, and our contract with the panel does not
+  allow us to share the respondent-level files."
+as_printed: >
+  Sleep: M = 7.22, SD = 1.05. Support: M = 4.73, SD = 1.23. Wellbeing: M = 3.08,
+  SD = 0.90. Correlations: sleep and support r = .25, sleep and wellbeing r = .35,
+  support and wellbeing r = .59. Wellbeing was predicted by sleep (b = 0.181,
+  SE = 0.046, t = 2.84, p = .005) and by support (b = 0.397, SE = 0.055, t = 7.25,
+  p < .001), R² = .39, F(2, 117) = 37.89.
+question: >
+  Type the numbers into Check Paper (predictors in the order sleep, support; wellbeing is
+  the outcome). Use the table of correlations as well. Do the coefficients follow from the
+  descriptives? If one does not, which number looks wrong?
+check:
+  test: lm
+  reported:
+    n: "120"
+    m: {sleep: "7.22", support: "4.73", "wellbeing (outcome)": "3.08"}
+    sd: {sleep: "1.05", support: "1.23", "wellbeing (outcome)": "0.90"}
+    r:
+      - ["1", ".25", ".35"]
+      - [".25", "1", ".59"]
+      - [".35", ".59", "1"]
+    b: {sleep: "0.181", support: "0.397"}
+    se: {sleep: "0.046", support: "0.055"}
+    t: {sleep: "2.84", support: "7.25"}
+    p: {sleep: ".005", support: "< .001"}
+    r2: ".39"
+    f: "37.89"
+    df1: "2"
+    df2: "117"
+  claims: {}
+expected:
+  checked: true
+  consistent: false
+answer: >
+  The table of correlations lets a reader check the regression, and one number fails:
+  sleep's SE of 0.046 does not fit its b, t and p, which give about 0.064 (two digits
+  swapped). The support row and the model fit are fine. The check flags the numbers that
+  enter the failing relation, the descriptives too, and cannot say which one is off.

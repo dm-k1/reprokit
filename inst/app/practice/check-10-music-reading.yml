@@ -1,0 +1,49 @@
+type: check
+title: "Reading with music"
+field: "Cognitive psychology"
+story: >
+  Does background music hurt reading comprehension, and does it matter whether the text is
+  on paper or on a screen? One hundred students were assigned at random to one of four
+  groups of 25: silence or music with lyrics, crossed with a printed or an on-screen text.
+  Comprehension was the number of correct answers to 30 questions. The paper reports
+  all three effects of the two-way ANOVA and concludes that screens make the damage
+  from music worse.
+scenario_reason: >
+  "The ethics approval covers only the research team. Participants' scores were stored
+  together with their student numbers."
+as_printed: >
+  Silence, paper: M = 19.8, SD = 4.9. Silence, screen: M = 20.2, SD = 5.0. Music, paper:
+  M = 17.9, SD = 5.1. Music, screen: M = 14.8, SD = 4.3. Music lowered comprehension,
+  F(1, 96) = 14.37, p < .001. The format had no main effect, F(1, 96) = 1.93, p = .168.
+  The interaction was significant, F(1, 96) = 3.25, p < .05, ηp² = .033.
+question: >
+  Type the cell means, SDs and sizes into Check Paper and check the interaction (rows:
+  silence, music; columns: paper, screen). Do the numbers fit together? Is the
+  interaction as significant as the paper says?
+check:
+  test: factorial
+  reported:
+    n:
+      - ["25", "25"]
+      - ["25", "25"]
+    m:
+      - ["19.8", "20.2"]
+      - ["17.9", "14.8"]
+    sd:
+      - ["4.9", "5.0"]
+      - ["5.1", "4.3"]
+    f: "3.25"
+    df1: "1"
+    df2: "96"
+    p: "< .05"
+    eta2: ".033"
+  claims: {}
+  args: {effect: AB}
+expected:
+  checked: true
+  consistent: false
+answer: >
+  F(1, 96) = 3.25 and ηp² = .033 do follow from the cell means, SDs and sizes, but they
+  give p = .075, not "< .05". The check flags the p together with the numbers it comes
+  from and cannot say which is off. The paper claims significance the numbers do not
+  support, and its conclusion about screens rests on it.

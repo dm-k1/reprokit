@@ -1,0 +1,38 @@
+type: check
+title: "Remind me before the appointment"
+field: "Clinical psychology"
+story: >
+  A university counselling service wanted fewer missed first appointments. Of 180 students
+  booked for an intake interview, 60 received no reminder, 60 a text message the day
+  before and 60 a short phone call. The paper reports how many in each group came to the
+  appointment and tests whether attendance depends on the kind of reminder. It advises
+  all services to call their clients.
+scenario_reason: >
+  "The counts come from the service's appointment system, which also holds client names
+  and the reason for each referral. Only the aggregated table may leave the service."
+as_printed: >
+  Attended: no reminder 31, text 42, call 45. Did not attend: no reminder 29, text 18,
+  call 15. Attendance depended on the reminder, χ²(3) = 8.02, p = .018, V = .21.
+question: >
+  Type the table of counts and the test numbers into Check Paper (rows: attended, did not
+  attend; columns: no reminder, text, call). Do they fit together? How much can a reader
+  check from the counts?
+check:
+  test: chisq
+  reported:
+    n:
+      - ["31", "42", "45"]
+      - ["29", "18", "15"]
+    chisq: "8.02"
+    df: "3"
+    p: ".018"
+    v: ".21"
+  claims: {}
+expected:
+  checked: true
+  consistent: false
+answer: >
+  The counts give everything, so a slip shows: χ² = 8.02 and p = .018 fit the table with
+  2 degrees of freedom, as 2 rows and 3 columns have, not with the 3 printed. The
+  check flags χ², df and p together and cannot say which of them is off; V fits.
+  A test on counts can be fully verified.

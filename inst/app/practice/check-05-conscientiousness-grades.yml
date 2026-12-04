@@ -1,0 +1,38 @@
+type: check
+title: "Careful students, better grades?"
+field: "Personality psychology"
+story: >
+  A personality lab asked 84 second-year students to fill in a conscientiousness
+  questionnaire (the sum of ten items) and compared it with their
+  grade point average (1 to 5) at the end of the year. The paper presents the correlation
+  as one of its main results and ends with advice to select applicants on
+  conscientiousness. The descriptives and the correlation are printed in one sentence.
+scenario_reason: >
+  "The data are part of a larger project that is still running, and we prefer not to
+  release any of it before that project is finished."
+as_printed: >
+  Conscientiousness (M = 24.5, SD = 5.5) was related to grade point average (M = 3.02,
+  SD = 0.84), r(82) = .23, p = .004, 95% CI [.02, .42].
+question: >
+  Type the numbers into Check Paper. Do they fit together? If something is off, can you
+  tell which number it is?
+check:
+  test: pearson
+  reported:
+    n: "84"
+    m: ["24.5", "3.02"]
+    sd: ["5.5", "0.84"]
+    r: ".23"
+    df: "82"
+    p: ".004"
+    ci_lower: ".02"
+    ci_upper: ".42"
+  claims: {}
+expected:
+  checked: true
+  consistent: false
+answer: >
+  The numbers do not fit: with r = .23 and 84 students, p should be about .034, not .004
+  (a slipped digit). The check flags r, n, df and p together and cannot say which one
+  is off; the CI agrees with r and n, which points to p. Without the data a wrong but
+  plausible r would pass unseen.
