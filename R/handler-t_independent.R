@@ -72,9 +72,9 @@ register_t_independent <- function() {
 #
 # Monotonicity (checked numerically, see inst/validation/check-range-exactness.R
 # for the machinery): t and the Student CI are monotone in each m and sd, d too;
-# Welch df and the Welch CI are not monotone in the SDs (df peaks where
-# sd1^2 / n1 : sd2^2 / n2 = (n1 - 1) : (n2 - 1); the CI extremum has no closed
-# form and depends on the level), so they list stationary points.
+# Welch df is not monotone in the SDs (it peaks where
+# sd1^2 / n1 : sd2^2 / n2 = (n1 - 1) : (n2 - 1)), so it lists that stationary point. The Welch
+# CI is not monotone either; its range is corners plus a proven bound (ci_range() below).
 t_independent_relations <- function() {
   parts <- function(vals, test) {
     n <- vals$n
@@ -104,23 +104,41 @@ t_independent_relations <- function() {
     n <- corner$n
     corner$sd[j] * sqrt(n[i] * (n[i] - 1) / (n[j] * (n[j] - 1)))
   })
-  # Welch CI bounds in sd[i]: the product of a falling qt(df) and a rising SE
-  # has no closed-form stationary point, so find it numerically. The extremum
-  # depends on the level, so `find` gets the variant; Welch is searched for either
-  # test (a poor candidate costs exactness, never correctness).
-  # The candidates do not depend on the test, only on the level (`variant_key`),
-  # and not on the means (`ignores`): the difference of means shifts the bound.
-  welch_extrema <- function(bound) {
-    find <- function(corner, i, lower, upper, variant) {
-      f <- function(x) {
-        corner$sd[i] <- x
-        bound(corner, c(test = "welch", level = variant[["level"]]))
+  # The CI is diff -/+ h with h = q(df) se, and diff (from the means) does not depend on the
+  # SDs, so the range of a bound is the range of diff less or plus the range of h (ADR 0042).
+  # The largest h is at a corner. Student: df is fixed by n and se rises with both SDs, so the
+  # corners are exact for the smallest h too. Welch: h is smallest inside the box only where
+  # a falling q(df) meets a rising se (no closed form), so its lower end is the smaller of the
+  # corner minimum and q(df_max) * se_min, with df_max the box's largest Welch df (corners and
+  # the closed-form peak above) and se_min the smallest se (a corner). q falls in df and
+  # se >= se_min, so that end is never above the true minimum: the range can only be wider.
+  ci_range <- function(position) {
+    force(position)
+    function(intervals, variant) {
+      level <- as.numeric(variant[["level"]])
+      welch <- identical(variant[["test"]], "welch")
+      corners <- corner_points(intervals, c("n", "sd"), "ci_from_descriptives")
+      at <- lapply(corners, function(point) parts(c(point, list(m = c(0, 0))), variant[["test"]]))
+      q <- function(df) stats::qt(1 - (1 - level) / 2, df)
+      half <- vapply(at, function(d) q(d$df) * d$se, numeric(1))
+      h_lower <- min(half)
+      if (welch) {
+        peaks <- at_welch_df_peak(intervals, "welch")
+        df_peak <- vapply(peaks, function(point) {
+          parts(c(point, list(m = c(0, 0))), "welch")$df
+        }, numeric(1))
+        df_max <- max(vapply(at, `[[`, numeric(1), "df"), df_peak)
+        h_lower <- min(h_lower, q(df_max) * min(vapply(at, `[[`, numeric(1), "se")))
       }
-      interior_extrema(f, lower, upper)
+      m <- interval_bounds(intervals$m)
+      diff_lower <- m$lower[1L] - m$upper[2L]
+      diff_upper <- m$upper[1L] - m$lower[2L]
+      if (position == 1L) {
+        c(lower = diff_lower - max(half), upper = diff_upper - h_lower)
+      } else {
+        c(lower = diff_lower + h_lower, upper = diff_upper + max(half))
+      }
     }
-    attr(find, "variant_key") <- "level"
-    attr(find, "ignores") <- "m"
-    find
   }
   from <- c("n", "m", "sd")
   tests <- c("student", "welch")
@@ -136,11 +154,9 @@ t_independent_relations <- function() {
     }, variants = tests, variant_kind = "test"),
     relation_p_from_statistic("t"),
     relation("ci_lower_from_descriptives", from, "ci_lower", ci_bound(1L), variants = crossed,
-             stationary = sd_stationary(from, "ci_lower_from_descriptives",
-                                        welch_extrema(ci_bound(1L)))),
+             range = ci_range(1L)),
     relation("ci_upper_from_descriptives", from, "ci_upper", ci_bound(2L), variants = crossed,
-             stationary = sd_stationary(from, "ci_upper_from_descriptives",
-                                        welch_extrema(ci_bound(2L)))),
+             range = ci_range(2L)),
     relation("d_from_descriptives", from, "d", function(vals, variant) {
       n <- vals$n
       v <- vals$sd^2

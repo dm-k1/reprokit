@@ -861,12 +861,19 @@ implied_ranges <- function(handler, intervals, evaluations) {
     # can keep a number consistent but never flag one, so ambiguity resolves
     # towards silence. Only the correlation CIs reach it, and they vary over level
     # alone.
+    # A variant whose inversion is not proven (solve_for() gives NULL) leaves the
+    # relation without a range for the missing input: it then says nothing (ADR 0042).
     found <- NULL
     for (variant in variant_combinations(rel$variants)) {
       one <- solve_for(rel, intervals, quantity, intervals[[rel$output]],
                        solvable_bounds()[[quantity]], variant)
+      if (is.null(one)) {
+        found <- NULL
+        break
+      }
       found <- if (is.null(found)) one else union_implied(found, one)
     }
+    if (is.null(found)) next
     previous <- implied[[quantity]]
     implied[[quantity]] <- if (is.null(previous)) found else intersect_implied(previous, found)
   }

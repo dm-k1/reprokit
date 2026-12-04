@@ -1,7 +1,8 @@
 # The equations between reported quantities, and how to evaluate them on intervals.
 # In one line: a relation computes one output quantity from input quantities;
 # evaluated over the rounding intervals of its inputs it gives the range the
-# output may have, and solve_for() inverts that to the range a missing input may have.
+# output may have, and solve_for() inverts that, in closed form, to the range a missing
+# input may have (ADR 0042).
 
 # `fn(vals, variant)` takes a named list of plain numbers (a quantity with one
 # value per condition is a vector) and returns one number. A relation has
@@ -43,9 +44,13 @@
 # exact range of the output over the box. When given, relation_range() uses it instead of
 # corners and `stationary`, for relations whose extremes have no corner structure or whose
 # inputs have too many values for 2^k corners (the one-way F over k groups).
+# `invert` is optional: a named list, by input, of functions (intervals, target, variant)
+# giving the hull of the values of that input (only "r" is used) for which the output can
+# fall in `target`, in closed form; see solve_for(). Without one, the relation gives no
+# implied value for that input.
 relation <- function(name, inputs, output, fn, variants = NULL, variant_kind = "tail",
                      stationary = NULL, falsifies = TRUE, inverse = NULL, range = NULL,
-                     requires_fixed = NULL) {
+                     requires_fixed = NULL, invert = NULL) {
   stopifnot(is.character(name), length(name) == 1L, nzchar(name),
             is.character(inputs), length(inputs) >= 1L,
             is.character(output), length(output) == 1L,
@@ -54,6 +59,9 @@ relation <- function(name, inputs, output, fn, variants = NULL, variant_kind = "
               (is.function(stationary) && length(formals(stationary)) %in% 1:3),
             is.logical(falsifies), length(falsifies) == 1L, !is.na(falsifies),
             is.null(requires_fixed) || is.character(requires_fixed),
+            is.null(invert) || (is.list(invert) && !is.null(names(invert)) &&
+                                  all(names(invert) %in% inputs) &&
+                                  all(vapply(invert, is.function, logical(1)))),
             is.null(inverse) || (is.function(inverse) && length(formals(inverse)) == 1L &&
                                    length(inputs) == 1L),
             is.null(range) ||
@@ -63,7 +71,7 @@ relation <- function(name, inputs, output, fn, variants = NULL, variant_kind = "
   check_quantity_names(c(inputs, output), "quantity name in relation")
   list(name = name, inputs = inputs, output = output, fn = fn, variants = variants,
        stationary = stationary, falsifies = falsifies, inverse = inverse, range = range,
-       requires_fixed = requires_fixed)
+       requires_fixed = requires_fixed, invert = invert)
 }
 
 # `variants` as a named list, one character vector per kind (or NULL).
@@ -148,7 +156,7 @@ variant_label <- function(codes) {
 is_relation <- function(x) {
   is.list(x) && identical(names(x), c("name", "inputs", "output", "fn", "variants",
                                       "stationary", "falsifies", "inverse", "range",
-                                      "requires_fixed"))
+                                      "requires_fixed", "invert"))
 }
 
 # Slack for floating-point error only (1e-9 of the magnitude); the rounding
@@ -224,19 +232,6 @@ relation_range <- function(rel, intervals, variant = NULL, memo = NULL) {
   c(lower = min(outputs), upper = max(outputs))
 }
 
-# Interior extremum candidates of a one-dimensional function on (lower, upper):
-# where optimize() puts its minimum and its maximum. A relation's `stationary`
-# uses these when the function is smooth but has no closed-form stationary
-# point. Over an interval as narrow as a rounding interval the function has at
-# most one extremum, so optimize() finds it; the candidates are only points of
-# the box, evaluated by the relation itself, so a poor candidate costs
-# exactness, never correctness.
-interior_extrema <- function(f, lower, upper) {
-  tol <- (upper - lower) * 1e-6
-  c(stats::optimize(f, c(lower, upper), tol = tol)$minimum,
-    stats::optimize(f, c(lower, upper), tol = tol, maximum = TRUE)$maximum)
-}
-
 # A `stationary` function for relations whose extremes can lie inside the box
 # of the SDs. `find(corner, i, lower, upper)` returns the values of sd[i]
 # (other inputs as in `corner`) that may be extrema; a `find` with a fifth
@@ -297,40 +292,160 @@ sd_stationary <- function(inputs, what, find) {
   }
 }
 
-# When exactly one input is missing but the output is reported: the range of the
-# missing input for which the output range can still overlap the reported
-# output interval. A grid scan rather than optimize(), because the feasible set
-# is what we want, not an extremum. The grid step, (upper - lower) / 2000 of
-# `bounds`, is the resolution of the answer, so do not read it more finely.
+# When exactly one input is missing but the output is reported: the range of that
+# input for which the output range can still overlap the reported output interval,
+# in closed form (ADR 0042). A relation lists, per input it can solve for, an
+# `invert` function(intervals, target, variant) in `rel$invert`; it gets the
+# intervals of the other inputs and the bounds of the reported output (widened by the
+# floating-point slack of intervals_overlap()) and returns the hull of the feasible
+# values, c(lower, upper), with NA for "none", or NULL where the inversion is not
+# proven. This returns NULL when the relation has no inversion for the input: that
+# relation then says nothing about the missing input (a limitation, never a flag).
+# `bounds` are the limits of the missing input's domain, which a feasible set may
+# reach but not pass; `resolution` is only the number of digits an implied range is
+# printed with (the answer itself is exact).
 solve_for <- function(rel, intervals, missing_input, reported_output_interval, bounds,
-                      variant = NULL, grid_points = 2001L) {
+                      variant = NULL) {
   if (!missing_input %in% rel$inputs || missing_input %in% names(intervals)) {
     stop("`missing_input` must be an input of '", rel$name, "' that is absent from ",
          "`intervals`.", call. = FALSE)
   }
+  invert <- rel$invert[[missing_input]]
+  if (is.null(invert)) return(NULL)
   target <- interval_bounds(reported_output_interval)
-  # The open domain: the ends of `bounds` are limits (r = 1 gives atanh(Inf)), so
-  # they are not scanned; a feasible set that reaches the first or last grid
-  # point is reported as reaching the limit.
-  grid <- seq(bounds[1], bounds[2], length.out = grid_points + 2L)[-c(1L, grid_points + 2L)]
-  overlaps <- vapply(grid, function(value) {
-    intervals[[missing_input]] <- list(lower = value, upper = value)
-    output <- relation_range(rel, intervals, variant)
-    if (!all(is.finite(output))) return(FALSE)
-    intervals_overlap(output[["lower"]], output[["upper"]], target$lower, target$upper)
-  }, logical(1))
-  feasible <- any(overlaps)
-  reaches_lower <- feasible && overlaps[1L]
-  reaches_upper <- feasible && overlaps[length(overlaps)]
-  list(lower = if (!feasible) NA_real_ else if (reaches_lower) bounds[1] else min(grid[overlaps]),
-       upper = if (!feasible) NA_real_ else if (reaches_upper) bounds[2] else max(grid[overlaps]),
-       feasible = feasible,
-       reaches_lower = reaches_lower, reaches_upper = reaches_upper,
-       resolution = (bounds[2] - bounds[1]) / (grid_points + 1L))
+  ends <- c(target$lower, target$upper)
+  slack <- 1e-9 * max(1, abs(ends[is.finite(ends)]))
+  target <- list(lower = target$lower - slack, upper = target$upper + slack)
+  hull <- invert(intervals, target, variant)
+  if (is.null(hull)) return(NULL)
+  resolution <- 1e-3
+  none <- list(lower = NA_real_, upper = NA_real_, feasible = FALSE,
+               reaches_lower = FALSE, reaches_upper = FALSE, resolution = resolution)
+  if (anyNA(hull) || hull[[1L]] >= bounds[2] || hull[[2L]] <= bounds[1]) return(none)
+  list(lower = max(hull[[1L]], bounds[1]), upper = min(hull[[2L]], bounds[2]),
+       feasible = TRUE, reaches_lower = hull[[1L]] <= bounds[1],
+       reaches_upper = hull[[2L]] >= bounds[2], resolution = resolution)
 }
 
-# Missing inputs that solve_for() can scan, with the bounds of the scan.
+# Missing inputs whose implied range solve_for() can give, with the limits of their domain.
 solvable_bounds <- function() list(r = c(-1, 1))
+
+# Closed-form inversions for r (ADR 0042) -----------------------------------------
+
+# The hull of r = (a^2 + b^2 - s) / (2 a b) over a in `a`, b in `b` (c(lower, upper)) and
+# s in [s_lower, s_upper] (s_upper may be Inf), where s = SD_diff^2 of a paired design.
+# r falls as s grows, so the top is at s_lower and the bottom at s_upper. For one s the
+# extremes over the box of (a, b) are at its corners or on an edge where the partial
+# derivative vanishes (a^2 = b^2 - s, or the same with the roles swapped). Needs both SD
+# intervals above 0 (at an SD of 0 the SD of the differences does not depend on r): NULL
+# otherwise.
+paired_r_hull <- function(s_lower, s_upper, a, b) {
+  if (!(a[1L] > 0 && b[1L] > 0)) return(NULL)
+  g <- function(x, y, s) (x^2 + y^2 - s) / (2 * x * y)
+  points <- function(s) {
+    out <- as.matrix(expand.grid(x = a, y = b))
+    for (y in b) {
+      x <- sqrt(max(y^2 - s, 0))
+      if (is.finite(x) && x > a[1L] && x < a[2L]) out <- rbind(out, c(x, y))
+    }
+    for (x in a) {
+      y <- sqrt(max(x^2 - s, 0))
+      if (is.finite(y) && y > b[1L] && y < b[2L]) out <- rbind(out, c(x, y))
+    }
+    out
+  }
+  top <- points(s_lower)
+  bottom <- if (is.finite(s_upper)) points(s_upper) else NULL
+  c(lower = if (is.null(bottom)) -Inf else min(g(bottom[, 1L], bottom[, 2L], s_upper)),
+    upper = max(g(top[, 1L], top[, 2L], s_lower)))
+}
+
+# The feasible hull of r for a paired relation, from `parts`: a list of components, each
+# list(s_lower, s_upper), of the values SD_diff^2 can take (one component per sign of the
+# statistic that fixes it).
+paired_r_from_parts <- function(parts, intervals) {
+  if (length(parts) == 0L) return(c(NA_real_, NA_real_))
+  sd <- interval_bounds(intervals$sd)
+  hulls <- lapply(parts, function(p) {
+    paired_r_hull(p[[1L]], p[[2L]], c(sd$lower[1L], sd$upper[1L]), c(sd$lower[2L], sd$upper[2L]))
+  })
+  if (any(vapply(hulls, is.null, logical(1)))) return(NULL)
+  c(min(vapply(hulls, `[[`, numeric(1), "lower")), max(vapply(hulls, `[[`, numeric(1), "upper")))
+}
+
+# The range of r that fits a reported t of a paired test: t = (D - mu) sqrt(n) / SD_diff, so
+# SD_diff^2 = (D - mu)^2 n / t^2, in one component per sign of t.
+paired_r_from_t <- function(mu) {
+  function(intervals, target, variant) {
+    m <- interval_bounds(intervals$m)
+    n <- interval_bounds(intervals$n)
+    d_lower <- m$lower[1L] - m$upper[2L] - mu
+    d_upper <- m$upper[1L] - m$lower[2L] - mu
+    if (!(n$lower > 0)) return(NULL)
+    if (d_lower <= 0 && d_upper >= 0 && target$lower <= 0 && target$upper >= 0) {
+      return(c(-Inf, Inf)) # D = 0 gives t = 0 for every SD_diff
+    }
+    parts <- list()
+    if (d_upper > 0 && target$upper > 0) {
+      s_upper <- if (target$lower <= 0) Inf else d_upper^2 * n$upper / target$lower^2
+      parts[[length(parts) + 1L]] <- list(max(d_lower, 0)^2 * n$lower / target$upper^2, s_upper)
+    }
+    if (d_lower < 0 && target$lower < 0) {
+      s_upper <- if (target$upper >= 0) Inf else d_lower^2 * n$upper / target$upper^2
+      parts[[length(parts) + 1L]] <- list(max(-d_upper, 0)^2 * n$lower / target$lower^2, s_upper)
+    }
+    paired_r_from_parts(parts, intervals)
+  }
+}
+
+# The range of r that fits a reported bound of the CI of a paired mean difference:
+# bound = D -/+ q(n - 1) SD_diff / sqrt(n), so SD_diff^2 = w^2 n / q^2 with w = D - bound
+# (lower bound, position 1) or bound - D (upper bound), which must be positive; n / q^2 rises
+# with n.
+paired_r_from_ci <- function(position) {
+  function(intervals, target, variant) {
+    m <- interval_bounds(intervals$m)
+    n <- interval_bounds(intervals$n)
+    if (!(n$lower > 1)) return(NULL)
+    d_lower <- m$lower[1L] - m$upper[2L]
+    d_upper <- m$upper[1L] - m$lower[2L]
+    w_lower <- if (position == 1L) d_lower - target$upper else target$lower - d_upper
+    w_upper <- if (position == 1L) d_upper - target$lower else target$upper - d_lower
+    if (!(w_upper > 0)) return(c(NA_real_, NA_real_))
+    level <- as.numeric(variant)
+    per_n <- function(size) size / stats::qt(1 - (1 - level) / 2, size - 1)^2
+    paired_r_from_parts(list(list(max(w_lower, 0)^2 * per_n(n$lower),
+                                  w_upper^2 * per_n(n$upper))), intervals)
+  }
+}
+
+# The range of r that fits a reported bound of a Fisher-z CI of a correlation, bound =
+# tanh(atanh(r) + sign z / sqrt(n - 3)), so r = tanh(atanh(bound) - sign z / sqrt(n - 3)). It
+# rises with the bound; the shift is largest at the smallest n.
+correlation_r_from_ci <- function(sign) {
+  function(intervals, target, variant) {
+    n <- interval_bounds(intervals$n)
+    if (!(n$lower > 3)) return(NULL)
+    z <- stats::qnorm(1 - (1 - as.numeric(variant)) / 2)
+    z_of <- function(x) atanh(max(-1, min(1, x)))
+    shift <- function(size) z / sqrt(size - 3)
+    c(tanh(z_of(target$lower) - sign * shift(if (sign < 0) n$upper else n$lower)),
+      tanh(z_of(target$upper) - sign * shift(if (sign < 0) n$lower else n$upper)))
+  }
+}
+
+# The range of r that fits a reported t of a correlation: t = r sqrt(m) / sqrt(1 - r^2) with
+# m = n - 2, so r = t / sqrt(t^2 + m), increasing in t; its direction in m depends on the sign
+# of t, so the corners of (t, m) give the extremes.
+correlation_r_from_t <- function() {
+  function(intervals, target, variant) {
+    n <- interval_bounds(intervals$n)
+    if (!(n$lower > 2)) return(NULL)
+    values <- c(outer(c(target$lower, target$upper), c(n$lower, n$upper) - 2,
+                      function(t, m) t / sqrt(t^2 + m)))
+    c(min(values), max(values))
+  }
+}
 
 # Relations shared by the t-based handlers ------------------------------------
 
