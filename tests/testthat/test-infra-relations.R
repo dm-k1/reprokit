@@ -159,32 +159,121 @@ test_that("two-sided p reaches 1 when the interval of t straddles 0", {
                relation_range(corners_only, shifted, "two.sided"))
 })
 
-test_that("solve_for recovers a known r", {
-  rel <- get_handler("t_paired")$relations[[2L]]
-  expect_equal(rel$name, "t_from_descriptives")
+ci_relation <- function(name, handler = "t_independent") {
+  Filter(function(r) r$name == name, get_handler(handler)$relations)[[1L]]
+}
+two_sd_box <- function(n, lower, upper) {
+  list(n = list(lower = n, upper = n), m = list(lower = c(5, 4.2), upper = c(5, 4.2)),
+       sd = list(lower = lower, upper = upper))
+}
+
+test_that("the Student CI range is the corners of the SD box, nothing searched", {
+  rel <- ci_relation("ci_lower_from_descriptives")
+  box <- two_sd_box(c(8, 12), c(1.5, 2.5), c(2.5, 4.5))
+  variant <- c(test = "student", level = "0.95")
+  corners_only <- rel
+  corners_only$range <- NULL
+  corners_only$stationary <- NULL
+  expect_equal(relation_range(rel, box, variant), relation_range(corners_only, box, variant))
+})
+
+test_that("a Welch box that holds the half-width minimum gets a lower end below it", {
+  # Small groups: the t quantile falls as the SDs (and so the df) rise while the standard error
+  # rises too, so the half-width is smallest inside the box; the corners miss that.
+  rel <- ci_relation("ci_upper_from_descriptives")
+  box <- two_sd_box(c(2, 5), c(1, 1), c(4, 4))
+  variant <- c(test = "welch", level = "0.95")
+  corners_only <- rel
+  corners_only$range <- NULL
+  corners_only$stationary <- NULL
+  corner <- relation_range(corners_only, box, variant)
+  grid <- seq(1, 4, length.out = 61)
+  fine <- min(outer(grid, grid, Vectorize(function(a, b) {
+    rel$fn(list(n = c(2, 5), m = c(5, 4.2), sd = c(a, b)), variant)
+  })))
+  closed <- relation_range(rel, box, variant)
+  expect_lt(fine, corner[["lower"]] - 0.1)
+  expect_lte(closed[["lower"]], fine)
+  # The largest half-width is at a corner, so the other end is exact.
+  expect_equal(closed[["upper"]], corner[["upper"]])
+})
+
+test_that("implied r from the paired t and CI holds every r that fits the report", {
   n <- 30
-  m <- c(5.1, 4.3)
-  sd <- c(1.8, 2)
-  true_r <- 0.6
-  se <- sqrt(sd[1]^2 + sd[2]^2 - 2 * true_r * sd[1] * sd[2]) / sqrt(n)
-  t_reported <- formatC((m[1] - m[2]) / se, format = "f", digits = 2)
-  intervals <- list(n = list(lower = n, upper = n),
-                    m = interval_bounds(reported_value(c("5.10", "4.30"))),
-                    sd = interval_bounds(reported_value(c("1.80", "2.00"))))
-  found <- solve_for(rel, intervals, "r", reported_value(t_reported), c(-1, 1))
-  expect_true(found$feasible)
-  expect_gte(true_r, found$lower - found$resolution)
-  expect_lte(true_r, found$upper + found$resolution)
+  se <- sqrt(1.8^2 + 2^2 - 2 * 0.6 * 1.8 * 2) / sqrt(n)
+  q <- stats::qt(0.975, n - 1)
+  d <- 0.8
+  fmt2 <- function(x) formatC(x, format = "f", digits = 2)
+  report <- list(n = list(lower = n, upper = n),
+                 m = interval_bounds(reported_value(c("5.10", "4.30"))),
+                 sd = interval_bounds(reported_value(c("1.80", "2.00"))),
+                 t = interval_bounds(reported_value(fmt2(d / se))),
+                 ci_lower = interval_bounds(reported_value(fmt2(d - q * se))))
+  r_grid <- seq(-0.999, 0.999, length.out = 401)
+  for (name in c("t_from_descriptives", "ci_lower_from_descriptives")) {
+    rel <- ci_relation(name, "t_paired")
+    variant <- if (is.null(rel$variants)) NULL else "0.95"
+    found <- solve_for(rel, report[setdiff(names(report), c("t", "ci_lower"))], "r",
+                       report[[rel$output]], c(-1, 1), variant)
+    expect_true(found$feasible)
+    expect_gte(0.6, found$lower)
+    expect_lte(0.6, found$upper)
+    target <- report[[rel$output]]
+    fits <- vapply(r_grid, function(r) {
+      at <- c(report[c("n", "m", "sd")], list(r = list(lower = r, upper = r)))
+      out <- relation_range(rel, at, variant)
+      intervals_overlap(out[["lower"]], out[["upper"]], target$lower, target$upper)
+    }, logical(1))
+    expect_true(any(fits))
+    expect_gte(min(r_grid[fits]), found$lower)
+    expect_lte(max(r_grid[fits]), found$upper)
+  }
+})
+
+test_that("implied r from the correlation CI and t inverts tanh and the t formula", {
+  n <- 40
+  r <- 0.45
+  fmt2 <- function(x) formatC(x, format = "f", digits = 2)
+  z <- stats::qnorm(0.975) / sqrt(n - 3)
+  lower <- tanh(atanh(r) - z)
+  upper <- tanh(atanh(r) + z)
+  n_box <- list(n = list(lower = n, upper = n))
+  rel_lower <- ci_relation("ci_lower_from_r", "cor_pearson")
+  found <- solve_for(rel_lower, n_box, "r", reported_value(fmt2(lower)),
+                     c(-1, 1), "0.95")
+  expect_lt(abs(found$lower - r), 0.01)
+  expect_lt(abs(found$upper - r), 0.01)
+  rel_upper <- ci_relation("ci_upper_from_r", "cor_pearson")
+  found <- solve_for(rel_upper, n_box, "r", reported_value(fmt2(upper)),
+                     c(-1, 1), "0.95")
+  expect_lt(abs(found$lower - r), 0.01)
+  rel_t <- ci_relation("t_from_r", "cor_pearson")
+  t <- r * sqrt(n - 2) / sqrt(1 - r^2)
+  found <- solve_for(rel_t, n_box, "r", list(lower = t, upper = t), c(-1, 1))
+  expect_equal(c(found$lower, found$upper), c(r, r), tolerance = 1e-6)
 })
 
 test_that("solve_for reports infeasible when no value reaches the reported output", {
-  rel <- get_handler("t_paired")$relations[[2L]]
+  rel <- ci_relation("t_from_descriptives", "t_paired")
   intervals <- list(n = list(lower = 30, upper = 30),
                     m = interval_bounds(reported_value(c("5.10", "5.09"))),
                     sd = interval_bounds(reported_value(c("1.80", "2.00"))))
   found <- solve_for(rel, intervals, "r", reported_value("50.00"), c(-1, 1))
   expect_false(found$feasible)
   expect_true(is.na(found$lower))
+})
+
+test_that("a case the inversion cannot prove gives no implied r, never an error", {
+  # An SD interval that reaches 0: the SD of the differences no longer depends on r.
+  rel <- ci_relation("t_from_descriptives", "t_paired")
+  intervals <- list(n = list(lower = 30, upper = 30),
+                    m = interval_bounds(reported_value(c("5.10", "4.30"))),
+                    sd = list(lower = c(0, 1.5), upper = c(0.5, 2.5)))
+  expect_null(solve_for(rel, intervals, "r", reported_value("2.10"), c(-1, 1)))
+  # A relation with no inversion for the missing input.
+  plain <- relation("plain", c("n", "r"), "t", function(vals, variant) vals$n * vals$r)
+  expect_null(solve_for(plain, list(n = list(lower = 1, upper = 1)), "r",
+                        list(lower = 0, upper = 1), c(-1, 1)))
 })
 
 test_that("register_handler validates the new fields", {
