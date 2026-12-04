@@ -112,8 +112,8 @@ for example <code>check_reported("welch", ...)</code>.</p>
 </h2>
 <p><strong>Sufficient set.</strong> The smallest set of numbers from
 which the whole result of a test can be recomputed exactly. For an
-independent-samples t-test: n, mean and SD of each group. For a Pearson
-correlation: n and r.</p>
+independent-samples t-test: n, mean and SD of each group. A Pearson
+correlation has none: r cannot be computed from summaries.</p>
 <p><strong>APA set.</strong> The numbers APA style conventionally asks
 authors to report for a test (for the independent t-test: n, M and SD
 per condition, t, df, p, d and a confidence interval).</p>
@@ -158,9 +158,9 @@ moderation regression, and any regression with a factor predictor),
 counted unweighted;</li>
 <li>a total below twice the threshold (10), for every test.</li>
 </ul>
-<p>For tests with no groups (one-sample and paired t, Pearson, simple
-mediation) the check is the total only, and the appendix says so. A flag
-makes <code><a href="../reference/sufficient_stats.html">sufficient_stats()</a></code> return
+<p>For tests with no groups (one-sample and paired t, simple mediation)
+the check is the total only, and the appendix says so. A flag makes
+<code><a href="../reference/sufficient_stats.html">sufficient_stats()</a></code> return
 <code>summaries_insufficient</code>.</p>
 <p>The check is risk reduction, never a guarantee. Counts above the
 threshold can still identify someone (a rare combination known to a
@@ -204,13 +204,23 @@ apart, in the <code>descriptives</code> and <code>results</code>
 columns, and a number can hold in one and fail in the other. A reported
 result is never an input to the check from the descriptives.</p>
 <p><strong>Status of a number.</strong> <code>verified</code>,
-<code>coherent</code>, <code>inconsistent</code>,
+<code>coherent with the descriptives</code>,
+<code>coherent with the results</code>, <code>inconsistent</code>,
 <code>unconfirmed</code>, <code>not reproducible</code> or
 <code>not checkable</code>. It combines the two checks:
 <code>inconsistent</code> if either fails, <code>verified</code> if the
-check from the descriptives holds for a number it recomputes,
-<code>coherent</code> if a check holds without that. See
-<code><a href="../articles/reprokit.html">vignette("reprokit")</a></code> for what each means.</p>
+check from the descriptives holds for a number it recomputes from n,
+means, SDs or counts, <code>coherent with the results</code> if a check
+holds only against other reported results. A number that holds against
+the descriptives, but whose recomputation goes through a correlation
+(the paired t and everything built on it, regression and mediation
+coefficients), is <code>coherent with the descriptives</code>: verifying
+it needs the raw data. A correlation itself can only be coherent with
+the results. Each check states the highest level its test reaches from
+summaries: verified for the independent and one-sample t, ANOVA and
+chi-squared, coherent with the descriptives for the paired t, regression
+and mediation, coherent with the results for the Pearson correlation.
+See <code><a href="../articles/reprokit.html">vignette("reprokit")</a></code> for what each means.</p>
 <p><strong>Implied range.</strong> If a number needed by a relation is
 not reported, but the others constrain it, the range it must have been
 in. It is a derived value, not a claim that it was the true value.</p>

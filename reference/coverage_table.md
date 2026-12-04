@@ -28,7 +28,9 @@ order:
   needed (the tier is computed from the additions each handler declares,
   not set per test). For the goodness-of-fit test the null proportions
   are an addition only when they are not equal, so the tier depends on
-  the data; the table shows the stricter case, `apa_plus_suffices`;
+  the data; the table shows the stricter case, `apa_plus_suffices`.
+  `summaries_insufficient` for the Pearson correlation, whose result is
+  itself a summary that no simpler one gives back;
 
 - `apa`: what APA style asks a paper to report;
 
@@ -70,19 +72,19 @@ coverage_table()
 #> 10 Relationships                                Simple mediation
 #> 11        Counts                Chi-squared test of independence
 #> 12        Counts                     Chi-squared goodness of fit
-#>              verdict
-#> 1       apa_suffices
-#> 2  apa_plus_suffices
-#> 3       apa_suffices
-#> 4       apa_suffices
-#> 5       apa_suffices
-#> 6       apa_suffices
-#> 7       apa_suffices
-#> 8  apa_plus_suffices
-#> 9  apa_plus_suffices
-#> 10 apa_plus_suffices
-#> 11      apa_suffices
-#> 12 apa_plus_suffices
+#>                   verdict
+#> 1            apa_suffices
+#> 2       apa_plus_suffices
+#> 3            apa_suffices
+#> 4            apa_suffices
+#> 5            apa_suffices
+#> 6  summaries_insufficient
+#> 7            apa_suffices
+#> 8       apa_plus_suffices
+#> 9       apa_plus_suffices
+#> 10      apa_plus_suffices
+#> 11           apa_suffices
+#> 12      apa_plus_suffices
 #>                                                                 apa
 #> 1                           n, M, SD per condition, t, df, p, d, CI
 #> 2                           n, M, SD per condition, t, df, p, d, CI
@@ -180,7 +182,7 @@ coverage_table()
 #> 3                             —
 #> 4                  eta2, omega2
 #> 5  partial eta2, partial omega2
-#> 6                            r²
+#> 6                             —
 #> 7             standardized beta
 #> 8             standardized beta
 #> 9             standardized beta

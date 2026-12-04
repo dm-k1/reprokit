@@ -86,10 +86,10 @@ appendix(
   statistics conventionally reported for the test, beyond what APA style
   asks for, that the stored summaries determine: `"eta2"` and `"omega2"`
   for an independent t test or a one-way ANOVA, `"partial_eta2"` and
-  `"partial_omega2"` for a factorial ANOVA, `"r2"` for a Pearson
-  correlation, the R-squared and F of each mediation model, or `"beta"`
-  for the standardized coefficients of a regression. Paired and
-  one-sample t tests offer none. This can be narrower than what
+  `"partial_omega2"` for a factorial ANOVA, the R-squared and F of each
+  mediation model, or `"beta"` for the standardized coefficients of a
+  regression. Paired and one-sample t tests offer none. This can be
+  narrower than what
   [`check_reported()`](https://dm-k1.github.io/reprokit/reference/check_reported.md)
   accepts: a paper may print, say, an eta squared for a paired t test
   and it can still be checked, but it is not offered here.
@@ -103,11 +103,12 @@ appendix(
 A character vector of markdown lines, class `reprokit_appendix`. The
 attribute `check` is a data frame with one row per printed number:
 `quantity`, `printed` (the string as printed), `status` (`"verified"`,
-`"coherent"` or `"not checkable"`), `detail` (the relations that checked
-it) and `reason` (why a number is not checkable). Refuses with an error
-of class `reprokit_impossible` when summaries do not suffice. Refuses
-with an error of class `reprokit_error_roundtrip` when the numbers it
-would print, passed to
+`"coherent with the descriptives"`, `"coherent with the results"` or
+`"not checkable"`), `detail` (the relations that checked it) and
+`reason` (why a number is not checkable). Refuses with an error of class
+`reprokit_impossible` when summaries do not suffice. Refuses with an
+error of class `reprokit_error_roundtrip` when the numbers it would
+print, passed to
 [`check_reported()`](https://dm-k1.github.io/reprokit/reference/check_reported.md)
 exactly as printed, are inconsistent or not reproducible: something does
 not add up, which is first a matter of the input (numbers that do not
@@ -168,7 +169,7 @@ appendix(chisq.test(table(mtcars$am, mtcars$vs)),
 #> 
 #> ### Check at the printed precision
 #> 
-#> These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 1 coherent, 0 not checkable). The call below runs the same check on the printed values.
+#> These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 0 coherent with the descriptives, 1 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
 #> 
 #> ```r
 #> check_reported(
@@ -241,6 +242,8 @@ appendix(lm(mpg ~ wt + hp, data = mtcars), extra = "beta",
 #> | --- | --- | --- |
 #> | the correlations | shown in block A | APA does not require this; coefficients depend on how the predictors overlap |
 #> 
+#> Correlations are what APA does not ask for. Summary statistics cannot replace them: they depend on which values belong together, which only the raw data hold.
+#> 
 #> ### C. Analysis choices
 #> 
 #> | Choice | Answer |
@@ -264,7 +267,7 @@ appendix(lm(mpg ~ wt + hp, data = mtcars), extra = "beta",
 #> 
 #> ### Check at the printed precision
 #> 
-#> These numbers passed reprokit's `check_reported()` at the precision printed above (19 verified, 11 coherent, 0 not checkable). The call below runs the same check on the printed values.
+#> These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 18 coherent with the descriptives, 11 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
 #> 
 #> ```r
 #> check_reported(
@@ -330,6 +333,8 @@ appendix(Pair(drug1, drug2) ~ 1, data = sleep_wide, test = "paired",
 #> | --- | --- | --- |
 #> | r between drug1 and drug2 | .7952 | APA does not require this; the SD of the differences depends on the correlation between conditions; per-condition M and SD do not determine it |
 #> 
+#> Correlations are what APA does not ask for. Summary statistics cannot replace them: they depend on which values belong together, which only the raw data hold.
+#> 
 #> ### C. Analysis choices
 #> 
 #> | Choice | Answer |
@@ -345,7 +350,7 @@ appendix(Pair(drug1, drug2) ~ 1, data = sleep_wide, test = "paired",
 #> 
 #> ### Check at the printed precision
 #> 
-#> These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 4 coherent, 0 not checkable). The call below runs the same check on the printed values.
+#> These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 5 coherent with the descriptives, 4 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
 #> 
 #> ```r
 #> check_reported(

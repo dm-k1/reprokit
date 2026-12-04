@@ -65,7 +65,8 @@ APA numbers determine every summary the analysis needs, <code>apa_plus_suffices<
 number beyond them is needed (the tier is computed from the additions each handler
 declares, not set per test). For the goodness-of-fit test the null proportions are an
 addition only when they are not equal, so the tier depends on the data; the table shows
-the stricter case, <code>apa_plus_suffices</code>;</p></li>
+the stricter case, <code>apa_plus_suffices</code>. <code>summaries_insufficient</code> for the Pearson correlation,
+whose result is itself a summary that no simpler one gives back;</p></li>
 <li><p><code>apa</code>: what APA style asks a paper to report;</p></li>
 <li><p><code>sufficient</code>: the quantities that determine every reported result;</p></li>
 <li><p><code>missing</code>: sufficient but not in APA, and not covered by an identity, each with
@@ -96,19 +97,19 @@ summaries determine.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10 Relationships                                Simple mediation</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11        Counts                Chi-squared test of independence</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12        Counts                     Chi-squared goodness of fit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              verdict</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       apa_suffices</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  apa_plus_suffices</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       apa_suffices</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4       apa_suffices</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5       apa_suffices</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6       apa_suffices</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7       apa_suffices</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  apa_plus_suffices</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  apa_plus_suffices</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 apa_plus_suffices</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11      apa_suffices</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12 apa_plus_suffices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   verdict</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1            apa_suffices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       apa_plus_suffices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3            apa_suffices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4            apa_suffices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5            apa_suffices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  summaries_insufficient</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7            apa_suffices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8       apa_plus_suffices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9       apa_plus_suffices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10      apa_plus_suffices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11           apa_suffices</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12      apa_plus_suffices</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                                 apa</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1                           n, M, SD per condition, t, df, p, d, CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                           n, M, SD per condition, t, df, p, d, CI</span>
@@ -206,7 +207,7 @@ summaries determine.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3                             —</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4                  eta2, omega2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5  partial eta2, partial omega2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                            r²</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                             —</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7             standardized beta</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8             standardized beta</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9             standardized beta</span>

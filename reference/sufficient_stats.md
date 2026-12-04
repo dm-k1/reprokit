@@ -98,9 +98,11 @@ numbers imply a range for it, that range ("r is implied between .60 and
 .64 by the APA numbers; reporting it makes the result exact"). An
 addition that follows from the APA numbers by an exact identity at
 printed precision (the correlation in a simple regression, which is the
-standardized coefficient) does not lower the verdict. Every verdict ends
-with the reminder that sharing the raw data remains the standard (APA
-Publication Manual section 1.14, Ethics Code 8.14).
+standardized coefficient) does not lower the verdict.
+`summaries_insufficient` also covers the Pearson correlation: r cannot
+be computed from summary statistics, so only the raw data reproduce it.
+Every verdict ends with the reminder that sharing the raw data remains
+the standard (APA Publication Manual section 1.14, Ethics Code 8.14).
 
 **Typed numbers.** Without a model or data, the verdict can be had from
 the numbers a paper reports: give the test as the first argument or as

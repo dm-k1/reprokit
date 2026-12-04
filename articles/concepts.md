@@ -50,8 +50,8 @@ with the test named first, for example `check_reported("welch", ...)`.
 
 **Sufficient set.** The smallest set of numbers from which the whole
 result of a test can be recomputed exactly. For an independent-samples
-t-test: n, mean and SD of each group. For a Pearson correlation: n and
-r.
+t-test: n, mean and SD of each group. A Pearson correlation has none: r
+cannot be computed from summaries.
 
 **APA set.** The numbers APA style conventionally asks authors to report
 for a test (for the independent t-test: n, M and SD per condition, t,
@@ -107,9 +107,8 @@ small group of people. With the default `threshold` of 5 it flags:
   counted unweighted;
 - a total below twice the threshold (10), for every test.
 
-For tests with no groups (one-sample and paired t, Pearson, simple
-mediation) the check is the total only, and the appendix says so. A flag
-makes
+For tests with no groups (one-sample and paired t, simple mediation) the
+check is the total only, and the appendix says so. A flag makes
 [`sufficient_stats()`](https://dm-k1.github.io/reprokit/reference/sufficient_stats.md)
 return `summaries_insufficient`.
 
@@ -157,11 +156,21 @@ df, p or similar as input). The two are reported apart, in the
 fail in the other. A reported result is never an input to the check from
 the descriptives.
 
-**Status of a number.** `verified`, `coherent`, `inconsistent`,
-`unconfirmed`, `not reproducible` or `not checkable`. It combines the
-two checks: `inconsistent` if either fails, `verified` if the check from
-the descriptives holds for a number it recomputes, `coherent` if a check
-holds without that. See
+**Status of a number.** `verified`, `coherent with the descriptives`,
+`coherent with the results`, `inconsistent`, `unconfirmed`,
+`not reproducible` or `not checkable`. It combines the two checks:
+`inconsistent` if either fails, `verified` if the check from the
+descriptives holds for a number it recomputes from n, means, SDs or
+counts, `coherent with the results` if a check holds only against other
+reported results. A number that holds against the descriptives, but
+whose recomputation goes through a correlation (the paired t and
+everything built on it, regression and mediation coefficients), is
+`coherent with the descriptives`: verifying it needs the raw data. A
+correlation itself can only be coherent with the results. Each check
+states the highest level its test reaches from summaries: verified for
+the independent and one-sample t, ANOVA and chi-squared, coherent with
+the descriptives for the paired t, regression and mediation, coherent
+with the results for the Pearson correlation. See
 [`vignette("reprokit")`](https://dm-k1.github.io/reprokit/articles/reprokit.md)
 for what each means.
 

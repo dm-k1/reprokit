@@ -37,6 +37,30 @@ may change.
   with a range). It holds no summaries, so
   [`appendix()`](https://dm-k1.github.io/reprokit/reference/appendix.md)
   refuses it.
+- A correlation cannot be reproduced from summary statistics. The
+  Pearson correlation now has the verdict `summaries_insufficient`: r is
+  the result, and no simpler summary gives it back.
+  [`sufficient_stats()`](https://dm-k1.github.io/reprokit/reference/sufficient_stats.md)
+  gives the verdict and advice,
+  [`appendix()`](https://dm-k1.github.io/reprokit/reference/appendix.md)
+  refuses with the reason, and `check_reported("pearson", ...)` still
+  checks r, t, p and the interval against each other
+  (`coherent with the results` at most). `coherent` is split in two:
+  `coherent with the descriptives` (it holds against the descriptives,
+  but the recomputation goes through a correlation, so verifying it
+  needs the raw data) and `coherent with the results` (it holds only
+  against other reported results). A number that rests on a correlation
+  (the paired t and everything built on it, regression and mediation
+  coefficients) is now at most `coherent with the descriptives`, never
+  `verified`. Numbers recomputed from n, means, SDs or counts stay
+  `verified`. A level comes from the relations that output a number: a
+  number that only agrees as an input (n, M, SD, r) is
+  `coherent with the results`, and r is never above that. Each check
+  states the highest level its test reaches from summaries (`$ceiling`,
+  shown in the print), and the upgrade hint never offers a correlation
+  as the route to `verified`. The appendices of the paired t, the
+  regression family and mediation say that correlations are what APA
+  does not ask for and summaries cannot replace.
 - [`check_reported()`](https://dm-k1.github.io/reprokit/reference/check_reported.md)
   ends with one line, “Also report … to make this fully checkable.”
 - Appendix labels use the symbols APA style uses: eta squared, omega

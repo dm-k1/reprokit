@@ -93,7 +93,7 @@ results file.</p>
 <col width="2%">
 <col width="7%">
 <col width="6%">
-<col width="15%">
+<col width="14%">
 <col width="5%">
 <col width="4%">
 <col width="9%">
@@ -200,7 +200,7 @@ squared)</td>
 <tr class="even">
 <td align="left">Relationships</td>
 <td align="left">Pearson correlation test</td>
-<td align="left">apa_suffices</td>
+<td align="left">summaries_insufficient</td>
 <td align="left">n, M, SD per variable, r, df, p, CI</td>
 <td align="left">n, r</td>
 <td align="left">—</td>
@@ -209,7 +209,7 @@ squared)</td>
 <td align="left">M, SD per variable (r does not depend on them)</td>
 <td align="left">tails (two-sided, one-sided (less), one-sided
 (greater)); confidence level (90%, 95%, 99%)</td>
-<td align="left">r²</td>
+<td align="left">—</td>
 </tr>
 <tr class="odd">
 <td align="left">Relationships</td>
@@ -595,7 +595,7 @@ or hand-computed cases give the expected status and range.</p>
 <pre><code>script: inst/validation/check-known-answers.R
 seed: none (fixed cases)
 package: reprokit 0.1.0
-date: 2026-12-03
+date: 2026-12-04
 R: R version 4.6.2 (2026-10-29)
 
 == Table 7.8, row 2: recomputed ranges beside the reported values ==
@@ -612,18 +612,19 @@ p range is from t's interval 2.8765 to 2.8775
 == The engine: check_reported("student", ...) and check_reported("welch", ...) ==
 The analysis is consistent with the reported statistics.
 Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
+Highest level from summaries: verified
 Variants that fit: two-sided
 Tests that fit: Student's t
 Effect-size conventions that fit: none
 
- quantity reported           status from descriptives  against results
-        n   24, 18         coherent             holds                -
-        m 759, 694         coherent             holds                -
-       sd   87, 42         coherent             holds                -
-        t    2.877         verified             holds            holds
-       df       40         verified             holds            holds
-        p     .006         verified             holds            holds
-        d    0.840 not reproducible  not reproducible not reproducible
+ quantity reported                    status from descriptives  against results
+        n   24, 18 coherent with the results             holds                -
+        m 759, 694 coherent with the results             holds                -
+       sd   87, 42 coherent with the results             holds                -
+        t    2.877                  verified             holds            holds
+       df       40                  verified             holds            holds
+        p     .006                  verified             holds            holds
+        d    0.840          not reproducible  not reproducible not reproducible
 
  quantity
         n
@@ -651,6 +652,7 @@ Effect-size conventions that fit: none
  no variant tried reproduces it (d_from_t)                  -                -
 The analysis is inconsistent with the reported statistics.
 Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
+Highest level from summaries: verified
 Variants that fit: two-sided
 Tests that fit: none
 Effect-size conventions that fit: none
@@ -729,9 +731,9 @@ d is not reproducible.
   0.90             TRUE                   TRUE        TRUE              TRUE
   0.95             TRUE                   TRUE        TRUE              TRUE
   0.99             TRUE                   TRUE        TRUE              TRUE
-paired d_z = -1.28 -&gt; status verified ; wrong sign -&gt; not reproducible 
+paired d_z = -1.28 -&gt; status coherent with the descriptives ; wrong sign -&gt; not reproducible 
 
-PASS: sleep CIs fit their levels (4/4 groups of claims), paired d verified and sign-flipped d not reproducible (4/4)
+PASS: sleep CIs fit their levels (4/4 groups of claims), paired d coherent with the descriptives (it rests on r) and sign-flipped d not reproducible (4/4)
 
 == Case 3: PlantGrowth one-way ANOVA ==
  quantity   true range_lower range_upper
@@ -769,8 +771,8 @@ PASS: correct chi-squared reports consistent, test variant identified, wrong df 
  ToothGrowth   II                      TRUE
  ToothGrowth    I                      TRUE
  design type F_matches_base_R p_matches_base_R matches_car
- mtcars  III             TRUE             TRUE        TRUE
- mtcars   II             TRUE             TRUE        TRUE
+ mtcars  III             TRUE             TRUE          NA
+ mtcars   II             TRUE             TRUE          NA
  mtcars    I             TRUE             TRUE          NA
 (matches_car is NA for type I, which car::Anova() does not offer, and when car is not installed.)
       design effect type consistent none_inconsistent type_identified
@@ -815,9 +817,9 @@ PASS: factorial known answers (10/10)
 
 == Case 6: regression family against summary(lm) on mtcars ==
         row coef_diff model_diff p_model_diff report_consistent
-     simple  4.99e-16   3.11e-16     4.91e-25              TRUE
-   multiple  2.35e-15   8.71e-16     3.07e-25              TRUE
- moderation  1.52e-14   1.82e-14     6.75e-26              TRUE
+     simple  3.58e-16   7.78e-16     1.42e-24              TRUE
+   multiple  3.67e-15   7.26e-16     2.07e-25              TRUE
+ moderation  2.61e-14   5.29e-14     1.93e-25              TRUE
  no_inconsistent_row
                 TRUE
                 TRUE
@@ -825,63 +827,63 @@ PASS: factorial known answers (10/10)
 
 -- mediation paths against three lm() fits --
     path  estimate scaled_diff
-       a 46.160000    1.08e-15
-       c -5.344500    4.99e-16
-       b -0.031773    1.51e-15
- c_prime -3.877800    1.59e-15
+       a 46.160000    7.70e-16
+       c -5.344500    3.32e-16
+       b -0.031773    2.27e-15
+ c_prime -3.877800    1.01e-15
 
 -- mediation report with a*b and a bootstrap CI --
-          quantity reported        status                 checked_against
-               b:a    46.16      coherent t_from_b_se:a; indirect_from_ab
-               b:b    -0.03      coherent t_from_b_se:b; indirect_from_ab
-               b:c    -5.34      coherent                   t_from_b_se:c
-         b:c_prime    -3.88      coherent             t_from_b_se:c_prime
-              se:a     9.63      coherent                   t_from_b_se:a
-              se:b     0.01      coherent                   t_from_b_se:b
-              se:c     0.56      coherent                   t_from_b_se:c
-        se:c_prime     0.63      coherent             t_from_b_se:c_prime
-               t:a     4.80      coherent                   t_from_b_se:a
-               t:b    -3.52      coherent                   t_from_b_se:b
-               t:c    -9.56      coherent                   t_from_b_se:c
-         t:c_prime    -6.13      coherent             t_from_b_se:c_prime
-                 n       32 not checkable                            &lt;NA&gt;
-          indirect    -1.47      coherent                indirect_from_ab
- indirect_ci_lower    -5.00 not checkable                            &lt;NA&gt;
- indirect_ci_upper    -1.00 not checkable                            &lt;NA&gt;
- descriptives descriptives_against descriptives_range results
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;    &lt;NA&gt;
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;   holds
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;    &lt;NA&gt;
-         &lt;NA&gt;                 &lt;NA&gt;               &lt;NA&gt;    &lt;NA&gt;
-                 results_against    results_range
- t_from_b_se:a; indirect_from_ab             &lt;NA&gt;
- t_from_b_se:b; indirect_from_ab             &lt;NA&gt;
-                   t_from_b_se:c             &lt;NA&gt;
-             t_from_b_se:c_prime             &lt;NA&gt;
-                   t_from_b_se:a             &lt;NA&gt;
-                   t_from_b_se:b             &lt;NA&gt;
-                   t_from_b_se:c             &lt;NA&gt;
-             t_from_b_se:c_prime             &lt;NA&gt;
-                   t_from_b_se:a   4.790 to 4.797
-                   t_from_b_se:b -7.000 to -1.666
-                   t_from_b_se:c -9.631 to -9.442
-             t_from_b_se:c_prime -6.216 to -6.102
-                            &lt;NA&gt;             &lt;NA&gt;
-                indirect_from_ab -1.616 to -1.153
-                            &lt;NA&gt;             &lt;NA&gt;
-                            &lt;NA&gt;             &lt;NA&gt;
+          quantity reported                    status
+               b:a    46.16 coherent with the results
+               b:b    -0.03 coherent with the results
+               b:c    -5.34 coherent with the results
+         b:c_prime    -3.88 coherent with the results
+              se:a     9.63 coherent with the results
+              se:b     0.01 coherent with the results
+              se:c     0.56 coherent with the results
+        se:c_prime     0.63 coherent with the results
+               t:a     4.80 coherent with the results
+               t:b    -3.52 coherent with the results
+               t:c    -9.56 coherent with the results
+         t:c_prime    -6.13 coherent with the results
+                 n       32             not checkable
+          indirect    -1.47 coherent with the results
+ indirect_ci_lower    -5.00             not checkable
+ indirect_ci_upper    -1.00             not checkable
+                 checked_against descriptives descriptives_against
+ t_from_b_se:a; indirect_from_ab         &lt;NA&gt;                 &lt;NA&gt;
+ t_from_b_se:b; indirect_from_ab         &lt;NA&gt;                 &lt;NA&gt;
+                   t_from_b_se:c         &lt;NA&gt;                 &lt;NA&gt;
+             t_from_b_se:c_prime         &lt;NA&gt;                 &lt;NA&gt;
+                   t_from_b_se:a         &lt;NA&gt;                 &lt;NA&gt;
+                   t_from_b_se:b         &lt;NA&gt;                 &lt;NA&gt;
+                   t_from_b_se:c         &lt;NA&gt;                 &lt;NA&gt;
+             t_from_b_se:c_prime         &lt;NA&gt;                 &lt;NA&gt;
+                   t_from_b_se:a         &lt;NA&gt;                 &lt;NA&gt;
+                   t_from_b_se:b         &lt;NA&gt;                 &lt;NA&gt;
+                   t_from_b_se:c         &lt;NA&gt;                 &lt;NA&gt;
+             t_from_b_se:c_prime         &lt;NA&gt;                 &lt;NA&gt;
+                            &lt;NA&gt;         &lt;NA&gt;                 &lt;NA&gt;
+                indirect_from_ab         &lt;NA&gt;                 &lt;NA&gt;
+                            &lt;NA&gt;         &lt;NA&gt;                 &lt;NA&gt;
+                            &lt;NA&gt;         &lt;NA&gt;                 &lt;NA&gt;
+ descriptives_range results                 results_against    results_range
+               &lt;NA&gt;   holds t_from_b_se:a; indirect_from_ab             &lt;NA&gt;
+               &lt;NA&gt;   holds t_from_b_se:b; indirect_from_ab             &lt;NA&gt;
+               &lt;NA&gt;   holds                   t_from_b_se:c             &lt;NA&gt;
+               &lt;NA&gt;   holds             t_from_b_se:c_prime             &lt;NA&gt;
+               &lt;NA&gt;   holds                   t_from_b_se:a             &lt;NA&gt;
+               &lt;NA&gt;   holds                   t_from_b_se:b             &lt;NA&gt;
+               &lt;NA&gt;   holds                   t_from_b_se:c             &lt;NA&gt;
+               &lt;NA&gt;   holds             t_from_b_se:c_prime             &lt;NA&gt;
+               &lt;NA&gt;   holds                   t_from_b_se:a   4.790 to 4.797
+               &lt;NA&gt;   holds                   t_from_b_se:b -7.000 to -1.666
+               &lt;NA&gt;   holds                   t_from_b_se:c -9.631 to -9.442
+               &lt;NA&gt;   holds             t_from_b_se:c_prime -6.216 to -6.102
+               &lt;NA&gt;    &lt;NA&gt;                            &lt;NA&gt;             &lt;NA&gt;
+               &lt;NA&gt;   holds                indirect_from_ab -1.616 to -1.153
+               &lt;NA&gt;    &lt;NA&gt;                            &lt;NA&gt;             &lt;NA&gt;
+               &lt;NA&gt;    &lt;NA&gt;                            &lt;NA&gt;             &lt;NA&gt;
 
 -- mediation path CIs against confint() at three levels --
  level consistent fits_printed_level_only moved_bound_inconsistent
@@ -889,20 +891,34 @@ PASS: factorial known answers (10/10)
   0.95       TRUE                    TRUE                     TRUE
   0.99       TRUE                    TRUE                     TRUE
 
-                                                   assertion holds
-                      b, SE, t, p equal summary(lm) (3 rows)  TRUE
-                        R2, adjusted R2, F equal summary(lm)  TRUE
-                                         model p equals pf()  TRUE
-                              each correct report consistent  TRUE
-                     no inconsistent row in a correct report  TRUE
-                   mediation paths equal the three lm() fits  TRUE
-                                 mediation report consistent  TRUE
- a*b coherent, its bootstrap CI not checkable (right values)  TRUE
-               a*b and its CI not checkable (b path missing)  TRUE
-                    absurd a*b does not make it inconsistent  TRUE
-           path CIs from confint() consistent at 90, 95, 99%  TRUE
-                 the printed level is the only one that fits  TRUE
-                       a moved path CI bound is inconsistent  TRUE
+                                                                    assertion
+                                       b, SE, t, p equal summary(lm) (3 rows)
+                                         R2, adjusted R2, F equal summary(lm)
+                                                          model p equals pf()
+                                               each correct report consistent
+                                      no inconsistent row in a correct report
+                                    mediation paths equal the three lm() fits
+                                                  mediation report consistent
+ a*b coherent with the results, its bootstrap CI not checkable (right values)
+                                a*b and its CI not checkable (b path missing)
+                                     absurd a*b does not make it inconsistent
+                            path CIs from confint() consistent at 90, 95, 99%
+                                  the printed level is the only one that fits
+                                        a moved path CI bound is inconsistent
+ holds
+  TRUE
+  TRUE
+  TRUE
+  TRUE
+  TRUE
+  TRUE
+  TRUE
+  TRUE
+  TRUE
+  TRUE
+  TRUE
+  TRUE
+  TRUE
 
 PASS: regression known answers (13/13)
 
@@ -911,7 +927,6 @@ PASS: regression known answers (13/13)
                          lm beta (wt)  TRUE
                          lm beta (hp)  TRUE
                          Student eta2  TRUE
-                           Pearson R2  TRUE
                          one-way eta2  TRUE
                        one-way omega2  TRUE
         factorial partial eta2 (supp)  TRUE
@@ -919,20 +934,21 @@ PASS: regression known answers (13/13)
                mediation R2 (a, b, c)  TRUE
                 mediation F (a, b, c)  TRUE
 
-PASS: appendix extras known answers (10/10)
+PASS: appendix extras known answers (9/9)
 
 -- verdict tiers and covered identities --
-                                                     check holds
-                       every v1 test has the expected tier  TRUE
-                  simple regression: standardized beta = r  TRUE
-                   simple regression: sign(b) sqrt(R2) = r  TRUE
-                  simple regression: t / sqrt(t2 + df) = r  TRUE
-               simple regression from data is apa_suffices  TRUE
-                   uniform goodness of fit is apa_suffices  TRUE
-               unequal H0 proportions is apa_plus_suffices  TRUE
- typed paired numbers give apa_plus_suffices, no summaries  TRUE
+                                                              check holds
+                                every v1 test has the expected tier  TRUE
+                           simple regression: standardized beta = r  TRUE
+                            simple regression: sign(b) sqrt(R2) = r  TRUE
+                           simple regression: t / sqrt(t2 + df) = r  TRUE
+                        simple regression from data is apa_suffices  TRUE
+                            uniform goodness of fit is apa_suffices  TRUE
+                        unequal H0 proportions is apa_plus_suffices  TRUE
+ Pearson from data is summaries_insufficient and appendix() refuses  TRUE
+          typed paired numbers give apa_plus_suffices, no summaries  TRUE
 
-PASS: tier per test and covered identities (8/8)
+PASS: tier per test and covered identities (9/9)
 
 PASS: all known-answer sections</code></pre>
 </div>

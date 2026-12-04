@@ -173,13 +173,16 @@ check_reported(
 A `reprokit_check` object: `$numbers` (a data frame with one row per
 reported number: `quantity`; `reported`, as given; `status`, one of
 `"inconsistent"` (either check fails), `"verified"` (it holds against
-the descriptives: it is recomputed from `n`, `m`, `sd` or `r`),
-`"coherent"` (it holds only against the other reported results, or as an
-input of a relation that holds), `"not reproducible"`, `"unconfirmed"`
-(it would be checked, but a number it needs was not reported) or
-`"not checkable"`; `checked_against`, the relations of both checks
-joined with "; "; and, for each of the two checks, `descriptives` and
-`results`, the outcome (`"holds"`, `"fails"`, `"not reproducible"`,
+the descriptives: it is recomputed from `n`, `m`, `sd` or counts, never
+through a correlation), `"coherent with the descriptives"` (it holds
+against the descriptives, but the recomputation goes through a
+correlation, so verifying it needs the raw data),
+`"coherent with the results"` (it holds only against the other reported
+results, or is an input of a relation that holds), `"not reproducible"`,
+`"unconfirmed"` (it would be checked, but a number it needs was not
+reported) or `"not checkable"`; `checked_against`, the relations of both
+checks joined with "; "; and, for each of the two checks, `descriptives`
+and `results`, the outcome (`"holds"`, `"fails"`, `"not reproducible"`,
 `"unconfirmed"` or `NA`), `descriptives_against` and `results_against`,
 the relations it was checked against joined with "; " (a relation that
 runs through derived numbers reads
@@ -188,22 +191,23 @@ it lacks, `"t_from_descriptives (needs r)"`), and `descriptives_range`
 and `results_range`, the range the check derives for the number as
 `"lower to upper"`, taken over the variants that fit when it holds and
 over all the variants of the failing relations when it fails, otherwise
-`NA`), `$level` (coverage, 0 to 3), `$missing` (what would raise the
-level, and the range implied for it: one row per number that raises the
-level on its own, and, when none does, one row with `together = TRUE`
-whose `quantity` lists the smallest set that raises it jointly, such as
-`"m, sd, r"`), `$variants` (a list with one data frame per kind of
-variant the handler has, each of the variants tried and whether they
-fit: `tail`, `level`, `test` (Student or Welch) and `convention` (how an
-effect size was computed)), `$relations` (one row per relation and
-variant, with its `layer`, `"descriptives"` or `"results"`, and the
-`chain` of relations that derived its inputs; `$variant` and `$kind`
-join the values and kinds of a relation that varies over several with
-"+", and there is one column per kind, `tail`, `level`, `test`,
-`convention`, holding the row's value or `NA`), `$implied`,
-`$implied_inputs` (numbers derived from reported ones, such as `n` from
-`df`) and `$checked` (whether any relation that can falsify was compared
-with a reported number; without one there is no verdict).
+`NA`), `$level` (coverage, 0 to 3), `$ceiling` (the highest level the
+test reaches from summaries, as a sentence), `$missing` (what would
+raise the level, and the range implied for it: one row per number that
+raises the level on its own, and, when none does, one row with
+`together = TRUE` whose `quantity` lists the smallest set that raises it
+jointly, such as `"m, sd, r"`), `$variants` (a list with one data frame
+per kind of variant the handler has, each of the variants tried and
+whether they fit: `tail`, `level`, `test` (Student or Welch) and
+`convention` (how an effect size was computed)), `$relations` (one row
+per relation and variant, with its `layer`, `"descriptives"` or
+`"results"`, and the `chain` of relations that derived its inputs;
+`$variant` and `$kind` join the values and kinds of a relation that
+varies over several with "+", and there is one column per kind, `tail`,
+`level`, `test`, `convention`, holding the row's value or `NA`),
+`$implied`, `$implied_inputs` (numbers derived from reported ones, such
+as `n` from `df`) and `$checked` (whether any relation that can falsify
+was compared with a reported number; without one there is no verdict).
 
 The reported numbers come from one analysis, so they share one test and
 one confidence level: a variant fits only if one choice per kind
@@ -251,10 +255,24 @@ declared per test. Each check is `"holds"`, `"fails"`,
 does not reproduce the number, which is a remark and not an accusation),
 `"unconfirmed"` (it would apply, but a number it needs was not reported)
 or `NA` (no relation reaches the number). A number that holds against
-the descriptives is `"verified"`: recomputed from more basic numbers.
-One that holds only against the other results is `"coherent"`: the
-reported numbers agree with each other, but nothing recomputes it from
-the descriptives. If either check fails the number is `"inconsistent"`.
+the descriptives is `"verified"`: recomputed from n, means, SDs or
+counts. One that holds only against the other results is
+`"coherent with the results"`: the reported numbers agree with each
+other, but nothing recomputes it from the descriptives. One that holds
+against the descriptives, but whose recomputation goes through a
+correlation (the paired t and what depends on it, regression and
+mediation coefficients), is `"coherent with the descriptives"`:
+verifying it needs the raw data. A correlation itself can only be
+coherent with the results. If either check fails the number is
+`"inconsistent"`.
+
+Each check also states the highest level its test can reach from
+summaries, as `$ceiling`: `"verified"` for the independent and
+one-sample t tests, ANOVA and chi-squared;
+`"coherent with the descriptives"` for the paired t test, regression and
+mediation; `"coherent with the results"` for the Pearson correlation.
+Adding a correlation takes a number one step up that ladder; only the
+raw data reach the top.
 
 ## Examples
 
@@ -262,13 +280,14 @@ the descriptives. If either check fails the number is `"inconsistent"`.
 check_reported("paired", n = "20", t = "2.85", df = "19", p = ".010")
 #> The analysis is consistent with the reported statistics.
 #> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).
+#> Highest level from summaries: coherent with the descriptives. Verifying needs the raw data.
 #> Variants that fit: two-sided
 #> 
-#>  quantity reported   status from descriptives against results
-#>         n       20 coherent             holds               -
-#>         t     2.85 coherent       unconfirmed           holds
-#>        df       19 verified             holds           holds
-#>         p     .010 coherent       unconfirmed           holds
+#>  quantity reported                    status from descriptives against results
+#>         n       20 coherent with the results             holds               -
+#>         t     2.85 coherent with the results       unconfirmed           holds
+#>        df       19                  verified             holds           holds
+#>         p     .010 coherent with the results       unconfirmed           holds
 #> 
 #>  quantity                 descriptives_against results_against
 #>         n                            df_from_n               -
@@ -287,15 +306,22 @@ check_reported("chisq", n = matrix(c("30", "10", "20", "40"), 2), chisq = "15.04
                df = "1", p = ".0001", v = ".41")
 #> The analysis is consistent with the reported statistics.
 #> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
+#> Highest level from summaries: verified
 #> Tests that fit: Yates' continuity correction
 #> Effect-size conventions that fit: none
 #> 
-#>  quantity       reported   status from descriptives  against results
-#>         n 30, 10, 20, 40 coherent             holds                -
-#>     chisq          15.04 verified             holds            holds
-#>        df              1 verified             holds            holds
-#>         p          .0001 verified             holds            holds
-#>         v            .41 verified             holds not reproducible
+#>  quantity       reported                    status from descriptives
+#>         n 30, 10, 20, 40 coherent with the results             holds
+#>     chisq          15.04                  verified             holds
+#>        df              1                  verified             holds
+#>         p          .0001                  verified             holds
+#>         v            .41                  verified             holds
+#>   against results
+#>                 -
+#>             holds
+#>             holds
+#>             holds
+#>  not reproducible
 #> 
 #>  quantity
 #>         n
@@ -332,22 +358,38 @@ check_reported("mediation",
                n = "32", indirect = "-1.46")
 #> The analysis is consistent with the reported statistics.
 #> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).
+#> Highest level from summaries: coherent with the descriptives. Verifying needs the raw data.
 #> 
-#>    quantity reported        status from descriptives against results
-#>         b:a    46.16      coherent                 -           holds
-#>         b:b    -0.03      coherent                 -           holds
-#>         b:c    -5.34      coherent                 -           holds
-#>   b:c_prime    -3.88      coherent                 -           holds
-#>        se:a     9.63      coherent                 -           holds
-#>        se:b     0.01      coherent                 -           holds
-#>        se:c     0.56      coherent                 -           holds
-#>  se:c_prime     0.63      coherent                 -           holds
-#>         t:a     4.80      coherent                 -           holds
-#>         t:b    -3.52      coherent                 -           holds
-#>         t:c    -9.56      coherent                 -           holds
-#>   t:c_prime    -6.13      coherent                 -           holds
-#>           n       32 not checkable                 -               -
-#>    indirect    -1.46      coherent                 -           holds
+#>    quantity reported                    status from descriptives
+#>         b:a    46.16 coherent with the results                 -
+#>         b:b    -0.03 coherent with the results                 -
+#>         b:c    -5.34 coherent with the results                 -
+#>   b:c_prime    -3.88 coherent with the results                 -
+#>        se:a     9.63 coherent with the results                 -
+#>        se:b     0.01 coherent with the results                 -
+#>        se:c     0.56 coherent with the results                 -
+#>  se:c_prime     0.63 coherent with the results                 -
+#>         t:a     4.80 coherent with the results                 -
+#>         t:b    -3.52 coherent with the results                 -
+#>         t:c    -9.56 coherent with the results                 -
+#>   t:c_prime    -6.13 coherent with the results                 -
+#>           n       32             not checkable                 -
+#>    indirect    -1.46 coherent with the results                 -
+#>  against results
+#>            holds
+#>            holds
+#>            holds
+#>            holds
+#>            holds
+#>            holds
+#>            holds
+#>            holds
+#>            holds
+#>            holds
+#>            holds
+#>            holds
+#>                -
+#>            holds
 #> 
 #>    quantity descriptives_against                 results_against
 #>         b:a                    - t_from_b_se:a; indirect_from_ab
@@ -385,22 +427,23 @@ check_reported("lm", b = c(wt = "-3.88", hp = "-0.03"), se = c(wt = "0.63", hp =
                r2 = ".83", f = "69.21", df1 = "2", df2 = "29", n = "32")
 #> The analysis is consistent with the reported statistics.
 #> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).
+#> Highest level from summaries: coherent with the descriptives. Verifying needs the raw data.
 #> Effect-size conventions that fit: R²
 #> 
-#>  quantity reported   status from descriptives against results
-#>      b:wt    -3.88 coherent                 -           holds
-#>      b:hp    -0.03 coherent                 -           holds
-#>     se:wt     0.63 coherent                 -           holds
-#>     se:hp     0.01 coherent                 -           holds
-#>      t:wt    -6.13 coherent                 -           holds
-#>      t:hp    -3.52 coherent                 -           holds
-#>      p:wt   < .001 coherent                 -           holds
-#>      p:hp     .001 coherent                 -           holds
-#>        r2      .83 coherent                 -           holds
-#>         f    69.21 coherent                 -           holds
-#>       df1        2 coherent                 -           holds
-#>       df2       29 verified             holds           holds
-#>         n       32 coherent             holds               -
+#>  quantity reported                    status from descriptives against results
+#>      b:wt    -3.88 coherent with the results                 -           holds
+#>      b:hp    -0.03 coherent with the results                 -           holds
+#>     se:wt     0.63 coherent with the results                 -           holds
+#>     se:hp     0.01 coherent with the results                 -           holds
+#>      t:wt    -6.13 coherent with the results                 -           holds
+#>      t:hp    -3.52 coherent with the results                 -           holds
+#>      p:wt   < .001 coherent with the results                 -           holds
+#>      p:hp     .001 coherent with the results                 -           holds
+#>        r2      .83 coherent with the results                 -           holds
+#>         f    69.21 coherent with the results                 -           holds
+#>       df1        2 coherent with the results                 -           holds
+#>       df2       29                  verified             holds           holds
+#>         n       32 coherent with the results             holds               -
 #> 
 #>  quantity descriptives_against                     results_against
 #>      b:wt                    -                      t_from_b_se:wt
@@ -443,23 +486,40 @@ check_reported("lm", n = "32",
                r2 = ".83")
 #> The analysis is consistent with the reported statistics.
 #> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
+#> Highest level from summaries: coherent with the descriptives. Verifying needs the raw data.
 #> 
-#>         quantity reported   status from descriptives against results
-#>                n       32 coherent             holds               -
-#>             b:wt    -3.88 verified             holds               -
-#>             b:hp    -0.03 verified             holds               -
-#>            se:wt     0.63 verified             holds               -
-#>            se:hp     0.01 verified             holds               -
-#>               r2      .83 verified             holds               -
-#>             m:wt     3.22 coherent             holds               -
-#>             m:hp   146.69 coherent             holds               -
-#>     m:(response)    20.09 coherent             holds               -
-#>            sd:wt     0.98 coherent             holds               -
-#>            sd:hp    68.56 coherent             holds               -
-#>    sd:(response)     6.03 coherent             holds               -
-#>          r:wt|hp      .66 coherent             holds               -
-#>  r:wt|(response)     -.87 coherent             holds               -
-#>  r:hp|(response)     -.78 coherent             holds               -
+#>         quantity reported                         status from descriptives
+#>                n       32      coherent with the results             holds
+#>             b:wt    -3.88 coherent with the descriptives             holds
+#>             b:hp    -0.03 coherent with the descriptives             holds
+#>            se:wt     0.63 coherent with the descriptives             holds
+#>            se:hp     0.01 coherent with the descriptives             holds
+#>               r2      .83 coherent with the descriptives             holds
+#>             m:wt     3.22      coherent with the results             holds
+#>             m:hp   146.69      coherent with the results             holds
+#>     m:(response)    20.09      coherent with the results             holds
+#>            sd:wt     0.98      coherent with the results             holds
+#>            sd:hp    68.56      coherent with the results             holds
+#>    sd:(response)     6.03      coherent with the results             holds
+#>          r:wt|hp      .66      coherent with the results             holds
+#>  r:wt|(response)     -.87      coherent with the results             holds
+#>  r:hp|(response)     -.78      coherent with the results             holds
+#>  against results
+#>                -
+#>                -
+#>                -
+#>                -
+#>                -
+#>                -
+#>                -
+#>                -
+#>                -
+#>                -
+#>                -
+#>                -
+#>                -
+#>                -
+#>                -
 #> 
 #>         quantity
 #>                n
