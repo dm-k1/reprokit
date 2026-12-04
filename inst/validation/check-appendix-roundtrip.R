@@ -5,8 +5,8 @@
 #   0 round-trip aborts (reprokit_error_roundtrip),
 #   0 numbers with status inconsistent or not reproducible,
 #   and the not-checkable set equals the declared set in every case (the handler's declared
-#   not-checkable quantities, the work still to do in tests/testthat/helper-appendix-gaps.R and the
-#   mediation R squared and F, whose degrees of freedom are not printed).
+#   not-checkable quantities and the work still to do in tests/testthat/helper-appendix-gaps.R,
+#   which is empty).
 # The table shows, per test type, the cases run, the aborts, the failing numbers, the set
 # mismatches and the number of numbers verified, coherent and not checkable.
 # REPROKIT_TEST_TYPES (comma-separated test names) restricts the run; REPROKIT_ROUNDTRIP_N sets
@@ -20,7 +20,6 @@ set.seed(20261201)
 
 n_sim <- suppressWarnings(as.integer(Sys.getenv("REPROKIT_ROUNDTRIP_N", "6")))
 if (is.na(n_sim) || n_sim < 1L) n_sim <- 6L
-unconfirmed_extras <- list(mediation_simple = c("r2", "f"))
 digits_grid <- list(c(2L, 4L), c(1L, 1L))
 
 practice <- function(file) {
@@ -111,7 +110,7 @@ if (length(wanted) > 0L) {
 
 declared_set <- function(name) {
   h <- reprokit:::get_handler(name)
-  unique(c(names(h$not_checkable), work_to_do[[name]], unconfirmed_extras[[name]]))
+  unique(c(names(h$not_checkable), work_to_do[[name]]))
 }
 
 run_case <- function(name, build) {

@@ -387,7 +387,9 @@ lm_table_text <- function(s, digits) {
     vars = vars, terms = terms, weights = appendix_number(cp$w, digits),
     m = appendix_number(unname(s$stats$mean), digits),
     sd = appendix_number(sqrt(diag(cov)), digits),
-    cors = matrix(appendix_number(stats::cov2cor(cov), digits, leading_zero = FALSE),
+    # Correlations print with at least two decimals (the convention): one decimal is too coarse
+    # for the moment relations of a model with a product term to be evaluated.
+    cors = matrix(appendix_number(stats::cov2cor(cov), max(digits, 2L), leading_zero = FALSE),
                   nrow = length(vars)),
     b = per_term("estimate:", function(v) appendix_number(v, digits)),
     se = per_term("se:", function(v) appendix_number(v, digits)),

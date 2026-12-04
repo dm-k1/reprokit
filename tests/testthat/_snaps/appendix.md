@@ -1037,7 +1037,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 22 coherent, 5 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (12 verified, 25 coherent, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -1054,6 +1054,8 @@
         p_model = "< .001",
         n = "32",
         sd = c(wt = "0.98", hp = "68.56", am1 = "0.50", "(response)" = "6.03"),
+        m = c(wt = "3.22", hp = "146.69", am1 = "0.41", "(response)" = "20.09"),
+        r = matrix(c("1.00", ".66", "-.69", "-.87", ".66", "1.00", "-.24", "-.78", "-.69", "-.24", "1.00", ".60", "-.87", "-.78", ".60", "1.00"), nrow = 4),
         variants = "0.99"
       )
       ```
@@ -1138,7 +1140,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 22 coherent, 6 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (12 verified, 25 coherent, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -1155,6 +1157,8 @@
         p_model = "< .001",
         n = "32",
         sd = c(wt = "0.98", hp = "68.56", "wt:hp" = "341.94", "(response)" = "6.03"),
+        m = c(wt = "3.22", hp = "146.69", "wt:hp" = "514.74", "(response)" = "20.09"),
+        r = matrix(c("1.00", ".66", ".86", "-.87", ".66", "1.00", ".93", "-.78", ".86", ".93", "1.00", "-.84", "-.87", "-.78", "-.84", "1.00"), nrow = 4),
         variants = "0.90"
       )
       ```
@@ -1227,7 +1231,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (4 verified, 18 coherent, 3 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (21 verified, 10 coherent, 2 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -1239,6 +1243,9 @@
         df = c(a = "30", b = "29", c = "30", c_prime = "29"),
         n = "32",
         indirect = "-1.4666",
+        m = c(wt = "3.22", hp = "146.69", mpg = "20.09"),
+        sd = c(wt = "0.98", hp = "68.56", mpg = "6.03"),
+        r = matrix(c("1.00", ".66", "-.87", ".66", "1.00", "-.78", "-.87", "-.78", "1.00"), nrow = 3),
         variants = "0.95"
       )
       ```
