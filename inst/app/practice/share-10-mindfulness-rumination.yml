@@ -31,7 +31,7 @@ question: >
   for not sharing a good one? Would summary statistics be enough, and what would readers
   still lose?
 answer: >
-  Summaries suffice with the means and covariance matrix of X, M and Y: the paths b and
+  Summaries suffice with the means, SDs and correlation matrix of X, M and Y: the paths b and
   c-prime depend on how X and M overlap, which n, means and SDs do not show. The reason is
   a good one: a confidentiality promise about symptoms. Readers lose the residuals and
   the individual scores behind each path.

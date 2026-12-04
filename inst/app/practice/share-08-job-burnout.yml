@@ -31,7 +31,8 @@ question: >
   In Publish data, pick this practice dataset and run it. Predict burnout from the three ratings. Is the reason for not sharing a good one?
   Would summary statistics be enough, and what would readers still lose?
 answer: >
-  Summaries suffice only with the means and the covariance matrix of all four
-  variables: the coefficients depend on how the predictors overlap, which n, means and SDs
-  do not show. The reason is weak. Fear of being scooped protects no participant; a
-  timed embargo is the usual answer. Readers lose the residuals.
+  Summaries suffice only with the means, SDs and the correlation matrix of all four
+  variables: the coefficients depend on how the predictors overlap, which n, means and
+  SDs do not show. Even then a check stops at "coherent with the descriptives";
+  verifying needs the raw data. The reason is weak: fear of being scooped protects no
+  participant, and a timed embargo is the usual answer. Readers lose the residuals.
