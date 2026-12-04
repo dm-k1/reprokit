@@ -378,7 +378,10 @@ check_level_ui <- function(x) {
               paste0(" (", words$together_note, ")")
             }
             tags$li(paste0(
-              fill_in(words$raise_item, quantity = quantity_label(row$quantity),
+              fill_in(words$raise_item,
+                      quantity = paste(quantity_label(
+                        strsplit(row$quantity, ",\\s*")[[1L]]
+                      ), collapse = ", "),
                       level = row$would_reach_level),
               together, range
             ))
