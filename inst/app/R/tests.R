@@ -100,12 +100,13 @@ default_column <- function(data, type, taken = character()) {
 quantity_label <- function(q) {
   vapply(q, function(x) {
     base <- sub(":.*$", "", x)
-    term <- if (grepl(":", x, fixed = TRUE)) sub("^[^:]+:", "", x)
+    label <- app_store$text$quantities[[base]]$label %||% base
+    if (!grepl(":", x, fixed = TRUE)) return(label)
+    term <- sub("^[^:]+:", "", x)
     # A correlation's pair, "x|(response)", reads "x and outcome".
     term <- gsub("|", " and ", gsub("(response)", "outcome", term, fixed = TRUE),
                  fixed = TRUE)
-    label <- app_store$text$quantities[[base]]$label %||% base
-    if (is.null(term)) label else paste0(label, ", ", term)
+    paste0(label, ", ", term)
   }, character(1), USE.NAMES = FALSE)
 }
 
