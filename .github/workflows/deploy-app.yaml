@@ -4,8 +4,12 @@
 #   /wasm/  a CRAN-like WebAssembly repository holding reprokit, which the app
 #           installs when it starts (reprokit is not on CRAN or r-universe)
 # Each deploy replaces only its own folder, so it cannot wipe the pkgdown site.
+# It starts when pkgdown finishes on a push to main, not on the push itself: both
+# push to gh-pages, and two deploys queued at once made GitHub cancel one of them.
 on:
-  push:
+  workflow_run:
+    workflows: [pkgdown]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -15,6 +19,8 @@ permissions: read-all
 
 jobs:
   deploy-app:
+    # Only after a push to main (pkgdown also runs on pull requests, without deploying).
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     concurrency:
       # Same group as pkgdown.yaml on push (the "true" is its expression): both push to gh-pages, so they take turns.
@@ -25,6 +31,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The commit pkgdown ran on (a workflow_run checks out the default branch otherwise).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       # The webR image is pinned to the webR version that the shinylive assets use
       # (shinylive 0.5.0 ships webR 0.6.0, R 4.6). v0.6.1 has the same R minor and the
