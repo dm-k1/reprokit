@@ -43,7 +43,8 @@ expected:
   checked: true
   consistent: false
 answer: >
-  F(1, 96) = 3.25 and ηp² = .033 do follow from the cell means, SDs and sizes, but they
-  give p = .075, not "< .05". The check flags the p together with the numbers it comes
-  from and cannot say which is off. The paper claims significance the numbers do not
-  support, and its conclusion about screens rests on it.
+  The cells give F(1, 96) = 3.25 and ηp² = .033, but that F gives p = .075,
+  not "< .05". Because p is computed from the cells, F and df, the check flags all of
+  them together and cannot say which one is off; only ηp² comes out verified. The paper
+  claims a significance the numbers do not support, and its conclusion about screens
+  rests on it.

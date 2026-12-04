@@ -33,6 +33,7 @@ question: >
   sharing the full data the right call?
 answer: >
   Summaries suffice with one extra number: the correlation between the before and after
-  scores, which a paired test needs besides n, means and SDs. Sharing the full file, with
-  consent, was still the right call: it lets others pool data from this rare condition
-  and check the result themselves.
+  scores, which a paired test needs besides n, means and SDs. With it, a check reaches
+  "coherent with the descriptives". Only the raw data verify it, because no summary can
+  replace that correlation. Sharing the full file, with consent, was the right call:
+  others can pool data from this rare condition and check the result.
