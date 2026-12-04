@@ -1,0 +1,39 @@
+type: check
+title: "Screens at night, sleep by day"
+field: "Health psychology"
+story: >
+  Do students who spend more hours on screens sleep worse? A health psychology group
+  followed 90 first-year students for a week. Each student's phone logged the daily
+  screen time in hours, averaged over the week, and every morning the student rated the
+  night's sleep from 1 (very poor) to 10 (excellent), again averaged over the week. The
+  short paper reports the link between the two averages in one sentence and advises
+  students to put their phones away an hour earlier.
+scenario_reason: >
+  "The phone logs list every app a student opened and when. The data protection office
+  of our university does not allow these files to leave its secure server."
+as_printed: >
+  Students with more daily screen time (M = 7.29, SD = 1.95) reported poorer sleep
+  (M = 5.05, SD = 1.31), r(88) = −.27, p = .010, 95% CI [−.45, −.07].
+question: >
+  Type the numbers into Check Paper. Do they fit together? What is the highest level
+  the check reaches, and what stops it from going higher?
+check:
+  test: pearson
+  reported:
+    n: "90"
+    m: ["7.29", "5.05"]
+    sd: ["1.95", "1.31"]
+    r: "-.27"
+    df: "88"
+    p: ".010"
+    ci_lower: "-.45"
+    ci_upper: "-.07"
+  claims: {}
+expected:
+  checked: true
+  consistent: true
+answer: >
+  Everything agrees: df follows from n, and p and the CI follow from r and n. But
+  the best a correlation can reach from summaries is "coherent with the results". The
+  means and SDs say nothing about r, so r itself cannot be recomputed. Verifying it
+  needs the raw data, or at least the paired scores.

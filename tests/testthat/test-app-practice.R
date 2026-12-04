@@ -2,8 +2,8 @@
 
 use_app()
 
-test_that("there are four papers and twelve datasets, the APA table first", {
-  expect_length(practice$check, 4L)
+test_that("there are eleven papers and twelve datasets, the APA table first", {
+  expect_length(practice$check, 11L)
   expect_identical(names(practice$check)[[1L]], "check-00-apa-sample-table")
   expect_length(practice$share, 12L)
 })

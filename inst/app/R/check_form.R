@@ -629,12 +629,21 @@ collect_named <- function(value, q, names) {
 
 # A practice example from YAML (text/examples.yml, practice/*.yml) in the
 # form check_reported() takes: a list of rows becomes a matrix, a mapping a
-# named vector.
+# named vector (a square matrix `r` takes the names of `m`).
 parse_reported <- function(raw) {
-  lapply(raw, function(value) {
+  out <- lapply(raw, function(value) {
     if (is.list(value) && is.null(names(value))) {
       return(do.call(rbind, lapply(value, unlist)))
     }
     unlist(value)
   })
+  # A correlation matrix of the regression family has the variables of `m`
+  # (in the same order) for its rows and columns.
+  r <- out$r
+  if (is.matrix(r) && is.null(dimnames(r)) && length(names(out$m)) == nrow(r) &&
+        nrow(r) == ncol(r)) {
+    dimnames(r) <- list(names(out$m), names(out$m))
+    out$r <- r
+  }
+  out
 }
