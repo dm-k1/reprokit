@@ -222,3 +222,34 @@ test_that("the regression family's R squared convention is never passed to the c
   no_inconsistent(stats::lm(mpg ~ wt * hp, datasets::mtcars),
                   list(level = 0.95, convention = "r2"))
 })
+
+test_that("the check call passes every printed mean, so the levels reach the descriptives", {
+  mt <- datasets::mtcars
+  mt$hp2 <- mt$hp / 100
+  models <- list(simple = stats::lm(mpg ~ wt, mt), multiple = stats::lm(mpg ~ wt + hp2, mt),
+                 moderation = stats::lm(mpg ~ wt * hp2, mt))
+  for (model in models) {
+    out <- suppressWarnings(appendix(model, sharing_reason = "Testing."))
+    call <- attr(out, "check")
+    expect_true(any(startsWith(call$quantity, "m:")))
+    b <- startsWith(call$quantity, "b")
+    expect_true(all(call$status[b] == "coherent with the descriptives"))
+  }
+  simple <- suppressWarnings(appendix(models$simple, sharing_reason = "Testing."))
+  counts <- table(attr(simple, "check")$status)
+  expect_identical(unname(counts[["coherent with the descriptives"]]) > 6L, TRUE)
+  expect_match(paste(simple, collapse = "\n"), "m = c\\(\"3.22\", \"20.09\"\\)")
+})
+
+test_that("the correlation note is true per test", {
+  sleep_wide <- data.frame(drug1 = datasets::sleep$extra[datasets::sleep$group == 1],
+                           drug2 = datasets::sleep$extra[datasets::sleep$group == 2])
+  stats <- sufficient_stats(Pair(drug1, drug2) ~ 1, data = sleep_wide, test = "paired")
+  paired <- suppressWarnings(appendix(stats, sharing_reason = "Testing."))
+  expect_match(paste(paired, collapse = "\n"), "Correlations are what APA does not ask for")
+  reg <- suppressWarnings(appendix(stats::lm(mpg ~ wt, datasets::mtcars),
+                                   sharing_reason = "Testing."))
+  note <- grep("Summary statistics cannot replace", reg, value = TRUE)
+  expect_length(note, 1L)
+  expect_false(grepl("APA does not ask for", note))
+})

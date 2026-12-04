@@ -769,7 +769,7 @@
       
       None: the APA numbers in block A determine the result.
       
-      Correlations are what APA does not ask for. Summary statistics cannot replace them: they depend on which values belong together, which only the raw data hold.
+      Summary statistics cannot replace the correlations: they depend on which values belong together, which only the raw data hold.
       
       ### C. Analysis choices
       
@@ -784,7 +784,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 1 coherent with the descriptives, 12 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 8 coherent with the descriptives, 7 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -801,6 +801,7 @@
         p_model = "< .001",
         n = "32",
         sd = c("0.98", "6.03"),
+        m = c("3.22", "20.09"),
         r = "-.87"
       )
       ```
@@ -861,7 +862,7 @@
       
       None: the APA numbers in block A determine the result.
       
-      Correlations are what APA does not ask for. Summary statistics cannot replace them: they depend on which values belong together, which only the raw data hold.
+      Summary statistics cannot replace the correlations: they depend on which values belong together, which only the raw data hold.
       
       ### C. Analysis choices
       
@@ -876,7 +877,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 1 coherent with the descriptives, 12 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 8 coherent with the descriptives, 7 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -893,6 +894,7 @@
         p_model = "< .001",
         n = "32",
         sd = c("0.98", "6.03"),
+        m = c("3.22", "20.09"),
         r = "-.87",
         variants = "0.95"
       )

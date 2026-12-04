@@ -213,7 +213,7 @@ jobs:
             inst/validation/results/check-known-answers*.txt
 
   appendix-roundtrip:
-    if: ${{ inputs.mode == 'validate' && inputs.scripts == 'check-appendix-roundtrip' }}
+    if: ${{ inputs.mode == 'validate' && (inputs.scripts == 'all' || inputs.scripts == 'check-appendix-roundtrip') }}
     runs-on: ubuntu-latest
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}

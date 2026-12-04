@@ -104,7 +104,8 @@ roundtrip_options <- function(h, s) {
 }
 
 # A regression: b, SE, t and p per coefficient, the model's R squared, F, df and p, the
-# variables' SD (and n) and, for a simple regression, the correlation of the two.
+# variables' SD and M (and n) and, for a simple regression, the correlation of the two. The
+# intercept's row is not passed for a simple regression: its relations take the slope only.
 roundtrip_lm <- function(h, s, answers, extra, digits) {
   x <- lm_table_text(s, digits)
   simple <- identical(h$name, "lm_simple")
@@ -123,6 +124,7 @@ roundtrip_lm <- function(h, s, answers, extra, digits) {
   if (simple) {
     predictor <- setdiff(x$terms, "(Intercept)")
     args$sd <- unname(x$sd[match(c(predictor, "(response)"), x$vars)])
+    args$m <- unname(x$m[match(c(predictor, "(response)"), x$vars)])
     args$r <- x$cors[match(predictor, x$vars), match("(response)", x$vars)]
   }
   if ("beta" %in% extra) {
