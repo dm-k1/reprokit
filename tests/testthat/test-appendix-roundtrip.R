@@ -145,7 +145,8 @@ test_that("every test type passes the round trip at the printed precision", {
         expect_true(all(check$status %in% c("verified", "coherent", "not checkable")),
                     info = info)
         open <- unique(reprokit:::quantity_base(check$quantity[check$status == "not checkable"]))
-        expect_setequal(open, expected_not_checkable(name))        # Every number that is not checkable says why.
+        expect_setequal(open, expected_not_checkable(name))
+        # Every number that is not checkable says why.
         expect_false(anyNA(check$reason[check$status == "not checkable"]), info = info)
       }
     }
