@@ -13,7 +13,7 @@ on:
       scripts:
         description: "Which validation script to run (mode validate)"
         type: choice
-        options: [all, check-false-positives, check-planted-errors, check-range-soundness, check-closed-form-ranges, check-appendix-roundtrip]
+        options: [all, check-false-positives, check-planted-errors, check-range-soundness, check-closed-form-ranges, check-known-answers, check-appendix-roundtrip]
         default: all
       shards:
         description: "Gate shards to profile (mode profile), comma-separated, e.g. 5,6; empty = all 8"
@@ -184,6 +184,34 @@ jobs:
             closed-form-ranges.log
             inst/validation/results/check-closed-form-ranges*.txt
 
+  known-answers:
+    if: ${{ inputs.mode == 'validate' && (inputs.scripts == 'all' || inputs.scripts == 'check-known-answers') }}
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      NOT_CRAN: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::devtools, local::.
+          needs: check
+      - name: Run check-known-answers.R
+        run: |
+          Rscript -e 'devtools::load_all(quiet = TRUE); source("inst/validation/check-known-answers.R")' 2>&1 | tee known-answers.log
+          grep -qE '^PASS: all known-answer sections' known-answers.log
+          ! grep -qE '^FAIL' known-answers.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-check-known-answers
+          path: |
+            known-answers.log
+            inst/validation/results/check-known-answers*.txt
+
   appendix-roundtrip:
     if: ${{ inputs.mode == 'validate' && inputs.scripts == 'check-appendix-roundtrip' }}
     runs-on: ubuntu-latest
@@ -222,7 +250,7 @@ jobs:
 
   summary:
     if: ${{ always() && inputs.mode == 'validate' }}
-    needs: [false-positives, planted-errors, range-soundness, closed-form-ranges, appendix-roundtrip, matrix-guard]
+    needs: [false-positives, planted-errors, range-soundness, closed-form-ranges, known-answers, appendix-roundtrip, matrix-guard]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
