@@ -12,7 +12,7 @@ vals_of <- function(s) {
 }
 expect_round_trip <- function(res) {
   status <- res$numbers$status
-  bad <- !status %in% c("verified", "coherent")
+  bad <- !status %in% c("verified", "coherent with the descriptives", "coherent with the results")
   testthat::expect_gt(length(status), 0L)
   testthat::expect_true(!any(bad),
                         info = paste(res$numbers$quantity[bad], status[bad], collapse = "; "))
@@ -43,16 +43,6 @@ test_that("the paired t test round-trips", {
   res <- check_reported(test = "paired", n = pr_count(v$n), m = pr(v$m), sd = pr(v$sd),
                         r = pr(v$r, bounded = TRUE), t = pr(v$t), df = pr(v$df), p = pr_p(v$p),
                         ci_lower = pr(v$ci_lower), ci_upper = pr(v$ci_upper))
-  expect_round_trip(res)
-})
-
-test_that("the Pearson correlation round-trips", {
-  s <- sufficient_stats(~ mpg + wt, data = mtcars, test = "pearson")
-  v <- vals_of(s)
-  res <- check_reported(test = "pearson", n = pr_count(v$n), r = pr(v$r, bounded = TRUE),
-                        df = pr_count(v$df), p = pr_p(v$p),
-                        ci_lower = pr(v$ci_lower, bounded = TRUE),
-                        ci_upper = pr(v$ci_upper, bounded = TRUE))
   expect_round_trip(res)
 })
 

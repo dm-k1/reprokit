@@ -78,7 +78,7 @@ test_that("check_reported('mediation') checks the indirect against the product o
   ok <- check_reported(test = "mediation", b = c(a = formatC(p$a, 2, format = "f"),
                                                  b = formatC(p$b, 4, format = "f")),
                        indirect = formatC(p$a * p$b, 2, format = "f"))
-  expect_identical(status_ind(ok), "coherent")
+  expect_identical(status_ind(ok), "coherent with the results")
   expect_true(ok$consistent)
   bad <- check_reported(test = "mediation", b = c(a = formatC(p$a, 2, format = "f"),
                                                   b = formatC(p$b, 4, format = "f")),
@@ -94,7 +94,8 @@ test_that("check_reported('mediation') checks the indirect against the product o
 
 test_that("a standardized indirect without a declared type is not evaluable", {
   ck <- check_reported(test = "mediation", beta = c(a = "0.5", b = "0.4"), indirect = "0.20")
-  expect_false(isTRUE(status_ind(ck) %in% c("coherent", "inconsistent")))
+  expect_false(isTRUE(status_ind(ck) %in% c("coherent with the descriptives",
+                                            "coherent with the results", "inconsistent")))
   expect_true(any(grepl("not evaluable|standardized", ck$notes)))
   decl <- check_reported(test = "mediation", beta = c(a = "0.5", b = "0.4"), indirect = "0.20",
                          indirect_type = "standardized")
@@ -105,7 +106,8 @@ test_that("SEM mediation is not evaluable, with SEM as the reason", {
   ck <- check_reported(test = "mediation", b = c(a = "1.0", b = "0.5"), indirect = "99",
                        estimator = "sem")
   expect_match(paste(ck$notes, collapse = " "), "SEM")
-  expect_false(any(c("coherent", "inconsistent") %in% ck$numbers$status))
+  expect_false(any(c("coherent with the descriptives", "coherent with the results",
+                     "inconsistent") %in% ck$numbers$status))
 })
 
 test_that("mediation refuses malformed requests as input errors", {

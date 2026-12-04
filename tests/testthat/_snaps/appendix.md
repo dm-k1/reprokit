@@ -30,6 +30,8 @@
       | --- | --- | --- |
       | r between drug1 and drug2 | .7952 | APA does not require this; the SD of the differences depends on the correlation between conditions; per-condition M and SD do not determine it |
       
+      Correlations are what APA does not ask for. Summary statistics cannot replace them: they depend on which values belong together, which only the raw data hold.
+      
       ### C. Analysis choices
       
       | Choice | Answer |
@@ -45,7 +47,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 4 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 9 coherent, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -218,73 +220,6 @@
       - nonparametric or robust alternatives
       
       **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: group sizes. This lowers the risk of identifying a participant; it does not remove it.
-
-# the Pearson appendix is stable
-
-    Code
-      print(appendix(s, sharing_reason = sharing))
-    Output
-      ## Appendix: sufficient statistics for the Pearson correlation test
-      
-      The APA Publication Manual (7th ed.) asks for "sufficient information to help readers fully understand the analyses conducted" (S3.7) and for data that "allow readers to confirm the basic reported analyses" (S6.43). When that set is extensive, "the information could be supplied in a supplementary data set or an appendix" (S3.7). This is that appendix.
-      
-      ### A. The numbers APA style asks for
-      
-      |  | mpg | wt |
-      | --- | --- | --- |
-      | M | 20.09 | 3.22 |
-      | SD | 6.03 | 0.98 |
-      
-      n = 32
-      
-      | Result | Value |
-      | --- | --- |
-      | r(30) | -.87 |
-      | p | < .001 |
-      | 95% CI of r | [-.93, -.74] |
-      
-      ### B. Numbers APA does not require that the result needs
-      
-      None: the APA numbers in block A determine the result.
-      
-      ### C. Analysis choices
-      
-      | Choice | Answer |
-      | --- | --- |
-      | Tails | two-sided |
-      | Confidence level | 95% |
-      
-      ### D. APA numbers a reader cannot check from these statistics
-      
-      M, SD per variable (r does not depend on them)
-      
-      ### Check at the printed precision
-      
-      These numbers passed reprokit's `check_reported()` at the precision printed above (4 verified, 2 coherent, 2 not checkable). The call below runs the same check on the printed values.
-      
-      ```r
-      check_reported(
-        test = "pearson",
-        n = "32",
-        r = "-.87",
-        df = "30",
-        p = "< .001",
-        ci_lower = "-.93",
-        ci_upper = "-.74",
-        variants = c("two.sided", "0.95")
-      )
-      ```
-      
-      ### Raw data
-      
-      Reason for not sharing the raw data: Consent did not cover public sharing.
-      
-      **What readers lose compared with the raw data:**
-      
-      - checking the scatterplot for outliers and non-linearity
-      - Spearman, Kendall or robust alternatives
-      
-      **Disclosure check.** No summary rests on fewer than 5 cases, and n is at least 10. Checked: sample size only (no groups or cells; no individual values stored). This lowers the risk of identifying a participant; it does not remove it.
 
 # the one-way appendix is stable
 
@@ -834,6 +769,8 @@
       
       None: the APA numbers in block A determine the result.
       
+      Correlations are what APA does not ask for. Summary statistics cannot replace them: they depend on which values belong together, which only the raw data hold.
+      
       ### C. Analysis choices
       
       | Choice | Answer |
@@ -847,7 +784,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (2 verified, 12 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 13 coherent, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -924,6 +861,8 @@
       
       None: the APA numbers in block A determine the result.
       
+      Correlations are what APA does not ask for. Summary statistics cannot replace them: they depend on which values belong together, which only the raw data hold.
+      
       ### C. Analysis choices
       
       | Choice | Answer |
@@ -937,7 +876,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (2 verified, 12 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 13 coherent, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -1023,6 +962,8 @@
       | --- | --- | --- |
       | the correlations | shown in block A | APA does not require this; coefficients depend on how the predictors overlap |
       
+      Correlations are what APA does not ask for. Summary statistics cannot replace them: they depend on which values belong together, which only the raw data hold.
+      
       ### C. Analysis choices
       
       | Choice | Answer |
@@ -1037,7 +978,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (12 verified, 25 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 36 coherent, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -1125,6 +1066,8 @@
       | the correlations | shown in block A | APA does not require this; coefficients depend on how the predictors overlap |
       | the X·Z moments | shown in block A | APA does not require this; cannot be derived from X and Z summaries |
       
+      Correlations are what APA does not ask for. Summary statistics cannot replace them: they depend on which values belong together, which only the raw data hold.
+      
       ### C. Analysis choices
       
       | Choice | Answer |
@@ -1140,7 +1083,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (12 verified, 25 coherent, 0 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 36 coherent, 0 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(
@@ -1219,6 +1162,8 @@
       | --- | --- | --- |
       | the correlations | shown in block A | APA does not require this; the paths b and c′ depend on how X and M overlap; the means and SDs do not determine it |
       
+      Correlations are what APA does not ask for. Summary statistics cannot replace them: they depend on which values belong together, which only the raw data hold.
+      
       ### C. Analysis choices
       
       | Choice | Answer |
@@ -1231,7 +1176,7 @@
       
       ### Check at the printed precision
       
-      These numbers passed reprokit's `check_reported()` at the precision printed above (21 verified, 10 coherent, 2 not checkable). The call below runs the same check on the printed values.
+      These numbers passed reprokit's `check_reported()` at the precision printed above (4 verified, 27 coherent, 2 not checkable). The call below runs the same check on the printed values.
       
       ```r
       check_reported(

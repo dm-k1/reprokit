@@ -42,7 +42,8 @@ test_that("every share test builds a formula reprokit accepts", {
     # data; the names themselves may change between reprokit versions.
     v <- share_view(s)
     expect_true(v$verdict %in% reprokit::verdicts(), info = id)
-    expect_true(appendix_possible(v$verdict), info = id)
+    # A correlation cannot be reproduced from summaries: verdict, no appendix.
+    expect_identical(appendix_possible(v$verdict), id != "pearson", info = id)
   }
   mediation <- share_verdict(
     share_formula("mediation", c(y = "c", x = "a")),
@@ -76,7 +77,8 @@ test_that("every practice dataset gets the verdict its answer describes", {
 })
 
 test_that("every practice dataset passes the disclosure check at a threshold of 10", {
-  for (item in practice$share) {
+  # The Pearson dataset stores nothing to disclose: it has a verdict only.
+  for (item in Filter(\(i) i$expected_verdict != "summaries_insufficient", practice$share)) {
     testServer(mod_share_server, args = list(datasets = practice$share), {
       do.call(session$setInputs, c(practice_inputs(item, 10), list(go = 1)))
       disclosure <- result()$disclosure
@@ -551,10 +553,10 @@ test_that("step 3 asks for nothing on the typed route, which would throw it away
 # The appendix is checked at its printed precision (ADR 0040) ----------------------
 
 test_that("the preview shows the check as a completed step, with reasons", {
-  item <- practice$share[["share-06-sleep-stress"]]
+  item <- practice$share[["share-10-mindfulness-rumination"]]
   expect_false(is.null(item))
-  s <- share_verdict(share_formula("pearson", unlist(item$analysis$columns)),
-                     list(data = item$data, test = "pearson"))
+  s <- share_verdict(share_formula("mediation", c(y = "anxiety", x = "mindfulness")),
+                     list(data = item$data, test = "mediation", mediator = "rumination"))
   lines <- share_appendix(s, "No consent.", list(convention = NULL))
   expect_s3_class(lines, "reprokit_appendix")
   words <- txt("share")
@@ -562,9 +564,25 @@ test_that("the preview shows the check as a completed step, with reasons", {
   expect_match(html, words$check_step_title, fixed = TRUE)
   check <- attr(lines, "check")
   expect_match(html, paste0(sum(check$status == "verified"), " verified"), fixed = TRUE)
+  expect_match(html, paste0(sum(check$status == "coherent with the descriptives"),
+                            " coherent with the descriptives"), fixed = TRUE)
+  expect_match(html, paste0(sum(check$status == "coherent with the results"),
+                            " coherent with the results"), fixed = TRUE)
   expect_match(html, "not checkable", fixed = TRUE)
-  # The reason the handler declares for the Pearson descriptives is shown.
+  # The reason the handler declares for the bootstrap interval is shown.
   expect_match(html, check$reason[check$status == "not checkable"][[1L]], fixed = TRUE)
+})
+
+test_that("a Pearson correlation shows the verdict and advice, and no appendix", {
+  testServer(mod_share_server, args = list(datasets = practice$share), {
+    do.call(session$setInputs,
+            c(practice_inputs(practice$share[["share-06-sleep-stress"]]), list(go = 1)))
+    expect_identical(view()$verdict, "summaries_insufficient")
+    expect_match(as.character(output$verdict$html), "raw data", fixed = TRUE)
+    expect_match(as.character(output$appendix$html),
+                 words$appendix_refused, fixed = TRUE)
+    expect_no_error(output$lost)
+  })
 })
 
 test_that("a failed check replaces the download with the message", {

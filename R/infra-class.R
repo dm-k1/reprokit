@@ -148,7 +148,7 @@ sufficient_stats_narration <- function(x) {
   standard <- paste0("Sharing the raw data remains the standard ",
                      "(APA Publication Manual section 1.14, Ethics Code 8.14).")
   tier <- if (suffice && known) tier_lines(get_handler(x$handler), x$verdict, x$additions)
-  if (typed) {
+  if (typed && suffice) {
     c(header, verdict, tier,
       paste("Nothing is stored: typed numbers hold no reproducible summaries, so appendix()",
             "needs a model or data."),

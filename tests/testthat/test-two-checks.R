@@ -41,7 +41,7 @@ test_that("a Welch report with n, M, SD, t, df and p verifies t, df and p", {
   expect_equal(p$results_against, "p_from_t")
   expect_match(p$descriptives_range, " to ")
   # The descriptives are inputs of the chain: coherent, not verified (nothing recomputes them).
-  expect_equal(status_of(checked, "n"), "coherent")
+  expect_equal(status_of(checked, "n"), "coherent with the results")
 })
 
 test_that("p that fits the reported t and df but not the descriptives is inconsistent", {

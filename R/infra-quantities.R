@@ -51,8 +51,15 @@ missing_reasons <- function() {
 }
 
 # Quantities that are descriptives: they come from the data, not from another
-# reported statistic. A number recomputed from one of these is "verified".
+# reported statistic. A number recomputed from n, m or sd alone is "verified"; one that goes
+# through a correlation is at most "coherent with the descriptives" (is_correlation_quantity()).
 descriptive_quantities <- function() c("n", "m", "sd", "r")
+
+# The correlation inputs: r, the elements of a correlation matrix ("r:a|b"), the whole matrix
+# (`r_all`) and the product term's moments (`xz`).
+is_correlation_quantity <- function(quantity) {
+  quantity_base(quantity) %in% c("r", "r_all", "xz")
+}
 
 # Quantities with one value per group or condition; every other quantity is a
 # single number for the whole analysis.

@@ -129,10 +129,13 @@ number of coefficients reported (a paper may leave some out). A plain number.}
 A \code{reprokit_check} object: \verb{$numbers} (a data frame with one row per
 reported number: \code{quantity}; \code{reported}, as given; \code{status}, one of
 \code{"inconsistent"} (either check fails), \code{"verified"} (it holds against the
-descriptives: it is recomputed from \code{n}, \code{m}, \code{sd} or \code{r}), \code{"coherent"} (it
-holds only against the other reported results, or as an input of a relation that
-holds), \code{"not reproducible"}, \code{"unconfirmed"} (it would be checked, but a
-number it needs was not reported) or \code{"not checkable"}; \code{checked_against}, the
+descriptives: it is recomputed from \code{n}, \code{m}, \code{sd} or counts, never through a
+correlation), \code{"coherent with the descriptives"} (it holds against the descriptives, but the
+recomputation goes through a correlation, so verifying it needs the raw data),
+\code{"coherent with the results"} (it holds only against the other reported results, or is
+an input of a relation that holds), \code{"not reproducible"}, \code{"unconfirmed"} (it would
+be checked, but a number it needs was not reported) or \code{"not checkable"};
+\code{checked_against}, the
 relations of both checks joined with "; "; and, for each of the two checks,
 \code{descriptives} and \code{results}, the outcome (\code{"holds"}, \code{"fails"},
 \code{"not reproducible"}, \code{"unconfirmed"} or \code{NA}), \code{descriptives_against} and
@@ -140,7 +143,8 @@ relations of both checks joined with "; "; and, for each of the two checks,
 relation that runs through derived numbers reads \code{"p_from_t (via t_from_descriptives)"}; an unconfirmed check names what it lacks, \code{"t_from_descriptives (needs r)"}), and \code{descriptives_range} and \code{results_range}, the range the check
 derives for the number as \code{"lower to upper"}, taken over the variants that fit
 when it holds and over all the variants of the failing relations when it fails,
-otherwise \code{NA}), \verb{$level} (coverage, 0 to 3), \verb{$missing} (what would raise the
+otherwise \code{NA}), \verb{$level} (coverage, 0 to 3), \verb{$ceiling} (the highest level the test
+reaches from summaries, as a sentence), \verb{$missing} (what would raise the
 level, and the range implied for it: one row per number that raises the level
 on its own, and, when none does, one row with \code{together = TRUE} whose
 \code{quantity} lists the smallest set that raises it jointly, such as \code{"m, sd, r"}),
@@ -205,10 +209,18 @@ test. Each check is \code{"holds"}, \code{"fails"}, \code{"not reproducible"} (a
 the one behind a Cohen's d does not reproduce the number, which is a remark and not
 an accusation), \code{"unconfirmed"} (it would apply, but a number it needs was not
 reported) or \code{NA} (no relation reaches the number). A number that holds against the
-descriptives is \code{"verified"}: recomputed from more basic numbers. One that holds only
-against the other results is \code{"coherent"}: the reported numbers agree with each
-other, but nothing recomputes it from the descriptives. If either check fails the
-number is \code{"inconsistent"}.
+descriptives is \code{"verified"}: recomputed from n, means, SDs or counts. One that holds only
+against the other results is \code{"coherent with the results"}: the reported numbers agree
+with each other, but nothing recomputes it from the descriptives. One that holds
+against the descriptives, but whose recomputation goes through a correlation (the paired
+t and what depends on it, regression and mediation coefficients), is \code{"coherent with the descriptives"}: verifying it needs the raw data. A correlation itself can only be
+coherent with the results. If either check fails the number is \code{"inconsistent"}.
+
+Each check also states the highest level its test can reach from summaries, as
+\verb{$ceiling}: \code{"verified"} for the independent and one-sample t tests, ANOVA and
+chi-squared; \code{"coherent with the descriptives"} for the paired t test, regression and
+mediation; \code{"coherent with the results"} for the Pearson correlation. Adding a
+correlation takes a number one step up that ladder; only the raw data reach the top.
 }
 \examples{
 check_reported("paired", n = "20", t = "2.85", df = "19", p = ".010")

@@ -63,13 +63,6 @@ roundtrip_cases <- function() {
       },
       simulated = function() sufficient_stats(y ~ g * h, data = sim(), test = "factorial")
     ),
-    cor_pearson = list(
-      practice = function() {
-        sufficient_stats(~ sleep_hours + stress, data = practice_data("sleep-stress.csv"),
-                         test = "pearson")
-      },
-      simulated = function() sufficient_stats(~ x + y, data = sim(), test = "pearson")
-    ),
     lm_simple = list(
       practice = function() {
         d <- practice_data("practice-sight-reading.csv")
@@ -142,7 +135,8 @@ test_that("every test type passes the round trip at the printed precision", {
         out <- expect_no_error(suppressWarnings(build()), message = info)
         check <- attr(out, "check")
         expect_false(any(check$status %in% c("inconsistent", "not reproducible")), info = info)
-        expect_true(all(check$status %in% c("verified", "coherent", "not checkable")),
+        expect_true(all(check$status %in% c("verified", "coherent with the descriptives",
+                                            "coherent with the results", "not checkable")),
                     info = info)
         open <- unique(reprokit:::quantity_base(check$quantity[check$status == "not checkable"]))
         expect_setequal(open, expected_not_checkable(name))

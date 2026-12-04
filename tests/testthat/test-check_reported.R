@@ -6,13 +6,18 @@ test_that("a complete paired t-test report is consistent at level 3", {
   expect_true(checked$consistent)
   expect_equal(checked$level, 3L)
   expect_false(any(checked$numbers$status %in% c("inconsistent", "not checkable")))
-  expect_equal(status_of(checked, "t"), "verified")
-  # p is recomputed from n, M, SD and r through t and df (ADR 0036), so it is verified too.
-  expect_equal(status_of(checked, "p"), "verified")
-  # An input to a holding relation is coherent; only an output recomputed from
-  # descriptives is verified.
-  expect_equal(status_of(checked, "n"), "coherent")
-  expect_equal(status_of(checked, "r"), "coherent")
+  # Everything that rests on the correlation between the conditions is coherent with the
+  # descriptives at most; only df, which follows from n, is verified.
+  for (quantity in c("t", "p", "ci_lower", "ci_upper")) {
+    expect_equal(status_of(checked, quantity), "coherent with the descriptives", info = quantity)
+  }
+  expect_equal(status_of(checked, "df"), "verified")
+  # An input to a holding relation that goes through the correlation is coherent with the
+  # descriptives too; only an output recomputed from per-variable summaries is verified.
+  expect_equal(status_of(checked, "n"), "coherent with the descriptives")
+  expect_equal(status_of(checked, "r"), "coherent with the descriptives")
+  expect_equal(checked$ceiling, paste0("Highest level from summaries: coherent with the ",
+                                       "descriptives. Verifying needs the raw data."))
 })
 
 test_that("without r the paired report is level 1 and implies a range for r", {
@@ -24,7 +29,10 @@ test_that("without r the paired report is level 1 and implies a range for r", {
   expect_equal(status_of(checked, "sd"), "unconfirmed")
   expect_equal(checked$numbers$checked_against[checked$numbers$quantity == "m"],
                "t_from_descriptives (needs r)")
-  expect_equal(status_of(checked, "t"), "coherent")
+  expect_equal(status_of(checked, "t"), "coherent with the results")
+  # Reporting r would take t one step up, never to "verified".
+  expect_match(checked$numbers$checked_against[checked$numbers$quantity == "t"],
+               "would make it coherent with the descriptives (needs r)", fixed = TRUE)
   expect_equal(checked$missing$quantity, "r")
   expect_equal(checked$missing$would_reach_level, 3L)
   implied <- checked$implied$r
@@ -63,7 +71,7 @@ test_that("a complete Pearson report is consistent at level 3 with nothing unche
   checked <- run_check("pearson", paper_pearson())
   expect_true(checked$consistent)
   expect_equal(checked$level, 3L)
-  expect_true(all(checked$numbers$status %in% c("verified", "coherent")))
+  expect_true(all(checked$numbers$status == "coherent with the results"))
   expect_equal(nrow(checked$missing), 0L)
 })
 
@@ -140,9 +148,9 @@ test_that("a number with no relation reaching it is not checkable", {
 
 test_that("r that reaches p only through an unreported t is coherent, not 'not checkable'", {
   ok <- check_pearson(r = ".41", df = "28", p = ".024")
-  expect_equal(status_of(ok, "r"), "coherent")
+  expect_equal(status_of(ok, "r"), "coherent with the results")
   # df is a reported result, so p is checked against it, not recomputed from descriptives.
-  expect_equal(status_of(ok, "p"), "coherent")
+  expect_equal(status_of(ok, "p"), "coherent with the results")
   # n is not reported (it is only implied by df), so the descriptives cannot recompute p yet.
   expect_equal(ok$numbers$descriptives[ok$numbers$quantity == "p"], "unconfirmed")
   expect_equal(ok$numbers$descriptives_against[ok$numbers$quantity == "p"], "p_from_t (needs n)")

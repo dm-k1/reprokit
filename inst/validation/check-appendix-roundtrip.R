@@ -8,7 +8,8 @@
 #   not-checkable quantities and the work still to do in tests/testthat/helper-appendix-gaps.R,
 #   which is empty).
 # The table shows, per test type, the cases run, the aborts, the failing numbers, the set
-# mismatches and the number of numbers verified, coherent and not checkable.
+# mismatches and the number of numbers verified, coherent (with the descriptives or with the
+# results) and not checkable.
 # REPROKIT_TEST_TYPES (comma-separated test names) restricts the run; REPROKIT_ROUNDTRIP_N sets
 # the number of simulated datasets per test type (default 6).
 # Run: Rscript inst/validation/check-appendix-roundtrip.R   (after devtools::load_all())
@@ -68,10 +69,6 @@ cases <- list(
                                            data = practice("night-shift-attention.csv"),
                                            test = "factorial"),
     simulated = function(d) sufficient_stats(y ~ g * h, data = d, test = "factorial")),
-  cor_pearson = list(
-    practice = function() sufficient_stats(~ sleep_hours + stress,
-                                           data = practice("sleep-stress.csv"), test = "pearson"),
-    simulated = function(d) sufficient_stats(~ x + y, data = d, test = "pearson")),
   lm_simple = list(
     practice = function() sufficient_stats(stats::lm(
       sight_reading ~ practice_hours, data = practice("practice-sight-reading.csv"))),
@@ -131,7 +128,7 @@ run_case <- function(name, build) {
     check <- attr(res, "check")
     out$failing <- out$failing + sum(check$status %in% c("inconsistent", "not reproducible"))
     out$verified <- out$verified + sum(check$status == "verified")
-    out$coherent <- out$coherent + sum(check$status == "coherent")
+    out$coherent <- out$coherent + sum(startsWith(check$status, "coherent"))
     open <- check$status == "not checkable"
     out$not_checkable <- out$not_checkable + sum(open)
     got <- unique(reprokit:::quantity_base(check$quantity[open]))

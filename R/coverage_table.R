@@ -46,7 +46,8 @@ coverage_text <- function(h, column, generated) {
 #'     number beyond them is needed (the tier is computed from the additions each handler
 #'     declares, not set per test). For the goodness-of-fit test the null proportions are an
 #'     addition only when they are not equal, so the tier depends on the data; the table shows
-#'     the stricter case, `apa_plus_suffices`;
+#'     the stricter case, `apa_plus_suffices`. `summaries_insufficient` for the Pearson correlation,
+#'     whose result is itself a summary that no simpler one gives back;
 #'   * `apa`: what APA style asks a paper to report;
 #'   * `sufficient`: the quantities that determine every reported result;
 #'   * `missing`: sufficient but not in APA, and not covered by an identity, each with
