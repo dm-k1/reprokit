@@ -24,12 +24,14 @@ analysis:
   columns:
     x: sleep_hours
     y: stress
-expected_verdict: apa_suffices
+expected_verdict: summaries_insufficient
 question: >
   In Publish data, pick this practice dataset and run it. Is the reason for not sharing a good one? Would summary statistics be enough, and
   what would readers still lose?
 answer: >
-  Summary statistics suffice: n, r and its interval, with each variable's mean and SD,
-  describe the relation fully. A data owner's contract is a good reason. Readers lose the
-  scatterplot, so they cannot see outliers, curvature or restricted ranges behind the
-  single number.
+  Summary statistics do not suffice for a correlation: r cannot be computed from summary
+  statistics, and reproducing it needs the raw data. n and r give t, p and the confidence
+  interval, but r itself can only be reported, not reproduced. A data owner's contract is a
+  good reason not to share the raw data, and then the correlation stays unverifiable for
+  readers. They also lose the scatterplot, so they cannot see outliers, curvature or
+  restricted ranges behind the single number.

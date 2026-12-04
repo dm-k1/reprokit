@@ -53,8 +53,8 @@
 #' @param extra Names of further numbers to add after block D, or `"all"`. They are
 #'   statistics conventionally reported for the test, beyond what APA style asks for, that
 #'   the stored summaries determine: `"eta2"` and `"omega2"` for an independent t test or a
-#'   one-way ANOVA, `"partial_eta2"` and `"partial_omega2"` for a factorial ANOVA, `"r2"` for
-#'   a Pearson correlation, the R-squared and F of each mediation model, or `"beta"` for the
+#'   one-way ANOVA, `"partial_eta2"` and `"partial_omega2"` for a factorial ANOVA, the
+#'   R-squared and F of each mediation model, or `"beta"` for the
 #'   standardized coefficients of a regression. Paired and one-sample t tests offer none.
 #'   This can be narrower than what [check_reported()] accepts: a paper may print, say, an
 #'   eta squared for a paired t test and it can still be checked, but it is not offered here.
@@ -63,7 +63,8 @@
 #'   of the appendix does not change.
 #' @return A character vector of markdown lines, class `reprokit_appendix`. The attribute
 #'   `check` is a data frame with one row per printed number: `quantity`, `printed` (the string
-#'   as printed), `status` (`"verified"`, `"coherent"` or `"not checkable"`), `detail` (the
+#'   as printed), `status` (`"verified"`, `"coherent with the descriptives"`,
+#'   `"coherent with the results"` or `"not checkable"`), `detail` (the
 #'   relations that checked it) and `reason` (why a number is not checkable). Refuses with an
 #'   error of class `reprokit_impossible` when summaries do not suffice. Refuses with an error
 #'   of class `reprokit_error_roundtrip` when the numbers it would print, passed to
@@ -152,6 +153,7 @@ appendix_lines <- function(h, s, choices, extra, reason, digits, digits_added) {
     "",
     appendix_block_a(h, s, vals, answers, labels, digits),
     appendix_block_b(h, vals, labels, digits_added),
+    appendix_correlation_note(h),
     appendix_block_c(h, s, answers, labels),
     appendix_block_d(h),
     appendix_block_extras(h, s, answers, extra, digits),
@@ -487,6 +489,15 @@ appendix_block_b <- function(h, vals, labels, digits) {
   }, character(1), USE.NAMES = FALSE)
   c(out, appendix_row(c("Number", "Value", "Why it is needed")),
     appendix_row(c("---", "---", "---")), rows, "")
+}
+
+# One sentence for the analyses whose numbers rest on correlations: they are what APA does
+# not ask for, and summaries cannot stand in for them.
+appendix_correlation_note <- function(h) {
+  if (!any(is_correlation_quantity(h$sufficient))) return(character())
+  c(paste("Correlations are what APA does not ask for. Summary statistics cannot replace",
+          "them: they depend on which values belong together, which only the raw data hold."),
+    "")
 }
 
 # An added number as printed in block B (at `digits`), or NULL when block A shows it.

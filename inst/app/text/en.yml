@@ -451,7 +451,8 @@ share:
   download: Download the appendix (.md)
   check_step_title: Checked with reprokit at the printed precision
   check_step_counts: >-
-    {verified} verified, {coherent} coherent, {not_checkable} not checkable.
+    {verified} verified, {coherent_descriptives} coherent with the descriptives,
+    {coherent_results} coherent with the results, {not_checkable} not checkable.
     The numbers were passed to the check exactly as the appendix prints them.
   check_step_open: "Not checkable, and why:"
   lost_title: What readers lose without the raw data
@@ -515,8 +516,17 @@ statuses:
     checked: true
     icon: circle-check
     class: success
-    meaning: Recomputed from the descriptives (n, M, SD, r), also through t and df; it matches.
-  coherent:
+    meaning: >-
+      Recomputed from n, means, SDs or counts, also through t and df; it matches. A number
+      that rests on a correlation is never verified.
+  coherent with the descriptives:
+    checked: true
+    icon: check
+    class: info
+    meaning: >-
+      Agrees with the reported descriptives, but the recomputation goes through a correlation.
+      Verifying it needs the raw data.
+  coherent with the results:
     checked: true
     icon: check
     class: info

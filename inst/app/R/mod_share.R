@@ -691,7 +691,9 @@ appendix_check_ui <- function(appendix, words) {
     title = words$check_step_title,
     p(class = "mb-1",
       fill_in(words$check_step_counts, verified = count("verified"),
-              coherent = count("coherent"), not_checkable = count("not checkable"))),
+              coherent_descriptives = count("coherent with the descriptives"),
+              coherent_results = count("coherent with the results"),
+              not_checkable = count("not checkable"))),
     if (nrow(open) > 0L) {
       reasons <- unique(open$reason)
       tagList(

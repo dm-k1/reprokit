@@ -31,10 +31,19 @@
 #' the one behind a Cohen's d does not reproduce the number, which is a remark and not
 #' an accusation), `"unconfirmed"` (it would apply, but a number it needs was not
 #' reported) or `NA` (no relation reaches the number). A number that holds against the
-#' descriptives is `"verified"`: recomputed from more basic numbers. One that holds only
-#' against the other results is `"coherent"`: the reported numbers agree with each
-#' other, but nothing recomputes it from the descriptives. If either check fails the
-#' number is `"inconsistent"`.
+#' descriptives is `"verified"`: recomputed from n, means, SDs or counts. One that holds only
+#' against the other results is `"coherent with the results"`: the reported numbers agree
+#' with each other, but nothing recomputes it from the descriptives. One that holds
+#' against the descriptives, but whose recomputation goes through a correlation (the paired
+#' t and what depends on it, regression and mediation coefficients), is `"coherent with
+#' the descriptives"`: verifying it needs the raw data. A correlation itself can only be
+#' coherent with the results. If either check fails the number is `"inconsistent"`.
+#'
+#' Each check also states the highest level its test can reach from summaries, as
+#' `$ceiling`: `"verified"` for the independent and one-sample t tests, ANOVA and
+#' chi-squared; `"coherent with the descriptives"` for the paired t test, regression and
+#' mediation; `"coherent with the results"` for the Pearson correlation. Adding a
+#' correlation takes a number one step up that ladder; only the raw data reach the top.
 #'
 #' @param test The test the numbers come from, in the vocabulary of [sufficient_stats()]:
 #'   `"student"`, `"welch"` (two independent groups; the name fixes the variant),
@@ -139,10 +148,13 @@
 #' @return A `reprokit_check` object: `$numbers` (a data frame with one row per
 #'   reported number: `quantity`; `reported`, as given; `status`, one of
 #'   `"inconsistent"` (either check fails), `"verified"` (it holds against the
-#'   descriptives: it is recomputed from `n`, `m`, `sd` or `r`), `"coherent"` (it
-#'   holds only against the other reported results, or as an input of a relation that
-#'   holds), `"not reproducible"`, `"unconfirmed"` (it would be checked, but a
-#'   number it needs was not reported) or `"not checkable"`; `checked_against`, the
+#'   descriptives: it is recomputed from `n`, `m`, `sd` or counts, never through a
+#'   correlation), `"coherent with the descriptives"` (it holds against the descriptives, but the
+#'   recomputation goes through a correlation, so verifying it needs the raw data),
+#'   `"coherent with the results"` (it holds only against the other reported results, or is
+#'   an input of a relation that holds), `"not reproducible"`, `"unconfirmed"` (it would
+#'   be checked, but a number it needs was not reported) or `"not checkable"`;
+#'   `checked_against`, the
 #'   relations of both checks joined with "; "; and, for each of the two checks,
 #'   `descriptives` and `results`, the outcome (`"holds"`, `"fails"`,
 #'   `"not reproducible"`, `"unconfirmed"` or `NA`), `descriptives_against` and
@@ -152,7 +164,8 @@
 #'   (needs r)"`), and `descriptives_range` and `results_range`, the range the check
 #'   derives for the number as `"lower to upper"`, taken over the variants that fit
 #'   when it holds and over all the variants of the failing relations when it fails,
-#'   otherwise `NA`), `$level` (coverage, 0 to 3), `$missing` (what would raise the
+#'   otherwise `NA`), `$level` (coverage, 0 to 3), `$ceiling` (the highest level the test
+#'   reaches from summaries, as a sentence), `$missing` (what would raise the
 #'   level, and the range implied for it: one row per number that raises the level
 #'   on its own, and, when none does, one row with `together = TRUE` whose
 #'   `quantity` lists the smallest set that raises it jointly, such as `"m, sd, r"`),
@@ -307,6 +320,7 @@ print.reprokit_check <- function(x, ...) {
     cat("The analysis is inconsistent with the reported statistics.\n")
   }
   cat(level_words(x$level), "\n", sep = "")
+  cat(x$ceiling, "\n", sep = "")
   for (kind in names(x$variants)) {
     tried <- x$variants[[kind]]
     if (nrow(tried) == 0L) next

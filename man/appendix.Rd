@@ -54,8 +54,8 @@ itself keeps full precision.}
 \item{extra}{Names of further numbers to add after block D, or \code{"all"}. They are
 statistics conventionally reported for the test, beyond what APA style asks for, that
 the stored summaries determine: \code{"eta2"} and \code{"omega2"} for an independent t test or a
-one-way ANOVA, \code{"partial_eta2"} and \code{"partial_omega2"} for a factorial ANOVA, \code{"r2"} for
-a Pearson correlation, the R-squared and F of each mediation model, or \code{"beta"} for the
+one-way ANOVA, \code{"partial_eta2"} and \code{"partial_omega2"} for a factorial ANOVA, the
+R-squared and F of each mediation model, or \code{"beta"} for the
 standardized coefficients of a regression. Paired and one-sample t tests offer none.
 This can be narrower than what \code{\link[=check_reported]{check_reported()}} accepts: a paper may print, say, an
 eta squared for a paired t test and it can still be checked, but it is not offered here.
@@ -66,7 +66,8 @@ of the appendix does not change.}
 \value{
 A character vector of markdown lines, class \code{reprokit_appendix}. The attribute
 \code{check} is a data frame with one row per printed number: \code{quantity}, \code{printed} (the string
-as printed), \code{status} (\code{"verified"}, \code{"coherent"} or \code{"not checkable"}), \code{detail} (the
+as printed), \code{status} (\code{"verified"}, \code{"coherent with the descriptives"},
+\code{"coherent with the results"} or \code{"not checkable"}), \code{detail} (the
 relations that checked it) and \code{reason} (why a number is not checkable). Refuses with an
 error of class \code{reprokit_impossible} when summaries do not suffice. Refuses with an error
 of class \code{reprokit_error_roundtrip} when the numbers it would print, passed to

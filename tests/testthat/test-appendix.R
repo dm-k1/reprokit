@@ -51,11 +51,6 @@ test_that("non-numeric condition labels are left unchanged", {
   expect_false(grepl("group drug", text, fixed = TRUE))
 })
 
-test_that("the Pearson appendix is stable", {
-  s <- sufficient_stats(~ mpg + wt, data = mtcars, test = "pearson")
-  expect_snapshot(print(appendix(s, sharing_reason = sharing)), transform = ascii_safe)
-})
-
 test_that("paired numbers equal t.test(paired = TRUE), rounded as printed", {
   w <- sleep_wide()
   r <- stats::t.test(w$drug1, w$drug2, paired = TRUE)
@@ -87,13 +82,6 @@ test_that("a handler without a declared APA set has no appendix", {
   s <- sufficient_stats(stats::lm(mpg ~ poly(wt, 2), data = mtcars))
   expect_equal(s$handler, "lm")
   expect_error(appendix(s, sharing_reason = sharing), "No appendix for")
-})
-
-test_that("a convention given to a handler without conventions errors", {
-  s <- sufficient_stats(~ mpg + wt, data = mtcars, test = "pearson")
-  expect_error(appendix(s, sharing_reason = sharing, choices = list(convention = "d_z")),
-               "`cor_pearson` has no effect-size convention to declare; drop `choices$convention`.",
-               fixed = TRUE)
 })
 
 # Known answers: the printed strings must equal base R's, rounded as appendix() prints.
@@ -136,17 +124,6 @@ test_that("one-sample numbers equal t.test(x, mu = 0.5)", {
   s <- sufficient_stats(extra ~ 1, data = sleep, test = "one_sample", mu = 0.5)
   expect_t_printed(printed(appendix(s, sharing_reason = sharing,
                                     choices = list(convention = "cohen"))), r)
-})
-
-test_that("Pearson numbers equal cor.test(mpg, wt)", {
-  r <- stats::cor.test(mtcars$mpg, mtcars$wt)
-  s <- sufficient_stats(~ mpg + wt, data = mtcars, test = "pearson")
-  text <- printed(appendix(s, sharing_reason = sharing))
-  expect_match(text, paste0("r(", fmt_df(r$parameter), ") | ", fmt_r(r$estimate), " |"),
-               fixed = TRUE)
-  expect_match(text, paste0("| p | ", fmt_p(r$p.value), " |"), fixed = TRUE)
-  expect_match(text, paste0("[", fmt_r(r$conf.int[1]), ", ", fmt_r(r$conf.int[2]), "] |"),
-               fixed = TRUE)
 })
 
 test_that("the one-way appendix is stable", {
@@ -245,11 +222,11 @@ test_that("an undeclared effect-size convention is shown as not declared (one-wa
 })
 
 test_that("an unknown choice name is refused and the valid names are listed", {
-  s <- sufficient_stats(~ mpg + wt, data = mtcars, test = "pearson")
+  s <- sufficient_stats(extra ~ group, data = sleep, test = "welch")
   expect_error(appendix(s, sharing_reason = sharing, choices = list(coding = "treatment")),
                class = "reprokit_error_input")
   expect_error(appendix(s, sharing_reason = sharing, choices = list(coding = "treatment")),
-               "Unknown choice `coding`.*Valid choices: `level`")
+               "Unknown choice `coding`.*Valid choices: ")
   mt <- datasets::mtcars
   expect_error(appendix(sufficient_stats(lm(mpg ~ wt, mt)), sharing_reason = sharing,
                         choices = list(centering = "none")),

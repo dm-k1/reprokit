@@ -20,7 +20,6 @@ routes <- function() {
                  choices = list(convention = "pooled")),
     student = list(x = t.test(extra ~ group, data = sleep, var.equal = TRUE),
                    dots = list(data = sleep), choices = list(convention = "pooled")),
-    pearson = list(x = cor.test(~ mpg + wt, data = mtcars), dots = list(data = mtcars)),
     oneway = list(x = aov(weight ~ group, PlantGrowth), dots = list()),
     chisq = list(x = chisq.test(table(mtcars$am, mtcars$vs)), dots = list(), extra = character()),
     mediation = list(x = lm(hp ~ wt, mtcars), dots = list(lm(mpg ~ wt + hp, mtcars)))

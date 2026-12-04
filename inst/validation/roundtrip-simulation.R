@@ -1,9 +1,10 @@
 # Round-trip simulation: for each exact handler, random designs ->
-# sufficient_stats() -> reprokit:::reproduce(), compared two ways:
+# sufficient_stats() -> reprokit:::reproduce(), compared two ways (the Pearson correlation has
+# no summaries to store, so it is not part of this round trip):
 #   (1) with the handler's own reported() on the raw data (what the package says the analysis
 #       gives; the oracle is reprokit itself), and
 #   (2) with an independent base-R computation on the raw data, written in this script and not
-#       using reprokit: t.test(), cor.test(), chisq.test(), summary(aov()), anova() and drop1()
+#       using reprokit: t.test(), chisq.test(), summary(aov()), anova() and drop1()
 #       for the factorial SS types I, II and III, summary(lm()) and confint() for the regression
 #       family, and three lm() fits for the mediation paths. The numbers compared are the ones the
 #       handler reports (t, df, p, mean difference, CI bounds, r, chi-squared, V, F, eta2,
@@ -23,7 +24,7 @@
 # and mediation_simple (small paths, large paths, and a mediator that is nearly X); every design
 # is also checked to reach the intended handler, against summary(lm) on the raw data (for mediation,
 # against the paths of the three lm() fits through the handler's own reported()).
-# Result route (ADR 0026): t, cor, chi-squared and aov results, and two-model mediation (ADR 0028),
+# Result route (ADR 0026): t, chi-squared and aov results, and two-model mediation (ADR 0028),
 # shared from the fitted objects and round-tripped the same way.
 # Run: Rscript inst/validation/roundtrip-simulation.R   (after devtools::load_all())
 
@@ -66,11 +67,6 @@ reference_of <- function(name, ex) {
                           conf.level = a$conf_level)
       c(t = unname(tt$statistic), df = unname(tt$parameter), p = tt$p.value,
         mean_diff = mean(d$pre - d$post), ci_lower = tt$conf.int[[1L]], ci_upper = tt$conf.int[[2L]])
-    },
-    cor_pearson = {
-      ct <- stats::cor.test(d$a, d$b, alternative = a$alternative, conf.level = a$conf_level)
-      c(r = unname(ct$estimate), t = unname(ct$statistic), df = unname(ct$parameter),
-        p = ct$p.value, ci_lower = ct$conf.int[[1L]], ci_upper = ct$conf.int[[2L]])
     },
     chisq_independence = {
       tab <- table(d$a, d$b)
@@ -292,16 +288,6 @@ t_paired_design <- function() {
                    alternative = random_alternative(), conf_level = random_conf_level()))
 }
 
-# One random correlation design: true r anywhere in (-0.95, 0.95).
-cor_pearson_design <- function() {
-  n <- sample(10:300, 1L)
-  rho <- runif(1, -0.95, 0.95)
-  a <- rnorm(n)
-  d <- data.frame(a = a * runif(1, 0.1, 10), b = rho * a + sqrt(1 - rho^2) * rnorm(n))
-  list(x = ~ a + b, args = list(data = d, test = "pearson", alternative = random_alternative(),
-                                conf_level = random_conf_level()))
-}
-
 # One random one-way design: k = 2..6 groups, balanced or unbalanced, unequal SDs and means.
 oneway_design <- function(balanced) {
   k <- sample(2:6, 1L)
@@ -355,7 +341,7 @@ factorial_design <- function(balanced, type) {
 
 designs <- list(chisq_independence = chisq_independence_design, chisq_gof = chisq_gof_design,
                 t_independent = t_design, t_one_sample = t_one_sample_design,
-                t_paired = t_paired_design, cor_pearson = cor_pearson_design, lm = lm_design,
+                t_paired = t_paired_design, lm = lm_design,
                 lm_simple = lm_simple_design, lm_multiple = lm_multiple_design,
                 lm_moderation = lm_moderation_design,
                 mediation_simple_small = function() mediation_design("small"),
@@ -396,26 +382,24 @@ result_of <- function(name, ex) {
                                       conf.level = a$conf_level)),
     t_paired = stats::t.test(Pair(pre, post) ~ 1, data = d, mu = a$mu,
                              alternative = a$alternative, conf.level = a$conf_level),
-    cor_pearson = stats::cor.test(~ a + b, data = d, alternative = a$alternative,
-                                  conf.level = a$conf_level),
     chisq_independence = suppressWarnings(stats::chisq.test(table(a = d$a, b = d$b), correct = a$correct)),
     anova_oneway = stats::aov(y ~ g, data = d),
     anova_factorial = stats::aov(y ~ a * b, data = d))
 }
 result_args <- function(name, ex) {
-  if (name %in% c("t_independent", "t_one_sample", "t_paired", "cor_pearson")) {
+  if (name %in% c("t_independent", "t_one_sample", "t_paired")) {
     list(data = ex$args$data)
   } else {
     list()
   }
 }
 result_designs <- list(t_independent = t_design, t_one_sample = t_one_sample_design,
-                       t_paired = t_paired_design, cor_pearson = cor_pearson_design,
+                       t_paired = t_paired_design,
                        chisq_independence = chisq_independence_design,
                        anova_oneway = function() oneway_design(FALSE),
                        anova_factorial = function() factorial_design(TRUE, "III"))
 route_of <- c(t_independent = "t.test", t_one_sample = "t.test", t_paired = "t.test",
-              cor_pearson = "cor.test", chisq_independence = "chisq.test",
+              chisq_independence = "chisq.test",
               anova_oneway = "aov", anova_factorial = "aov")
 result_rows <- lapply(names(result_designs), function(name) {
   h <- get_handler(name)

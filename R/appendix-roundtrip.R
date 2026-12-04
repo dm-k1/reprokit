@@ -3,8 +3,9 @@
 # After appendix() has built its text, the numbers exactly as printed (the strings, so the
 # decimals count) go through check_reported(), which asks whether they belong together within
 # what rounding allows. A number that fails makes appendix() stop (`reprokit_error_roundtrip`);
-# the others are summarised per number as verified, coherent or not checkable and stored on
-# the appendix (`attr(, "check")`). The app reads the same summary: nothing is computed twice.
+# the others are summarised per number as verified, coherent (two levels) or not checkable and
+# stored on the appendix (`attr(, "check")`). The app reads the same summary: nothing is
+# computed twice.
 #
 # What is passed is only what check_reported() takes for the test (`relation_quantities()`);
 # every other printed number counts as not checkable, with the reason the handler declares or,
@@ -205,10 +206,12 @@ run_roundtrip_call <- function(call) {
 }
 
 # The per-number summary of the check results: one row per printed number with its status
-# (verified, coherent, inconsistent, not reproducible or not checkable) and, for a number that
-# is not checkable, the reason. `extra` limits the registry's printed set to the extras asked for.
+# (verified, coherent with the descriptives, coherent with the results, inconsistent, not
+# reproducible or not checkable) and, for a number that is not checkable, the reason. `extra`
+# limits the registry's printed set to the extras asked for.
 roundtrip_summary <- function(h, calls, results, extra) {
-  rank <- c(inconsistent = 5L, "not reproducible" = 4L, verified = 3L, coherent = 2L,
+  rank <- c(inconsistent = 6L, "not reproducible" = 5L, verified = 4L,
+            "coherent with the descriptives" = 3L, "coherent with the results" = 2L,
             unconfirmed = 1L, "not checkable" = 0L)
   rows <- list()
   for (i in seq_along(calls)) {
@@ -316,7 +319,8 @@ abort_roundtrip <- function(h, failed, digits, digits_added) {
 
 # The section that tells the reader the appendix passed, with the runnable calls.
 appendix_block_check <- function(check, digits, digits_added) {
-  status <- table(factor(check$numbers$status, c("verified", "coherent", "not checkable")))
+  status <- table(factor(check$numbers$status, c("verified", "coherent with the descriptives",
+                                                 "coherent with the results", "not checkable")))
   counts <- paste0(status, " ", names(status), collapse = ", ")
   c("### Check at the printed precision", "",
     paste0("These numbers passed reprokit's `check_reported()` at the precision printed above (",
