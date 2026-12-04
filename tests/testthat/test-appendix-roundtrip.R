@@ -118,12 +118,10 @@ roundtrip_cases <- function() {
 }
 
 # The numbers that are not checkable for a test: the ones its handler declares, plus the
-# gaps check_reported() cannot take yet (ADR 0039 part 2 will shrink the gaps, and this
-# expectation with them).
+# work still to do (none).
 expected_not_checkable <- function(name) {
   h <- reprokit:::get_handler(name)
-  gaps <- expected_gaps[[name]]  # nolint: object_usage_linter.
-  if (is.null(gaps)) gaps <- character()
+  gaps <- work_to_do[[name]]  # nolint: object_usage_linter.
   unique(c(names(h$not_checkable), gaps, unconfirmed_extras[[name]]))
 }
 

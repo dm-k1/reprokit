@@ -5,7 +5,7 @@
 #   0 round-trip aborts (reprokit_error_roundtrip),
 #   0 numbers with status inconsistent or not reproducible,
 #   and the not-checkable set equals the declared set in every case (the handler's declared
-#   not-checkable quantities, the ADR 0039 gaps in tests/testthat/helper-appendix-gaps.R and the
+#   not-checkable quantities, the work still to do in tests/testthat/helper-appendix-gaps.R and the
 #   mediation R squared and F, whose degrees of freedom are not printed).
 # The table shows, per test type, the cases run, the aborts, the failing numbers, the set
 # mismatches and the number of numbers verified, coherent and not checkable.
@@ -14,7 +14,7 @@
 # Run: Rscript inst/validation/check-appendix-roundtrip.R   (after devtools::load_all())
 
 source("inst/validation/record.R")
-source("tests/testthat/helper-appendix-gaps.R")  # expected_gaps
+source("tests/testthat/helper-appendix-gaps.R")  # work_to_do
 record_start("check-appendix-roundtrip", seed = 20261201)
 set.seed(20261201)
 
@@ -111,7 +111,7 @@ if (length(wanted) > 0L) {
 
 declared_set <- function(name) {
   h <- reprokit:::get_handler(name)
-  unique(c(names(h$not_checkable), expected_gaps[[name]], unconfirmed_extras[[name]]))
+  unique(c(names(h$not_checkable), work_to_do[[name]], unconfirmed_extras[[name]]))
 }
 
 run_case <- function(name, build) {

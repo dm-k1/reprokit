@@ -349,7 +349,8 @@ complementary_table <- function(h) {
     why = c(text_of("why"), rep(NA_character_, per_kind[2L])),
     covered = c(text_of("covered"), rep(NA_character_, per_kind[2L])),
     values = vapply(quantities, quantity_values, character(1), h = h, USE.NAMES = FALSE),
-    reached = quantities %in% relation_quantities(h),
+    # a whole matrix (r_all, xz) is covered through its elements; it is no single box
+    reached = quantities %in% setdiff(relation_quantities(h), matrix_quantities(names_used(h))),
     stringsAsFactors = FALSE
   )
 }
@@ -366,12 +367,34 @@ all_relations <- function(h) {
 }
 
 # The quantities some relation uses, coefficient dropped. A goodness-of-fit test's H0
-# proportions enter its relations as a test argument, so they count.
+# proportions enter its relations as a test argument, so they count. The matrix quantities
+# `r_all` and `xz` count when every one of their elements is used (matrix_quantities()).
 relation_quantities <- function(h) {
-  used <- relation_bases(as.character(unlist(lapply(all_relations(h), function(rel) {
-    c(rel$inputs, rel$output)
-  }))))
-  c(used, intersect("p0", h$test_args))
+  named <- names_used(h)
+  c(relation_bases(named), intersect("p0", h$test_args), matrix_quantities(named))
+}
+
+# Every quantity name (coefficient kept) some relation of the handler takes or gives.
+names_used <- function(h) {
+  as.character(unlist(lapply(all_relations(h), function(rel) c(rel$inputs, rel$output))))
+}
+
+# The whole-matrix quantities a regression's relations take element by element: `r_all`, the
+# correlation of every pair of the model's variables ("r:a|b"), and `xz`, the moments of the
+# product term (its mean, its SD and its correlations with every other variable). One counts
+# only when every element is a quantity some relation uses, so a relation that took part of
+# the matrix would not make the whole of it checkable.
+matrix_quantities <- function(named) {
+  vars <- sub("^m:", "", grep("^m:", named, value = TRUE))
+  pairs <- strsplit(sub("^r:", "", grep("^r:.+[|]", named, value = TRUE)), "|", fixed = TRUE)
+  linked <- function(a, b) any(vapply(pairs, setequal, logical(1), c(a, b)))
+  with_all <- function(v) all(vapply(setdiff(vars, v), linked, logical(1), v))
+  found <- character()
+  if (length(vars) >= 2L && all(vapply(vars, with_all, logical(1)))) found <- "r_all"
+  product <- grep(":", vars, fixed = TRUE, value = TRUE)
+  moments <- function(v) all(c(paste0("m:", v), paste0("sd:", v)) %in% named) && with_all(v)
+  if (length(product) > 0L && all(vapply(product, moments, logical(1)))) found <- c(found, "xz")
+  found
 }
 
 # How many numbers a quantity takes in a test: one per condition (or category), one per

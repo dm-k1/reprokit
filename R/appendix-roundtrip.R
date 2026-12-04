@@ -114,6 +114,11 @@ roundtrip_lm <- function(h, s, answers, extra, digits) {
   if (!is.null(model)) args[names(model)] <- model
   args$n <- as.character(s$stats$n)
   args$sd <- stats::setNames(x$sd, x$vars)
+  if (!simple) {
+    # The printed means and correlation matrix as well: every printed element is passed.
+    args$m <- stats::setNames(x$m, x$vars)
+    args$r <- structure(x$cors, dimnames = list(x$vars, x$vars))
+  }
   if (simple) {
     predictor <- setdiff(x$terms, "(Intercept)")
     args$sd <- unname(x$sd[match(c(predictor, "(response)"), x$vars)])
@@ -131,7 +136,9 @@ roundtrip_lm <- function(h, s, answers, extra, digits) {
 roundtrip_mediation <- function(h, s, extra, digits) {
   x <- mediation_table_text(s, digits)
   args <- list(b = x$b, se = x$se, t = x$t, p = x$p, df = x$df, n = as.character(s$stats$n),
-               indirect = x$indirect)
+               indirect = x$indirect, m = stats::setNames(x$m, x$vars),
+               sd = stats::setNames(x$sd, x$vars),
+               r = structure(x$cors, dimnames = list(x$vars, x$vars)))
   models <- c("a", "b", "c")
   for (q in intersect(extra, c("r2", "f"))) {
     text <- appendix_extra_text(h$extras[[q]], s, list(), digits)

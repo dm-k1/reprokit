@@ -1,20 +1,23 @@
 # What the appendix prints but check_reported() cannot check, shared by the gaps test and the
 # round-trip test (ADR 0039 point 7, ADR 0040).
 #
-# check_reported() takes the matrix inputs (per-variable moments, the correlation matrix) for
-# regression, moderation and mediation; what is left below is what no relation uses. The list
-# only shrinks: a quantity is never hidden to make it shorter.
+# Two kinds, kept apart. A printed quantity no relation uses is either not checkable by nature,
+# with a reason the handler declares (`not_checkable`, shown in the coverage table and in the
+# appendix), or work still to do. The second list is empty: a quantity is never hidden to keep
+# it short, and a new gap would go here until a relation takes it.
+#
+# The matrices (`r_all`, and `xz`, the product term's mean, SD and correlations) are not gaps:
+# the relations take them element by element, and relation_quantities() counts one as used
+# when all its elements are.
 
-expected_gaps <- list(
-  # Descriptives of the variables are not part of the correlation's relations.
-  cor_pearson = c("m", "sd"),
-  # Regression moments: the correlation matrix (r_all) and the X-by-Z moments (xz) are inputs
-  # the appendix prints, but no relation takes them as a whole; the indirect effect's CI is
-  # not derived from the descriptives.
-  lm_multiple = "r_all",
-  lm_moderation = c("r_all", "xz"),
-  mediation_simple = c("indirect_ci_lower", "indirect_ci_upper", "r_all")
-)
+# Handlers with a printed quantity no relation takes and no declared reason: none.
+work_to_do <- list()
+
+# Printed quantities that are not checkable by nature, with the reason, from the registry.
+# cor_pearson: r and n fix t, df, p and the CI, and none depends on the variables' means and
+#   SDs. mediation_simple: the indirect effect's CI is a bootstrap interval, a function of
+#   the cases, not of the summaries.
+unchecked_by_nature <- function(name) reprokit:::get_handler(name)$not_checkable
 
 printed_but_unchecked <- function(name) {
   h <- reprokit:::get_handler(name)
