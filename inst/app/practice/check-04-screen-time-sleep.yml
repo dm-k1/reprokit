@@ -36,4 +36,4 @@ answer: >
   Everything agrees: df follows from n, and p and the CI follow from r and n. But
   the best a correlation can reach from summaries is "coherent with the results". The
   means and SDs say nothing about r, so r itself cannot be recomputed. Verifying it
-  needs the raw data, or at least the paired scores.
+  needs the raw data.
