@@ -115,8 +115,17 @@ check_numbers <- function(id, reported, args = list(), claimed = "") {
   reported <- reported[names(reported) %in% offered_quantities(id)]
   tests <- unlist(test_entry(id)$check$tests)
   run <- function(test) {
+    # Degenerate input (n = 1 per group, df = 0) makes the statistics engine
+    # warn "NaNs produced" many times; the screen already shows the outcome.
     tryCatch(
-      do.call(reprokit::check_reported, c(list(test), reported, args)),
+      withCallingHandlers(
+        do.call(reprokit::check_reported, c(list(test), reported, args)),
+        warning = function(w) {
+          if (grepl("NaNs produced", conditionMessage(w), fixed = TRUE)) {
+            invokeRestart("muffleWarning")
+          }
+        }
+      ),
       error = identity
     )
   }

@@ -568,6 +568,10 @@ share_boxes <- function(v, words) {
     result_box(boxes$publish, share_publish_text(v, words), NULL, "file-lines"),
     if (v$typed) {
       result_box(boxes$disclosure, words$disclosure_none, NULL, "shield-halved")
+    } else if (identical(v$verdict, "summaries_insufficient")) {
+      # No summaries are stored, so no disclosure check ran.
+      result_box(boxes$disclosure, words$disclosure_na,
+                 words$disclosure_na_text, "shield-halved")
     } else {
       result_box(
         boxes$disclosure,
@@ -615,7 +619,7 @@ share_verdict_ui <- function(v, words) {
       }
     ),
     div(
-      if (!v$typed) {
+      if (!v$typed && !identical(v$verdict, "summaries_insufficient")) {
         explain(
           title = words$boxes$disclosure,
           p(fill_in(words$disclosure_text,

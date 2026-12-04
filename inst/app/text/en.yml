@@ -23,7 +23,8 @@ app:
   intro: >-
     **Reading a paper?** Check whether its numbers add up.
     **Can't share your data?** Find out which summary numbers let others
-    reproduce your results.
+    reproduce your results. To try it first, open **Help**, then **Practice
+    examples**; for Publish data, choose **Practice dataset** as the source.
 
 tabs:
   check: Check Paper
@@ -64,7 +65,7 @@ help:
       an appendix to paste into your paper, and what readers lose.
   practice_for: For learning
   practice_steps:
-    - "Sixteen examples: four papers (one from the APA manual, three fictional) and twelve fictional datasets, one for each test."
+    - "Twenty-three examples: eleven papers (one from the APA manual, ten fictional) and twelve fictional datasets, one for each test."
     - Read the story, then try it in Check Paper or Publish data.
     - Decide what you think, then open the answer.
   apa_text: >-
@@ -178,7 +179,7 @@ check:
     beta: Standardized coefficient, one per coefficient above.
     f: The F test of the whole model, one per regression.
   together_note: these are needed together
-  edit_hint: Change any number and press Check again.
+  edit_hint: Change any number and press "Check these numbers".
   exact_title: Why exactly as printed?
   exact_text: >-
     "2.85" means anything from 2.845 to 2.855, and the check uses that whole
@@ -329,7 +330,7 @@ share:
   next_step: Next
   go: Does APA suffice?
   clear: Clear the dataset
-  edit_hint: Change anything and press Check again.
+  edit_hint: Change anything and press "Does APA suffice?".
   working: Checking the dataset; this can take a few seconds...
   source_label: Data
   sources:
@@ -366,6 +367,8 @@ share:
     Nothing to enter here: typed numbers have no appendix to put a reason in,
     and no groups to size. Press Check.
   disclosure_none: No data, nothing to check
+  disclosure_na: Not applicable
+  disclosure_na_text: No summaries are published, so there is nothing to check.
   rds_no_analysis: The model says which analysis it is; go on to the reason.
   test_label: Test
   columns_note: Rows with a missing value in these columns are left out.
@@ -592,7 +595,7 @@ levels:
   - Nothing could be checked.
   - The statistic, df, p and CI agree with each other.
   - The statistic was recomputed from the descriptives.
-  - Everything needed to reproduce the analysis is reported.
+  - Every number the test uses is reported.
 
 glossary:
   Sufficient set: >-
@@ -619,8 +622,8 @@ glossary:
     One set of analysis choices (e.g. Welch's t, two-sided, 95%). All numbers
     of one result must fit the same variant.
   Coverage level: >-
-    How much of the result can be checked, from 0 (nothing) to 3 (everything
-    needed to reproduce it).
+    How much of the result can be checked, from 0 (nothing) to 3 (every number
+    the test uses is reported).
   Implied range: >-
     The range an unreported number must lie in for the others to fit; a
     constraint, not its true value.
@@ -717,7 +720,7 @@ quantities:
     label: "Partial omega squared"
     help: "A less biased partial effect size."
   r_all:
-    label: "Correlations of X, M and Y"
+    label: "Correlations of the predictors and the outcome"
     help: "The three correlations between predictor, mediator and outcome."
   xz:
     label: "Interaction term"

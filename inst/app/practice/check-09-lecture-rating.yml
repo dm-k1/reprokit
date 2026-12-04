@@ -15,7 +15,8 @@ as_printed: >
 question: >
   Type the numbers into Check Paper (test value 4) and say in step 3 that the paper
   states two-sided tests. Do they fit together? Look at the confidence interval and at
-  the p value: do they tell the same story?
+  the p value: do they tell the same story? Then open the "Choices that fit" tab to compare the choices
+  that fit with what the paper claims.
 check:
   test: one_sample
   reported:
