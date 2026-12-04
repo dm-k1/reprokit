@@ -491,12 +491,15 @@ appendix_block_b <- function(h, vals, labels, digits) {
     appendix_row(c("---", "---", "---")), rows, "")
 }
 
-# One sentence for the analyses whose numbers rest on correlations: they are what APA does
-# not ask for, and summaries cannot stand in for them.
+# One sentence for the analyses whose numbers rest on correlations. Where the correlation is
+# an addition (block B, the paired t test) APA does not ask for it; where block A already
+# prints it (regression, mediation) only the point that summaries cannot replace it is made.
 appendix_correlation_note <- function(h) {
   if (!any(is_correlation_quantity(h$sufficient))) return(character())
-  c(paste("Correlations are what APA does not ask for. Summary statistics cannot replace",
-          "them: they depend on which values belong together, which only the raw data hold."),
+  added <- any(is_correlation_quantity(missing_quantities(h)))
+  c(paste0(if (added) "Correlations are what APA does not ask for. " else "",
+           "Summary statistics cannot replace ", if (added) "them" else "the correlations",
+           ": they depend on which values belong together, which only the raw data hold."),
     "")
 }
 
