@@ -97,10 +97,9 @@ may change.
   numbers, computed from the stored summaries and formatted as APA asks:
   pass names, or `"all"`. The statistics conventionally reported for the
   test (eta squared and omega squared for an independent t test or
-  one-way ANOVA, R squared for a Pearson correlation, partial effect
-  sizes for a factorial ANOVA, per-model R squared and F of a mediation,
-  and standardized betas for a regression). Paired and one-sample t
-  tests offer none, though
+  one-way ANOVA, partial effect sizes for a factorial ANOVA, per-model R
+  squared and F of a mediation, and standardized betas for a
+  regression). Paired and one-sample t tests offer none, though
   [`check_reported()`](https://dm-k1.github.io/reprokit/reference/check_reported.md)
   still checks any of these quantities. Invalid names are an input error
   that lists the valid extras; the default appendix is unchanged.
@@ -142,10 +141,10 @@ may change.
     factor level with fewer than `threshold` rows in the fit, counted
     unweighted (rows with weight 0 are not in the fit). The check of 0/1
     columns and their pairwise tables stays.
-  - `t_one_sample`, `t_paired`, `cor_pearson` and `mediation_simple`,
-    which have no groups or cells, say so, so the appendix always names
-    what was checked (“sample size only (no groups or cells; no
-    individual values stored)”).
+  - `t_one_sample`, `t_paired` and `mediation_simple`, which have no
+    groups or cells, say so, so the appendix always names what was
+    checked (“sample size only (no groups or cells; no individual values
+    stored)”).
   - A flag drops the verdict to `summaries_insufficient`. The check
     lowers the risk of identifying a participant; it is not a guarantee
     of anonymity.
@@ -154,8 +153,9 @@ may change.
   [`check_reported()`](https://dm-k1.github.io/reprokit/reference/check_reported.md)
   exactly as printed (block A at `digits`, block B at `digits_added`,
   extras at theirs). The result is kept on the appendix, in
-  `attr(, "check")`, per number as verified, coherent or not checkable
-  (with the reason). If any number is inconsistent or not reproducible,
+  `attr(, "check")`, per number as verified, coherent with the
+  descriptives, coherent with the results or not checkable (with the
+  reason). If any number is inconsistent or not reproducible,
   [`appendix()`](https://dm-k1.github.io/reprokit/reference/appendix.md)
   stops with an error of class `reprokit_error_roundtrip` that names the
   numbers and the failing relation; it points to the input first. A
@@ -178,9 +178,11 @@ may change.
   never an input to the check from the descriptives, so a p that fits
   the reported t and df but not the descriptives is now inconsistent.
   `status` combines the two: `inconsistent` if either fails, `verified`
-  if the check from the descriptives holds for a recomputed number,
-  `coherent` if a check holds without that. Statuses that were
-  `verified` through reported results alone are now `coherent`.
+  if a number is recomputed from per-variable summaries,
+  `coherent with the descriptives` if that recomputation goes through a
+  correlation, and `coherent with the results` if a check holds only
+  against other reported results. Statuses that were `verified` through
+  reported results alone are now `coherent with the results`.
 
 - `check_reported(test, ...)` tests whether reported numbers are
   consistent with each other. `test` is one of `"student"`, `"welch"`,
