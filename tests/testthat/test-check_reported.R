@@ -12,10 +12,10 @@ test_that("a complete paired t-test report is consistent at level 3", {
     expect_equal(status_of(checked, quantity), "coherent with the descriptives", info = quantity)
   }
   expect_equal(status_of(checked, "df"), "verified")
-  # An input to a holding relation that goes through the correlation is coherent with the
-  # descriptives too; only an output recomputed from per-variable summaries is verified.
-  expect_equal(status_of(checked, "n"), "coherent with the descriptives")
-  expect_equal(status_of(checked, "r"), "coherent with the descriptives")
+  # A number that only agrees as an input (n, r) is coherent with the results, and r is
+  # never above that: a correlation is not recomputed from anything.
+  expect_equal(status_of(checked, "n"), "coherent with the results")
+  expect_equal(status_of(checked, "r"), "coherent with the results")
   expect_equal(checked$ceiling, paste0("Highest level from summaries: coherent with the ",
                                        "descriptives. Verifying needs the raw data."))
 })

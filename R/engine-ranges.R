@@ -685,9 +685,9 @@ number_statuses <- function(reported, evaluations, relations, implied = list(),
       # shows that the numbers agree with the descriptives including the correlation.
       made <- first$involved[first$involved$output == quantity, , drop = FALSE]
       if (any(!made$correlation)) status_verified() else status_with_descriptives()
-    } else if (identical(first$outcome, "holds") && any(first$involved$correlation)) {
-      status_with_descriptives()
     } else if ("holds" %in% outcomes) {
+      # A number that only agrees as an input of a relation that holds (n, M, SD, r) is
+      # "with the results", whether or not the relation goes through a correlation.
       status_with_results()
     } else if ("not reproducible" %in% outcomes) {
       "not reproducible"
@@ -696,8 +696,9 @@ number_statuses <- function(reported, evaluations, relations, implied = list(),
     } else {
       "not checkable"
     }
-    # A test whose result is itself a correlation reaches nothing above "with the results".
-    if (identical(ceiling_level, status_with_results()) &&
+    # A correlation is not recomputed from anything, and a test whose result is itself a
+    # correlation reaches nothing above "with the results".
+    if ((identical(ceiling_level, status_with_results()) || is_correlation_quantity(quantity)) &&
           status %in% c(status_verified(), status_with_descriptives())) {
       status <- status_with_results()
     }
