@@ -85,7 +85,7 @@
 #   13. the mediation paths a, b, c and c' (b, SE, t, p, df) equal the three lm() fits;
 #   14. the table of each correct report, printed to the decimals a paper uses, is consistent
 #       and has no inconsistent row;
-#   15. mediation (ADR 0028): a*b is "coherent" with the printed paths when right, its bootstrap
+#   15. mediation (ADR 0028): a*b is "coherent with the results" with the printed paths when right, its bootstrap
 #       CI is "not checkable", and with the b path missing nothing about the indirect is checked;
 #   16. the CI of each mediation path (b -/+ t_crit SE, df n - 2 for a and c, n - 3 for b and c')
 #       printed from confint() of the three lm() fits at 90, 95 and 99 per cent is consistent, the
@@ -230,11 +230,11 @@ status <- function(x) x$numbers$status[x$numbers$quantity == "d"]
 cat("paired d_z =", two(d_z), "-> status", status(d_good), "; wrong sign ->", status(d_bad), "\n")
 checks2 <- c(all(level_rows$independent_fits), all(level_rows$independent_consistent),
              all(level_rows$paired_fits), all(level_rows$paired_consistent),
-             identical(two(d_z), "-1.28"), status(d_good) == "verified",
+             identical(two(d_z), "-1.28"), status(d_good) == "coherent with the descriptives",
              status(d_bad) == "not reproducible", d_bad$consistent)
 cat(if (all(checks2)) "\nPASS" else "\nFAIL",
     ": sleep CIs fit their levels (", sum(checks2[1:4]), "/4 groups of claims), paired d ",
-    "verified and sign-flipped d not reproducible (", sum(checks2[5:8]), "/4)\n", sep = "")
+    "coherent with the descriptives (it rests on r) and sign-flipped d not reproducible (", sum(checks2[5:8]), "/4)\n", sep = "")
 
 # Case 3: PlantGrowth one-way ANOVA -------------------------------------------------------
 pg <- datasets::PlantGrowth
@@ -552,14 +552,14 @@ checks6 <- c(all(reg_rows$coef_diff < 1e-8), all(reg_rows$model_diff < 1e-8),
              all(reg_rows$p_model_diff < 1e-8),
              all(reg_rows$report_consistent), all(reg_rows$no_inconsistent_row),
              all(med_rows$scaled_diff < 1e-8), med_ck$consistent,
-             identical(ind_status(med_ck), c("coherent", "not checkable", "not checkable")), all(ind_status(med_odd) == "not checkable"),
+             identical(ind_status(med_ck), c("coherent with the results", "not checkable", "not checkable")), all(ind_status(med_odd) == "not checkable"),
              med_odd$consistent, all(ci_rows$consistent), all(ci_rows$fits_printed_level_only),
              all(ci_rows$moved_bound_inconsistent))
 names(checks6) <- c("b, SE, t, p equal summary(lm) (3 rows)", "R2, adjusted R2, F equal summary(lm)",
                     "model p equals pf()", "each correct report consistent",
                     "no inconsistent row in a correct report",
                     "mediation paths equal the three lm() fits", "mediation report consistent",
-                    "a*b coherent, its bootstrap CI not checkable (right values)",
+                    "a*b coherent with the results, its bootstrap CI not checkable (right values)",
                     "a*b and its CI not checkable (b path missing)", "absurd a*b does not make it inconsistent",
                     "path CIs from confint() consistent at 90, 95, 99%",
                     "the printed level is the only one that fits",
@@ -576,8 +576,7 @@ cat(if (all(checks6)) "\nPASS" else "\nFAIL",
 # They must equal an independent computation from the raw data with base R (stats::lm, aov,
 # cor, t.test), to the two decimals the appendix prints. Cases: lm standardised betas
 # (mtcars, mpg ~ wt + hp: the slope of lm() on scale()d columns), Student t test eta squared and
-# omega squared is not checked here; eta squared (sleep: t^2 / (t^2 + df)), Pearson R squared
-# (mtcars mpg, wt), one-way eta squared = SSb / SST and omega squared (PlantGrowth), factorial
+# omega squared is not checked here; eta squared (sleep: t^2 / (t^2 + df)), one-way eta squared = SSb / SST and omega squared (PlantGrowth), factorial
 # partial eta squared per effect (ToothGrowth, type III by drop1 on sum contrasts) and the
 # mediation models' R squared and F (mtcars, wt -> hp -> mpg).
 # PASS: every printed extra equals the base R value.
@@ -601,9 +600,6 @@ st <- t.test(extra ~ group, sleep, var.equal = TRUE)
 t_txt <- extras_text(sufficient_stats(extra ~ group, data = sleep, test = "student"),
                      choices = list(convention = "eta2"))
 t2 <- unname(st$statistic)^2
-pr <- cor.test(mt$mpg, mt$wt)
-r2 <- unname(pr$estimate)^2
-p_txt <- extras_text(sufficient_stats(~ mpg + wt, data = mt, test = "pearson"))
 aov1 <- summary(aov(weight ~ group, PlantGrowth))[[1L]]
 ssb <- aov1[1L, "Sum Sq"]
 sst <- sum(aov1[, "Sum Sq"])
@@ -623,7 +619,6 @@ checks7 <- c(
   `lm beta (wt)` = identical(extra_value(lm_txt, "β (standardized), wt"), unbounded2(beta_ref[["scale(wt)"]])),
   `lm beta (hp)` = identical(extra_value(lm_txt, "β (standardized), hp"), unbounded2(beta_ref[["scale(hp)"]])),
   `Student eta2` = identical(extra_value(t_txt, "η²"), apa2(t2 / (t2 + unname(st$parameter)))),
-  `Pearson R2` = identical(extra_value(p_txt, "r²"), apa2(r2)),
   `one-way eta2` = identical(extra_value(o_txt, "η²"), apa2(ssb / sst)),
   `one-way omega2` = identical(extra_value(o_txt, "ω²"),
                                apa2((ssb - aov1[1L, "Df"] * aov1[2L, "Mean Sq"]) / (sst + aov1[2L, "Mean Sq"]))),
@@ -638,14 +633,15 @@ cat(if (all(checks7)) "\nPASS" else "\nFAIL", ": appendix extras known answers (
 # Section 8: the tier per v1 test, and the identity behind each covered addition.
 # The tier follows from the declared additions (sufficient minus APA): none open gives
 # apa_suffices, any open one gives apa_plus_suffices. Expected tiers are written here by hand,
-# from the statistics (r of a paired t is only bounded by t and the descriptives; a regression
+# from the statistics (r of a Pearson correlation is the result itself, so no summaries give it;
+# r of a paired t is only bounded by t and the descriptives; a regression
 # with several predictors needs the predictor correlations; a goodness-of-fit H0 is an addition
 # only when the proportions are not equal), not read back from the registry.
 # The covered identity for simple regression is checked against base R at 1e-12.
 ct <- coverage_table()
 tier_of <- stats::setNames(ct$verdict, ct$test)
 expected_tier <- c(
-  "Pearson correlation test" = "apa_suffices",
+  "Pearson correlation test" = "summaries_insufficient",
   "Paired-samples t-test" = "apa_plus_suffices",
   "Moderation" = "apa_plus_suffices",
   "Multiple regression" = "apa_plus_suffices",
@@ -673,6 +669,11 @@ checks8 <- c(
     identical(sufficient_stats(~ cyl, data = mt, test = "gof")$verdict, "apa_suffices"),
   `unequal H0 proportions is apa_plus_suffices` =
     identical(sufficient_stats(~ cyl, data = mt, test = "gof", p0 = c(.5, .3, .2))$verdict, "apa_plus_suffices"),
+  `Pearson from data is summaries_insufficient and appendix() refuses` = {
+    pe <- sufficient_stats(~ mpg + wt, data = mt, test = "pearson")
+    identical(pe$verdict, "summaries_insufficient") && is.null(pe$stats) &&
+      inherits(tryCatch(appendix(pe, sharing_reason = "x"), error = identity), "reprokit_impossible")
+  },
   `typed paired numbers give apa_plus_suffices, no summaries` = {
     ty <- sufficient_stats(test = "paired", n = "30", m = c("5.1", "4.6"), sd = c("1.2", "1.3"))
     identical(ty$verdict, "apa_plus_suffices") && identical(ty$meta$route, "typed") && is.null(ty$stats)

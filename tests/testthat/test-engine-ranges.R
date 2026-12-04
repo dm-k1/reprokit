@@ -105,13 +105,21 @@ test_that("the headline follows whether anything was evaluated, not the level", 
 })
 
 test_that("verified is only for the output of a holding relation from descriptives", {
-  checked <- check_reported(test = "pearson", n = "32", r = "-0.868", df = "30", p = "< .001",
-                            ci_lower = "-0.934", ci_upper = "-0.744")
-  expect_equal(status_of_domain(checked, "n"), "coherent")
-  expect_equal(status_of_domain(checked, "r"), "coherent")
-  for (q in c("p", "df", "ci_lower", "ci_upper")) {
+  g <- split(datasets::sleep$extra, datasets::sleep$group)
+  tt <- stats::t.test(g[[1L]], g[[2L]])
+  two <- function(x) formatC(unname(x), format = "f", digits = 2)
+  checked <- check_reported(test = "welch", n = c("10", "10"), m = two(vapply(g, mean, 0)),
+                            sd = two(vapply(g, stats::sd, 0)), t = two(tt$statistic),
+                            df = two(tt$parameter),
+                            p = formatC(tt$p.value, format = "f", digits = 3))
+  expect_equal(status_of_domain(checked, "n"), "coherent with the results")
+  for (q in c("t", "df", "p")) {
     expect_equal(status_of_domain(checked, q), "verified")
   }
+  # Pearson has no output recomputed from per-variable summaries: none is verified.
+  pearson <- check_reported(test = "pearson", n = "32", r = "-0.868", df = "30", p = "< .001",
+                            ci_lower = "-0.934", ci_upper = "-0.744")
+  expect_false("verified" %in% pearson$numbers$status)
 })
 
 test_that("apa is built from the design and cannot be hand-written", {

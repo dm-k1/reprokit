@@ -140,7 +140,6 @@ sample_size_cases <- function(n) {
                       handler = "t_one_sample"),
     paired = list(x = Pair(x, y) ~ 1, args = list(data = d, test = "paired"),
                   handler = "t_paired"),
-    pearson = list(x = ~ x + y, args = list(data = d, test = "pearson"), handler = "cor_pearson"),
     mediation = list(x = y ~ x, args = list(data = d, test = "mediation", mediator = "m"),
                      handler = "mediation_simple")
   )

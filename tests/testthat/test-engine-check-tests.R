@@ -85,7 +85,9 @@ test_that("paired d: d_z, d_rm and d_av, signed first minus second, never incons
     paper$d <- fixed(conventions[[convention]], 2)
     checked <- run_check("paired", paper)
     expect_true(checked$consistent, info = convention)
-    expect_equal(status_of(checked, "d"), "verified", info = convention)
+    # d_av needs no correlation; d_z and d_rm do.
+    expected <- if (convention == "d_av") "verified" else "coherent with the descriptives"
+    expect_equal(status_of(checked, "d"), expected, info = convention)
     fitting <- checked$variants$convention
     expect_true(convention %in% fitting$variant[fitting$fits], info = convention)
   }

@@ -186,7 +186,8 @@ test_that("mediation: each path is checked, and a CI of the indirect effect neve
                         t = c(a = "5.00"), n = "50", indirect = "99",
                         indirect_ci_lower = "-7", indirect_ci_upper = "-6")
   expect_true(odd$consistent)
-  expect_false(any(c("inconsistent", "verified", "coherent") %in%
+  expect_false(any(c("inconsistent", "verified", "coherent with the descriptives",
+                     "coherent with the results") %in%
                      odd$numbers$status[grepl("indirect", odd$numbers$quantity)]))
   # a path with a wrong t is flagged
   bad <- check_reported(test = "mediation", b = c(a = "1.0"), se = c(a = "0.2"), t = c(a = "9.00"))
@@ -229,7 +230,7 @@ test_that("mediation: a correct path CI fits, at 90, 95 and 99 percent", {
     expect_true(lv$fits[lv$variant == sprintf("%.2f", level)], info = as.character(level))
     ci <- ck$numbers[grepl("^ci_", ck$numbers$quantity), ]
     expect_identical(nrow(ci), 8L)
-    expect_true(all(ci$status == "coherent"))
+    expect_true(all(ci$status == "coherent with the results"))
   }
 })
 
@@ -266,7 +267,8 @@ test_that("mediation: the indirect effect is checked against a*b, its CI is not 
     summary(lm(mpg ~ wt + hp, mt))$coefficients["hp", 1L]
   good <- run(fmt2(fits))
   expect_true(good$consistent)
-  expect_identical(ind_rows(good)$status[ind_rows(good)$quantity == "indirect"], "coherent")
+  expect_identical(ind_rows(good)$status[ind_rows(good)$quantity == "indirect"],
+                   "coherent with the results")
   # an absurd a*b is now flagged
   odd <- run("-99")
   expect_false(odd$consistent)

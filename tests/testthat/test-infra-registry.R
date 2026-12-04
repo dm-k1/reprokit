@@ -54,7 +54,10 @@ test_that("what a handler says is sufficient is a subset of what its summarise s
     # Handlers that store a covariance matrix store no `sd` or `r` of their own.
     switch(quantity, m = "mean", r_all = , xz = "cov", quantity)
   }
-  with_sufficient <- Filter(function(n) !is.null(get_handler(n)$sufficient), handlers())
+  stores_summaries <- function(n) {
+    !is.null(get_handler(n)$sufficient) && verdict_suffices(get_handler(n)$verdict)
+  }
+  with_sufficient <- Filter(stores_summaries, handlers())
   expect_gt(length(with_sufficient), 0L)
   for (name in with_sufficient) {
     h <- get_handler(name)

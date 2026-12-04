@@ -7,7 +7,7 @@ how <- function(checked, quantity) {
 
 test_that("a coherent number names the relation that would verify it", {
   checked <- check_reported("student", t = "2.10", df = "38", p = "0.042")
-  expect_equal(st(checked, "t"), "coherent")
+  expect_equal(st(checked, "t"), "coherent with the results")
   expect_match(how(checked, "t"), "t_from_descriptives would verify it \\(needs n, m, sd\\)")
   expect_false(grepl("would verify", how(checked, "p")))
 })
@@ -46,7 +46,7 @@ test_that("d from t and n cannot falsify", {
 test_that("eta squared of a t test follows from t and df", {
   ok <- check_reported("student", t = "2.10", df = "38", p = "0.042", eta2 = "0.10")
   expect_true(ok$consistent)
-  expect_equal(st(ok, "eta2"), "coherent")
+  expect_equal(st(ok, "eta2"), "coherent with the results")
   off <- check_reported("student", t = "2.10", df = "38", p = "0.042", eta2 = "0.50")
   expect_true(off$consistent)
   expect_equal(st(off, "eta2"), "not reproducible")

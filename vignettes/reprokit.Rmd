@@ -266,11 +266,16 @@ numbers, such as p from t and df. How to read the output:
   * `inconsistent`: either check fails, for every variant or for every joint
     choice of test, level and tails.
   * `verified`: the check from the descriptives holds, and an output (such as
-    t, df or p) matches what was recomputed from them.
-  * `coherent`: a check holds, but the number is only an input to it, or it
-    fits the other results without being recomputed from the descriptives. For
-    example r, df and p give t, which is compared with p, so r is coherent even
-    though t was not reported.
+    t, df or p) matches what was recomputed from n, means, SDs or counts. A
+    number that rests on a correlation is never verified.
+  * `coherent with the descriptives`: the check from the descriptives holds, but
+    the recomputation goes through a correlation (the t of a paired t-test, a
+    regression coefficient). Verifying it needs the raw data.
+  * `coherent with the results`: a check holds, but the number is only an input
+    to it, or it fits the other results without being recomputed from the
+    descriptives. For example r, df and p give t, which is compared with p, so r
+    is coherent even though t was not reported. A Pearson correlation never gets
+    further than this.
   * `not reproducible`: an effect size that no convention reproduces. This is
     a remark, not a conflict, because the convention is rarely stated.
   * `unconfirmed`: a relation could not be evaluated because another input is
@@ -457,15 +462,19 @@ each other and against n.
 
 When a number is coherent but not verified, the `checked_against` column says which
 relation would verify it and what it needs, for example
-`t_from_descriptives would verify it (needs n, m, sd)`.
+`t_from_descriptives would verify it (needs n, m, sd)`. A correlation is only offered as
+the way from coherent with the results to coherent with the descriptives. Above that, only
+the raw data help, and every check prints the highest level its test reaches from
+summaries (`$ceiling`).
 
 ## Limits
 
 * The check tests agreement between reported numbers, not whether the analysis
   was appropriate or the data plausible. Agreeing numbers can still be wrong.
 * Only the tests in `coverage_table()` are covered: chi-squared, t (one-sample,
-  independent, paired), Pearson, one-way and factorial ANOVA, and the regression
-  family (simple, multiple, moderation, simple mediation). Everything else gets
+  independent, paired), one-way and factorial ANOVA, and the regression family
+  (simple, multiple, moderation, simple mediation) with an appendix, and Pearson
+  as a check only (r cannot be computed from summaries). Everything else gets
   a verdict only.
 * The check is conservative: ambiguity resolves towards silence, because
   flagging a correct paper would be a false accusation.

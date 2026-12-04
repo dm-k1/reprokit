@@ -887,5 +887,5 @@ run_mediation_moments_check <- function(paper, keys, paths = NULL) {
 indirect_untouched <- function(res) {
   rows <- res$numbers[grepl("^indirect", res$numbers$quantity), ]
   ci <- grepl("^indirect_ci", rows$quantity)
-  all(rows$status[ci] == "not checkable") && all(rows$status[!ci] %in% c("coherent", "not checkable"))
+  all(rows$status[ci] == "not checkable") && all(rows$status[!ci] %in% c("coherent with the descriptives", "coherent with the results", "not checkable"))
 }

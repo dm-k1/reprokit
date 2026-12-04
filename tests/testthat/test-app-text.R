@@ -52,7 +52,8 @@ test_that("every icon the app names exists in Font Awesome", {
 
 test_that("every status reprokit can give has an explanation", {
   expect_true(all(
-    c("verified", "coherent", "inconsistent", "not reproducible",
+    c("verified", "coherent with the descriptives", "coherent with the results",
+      "inconsistent", "not reproducible",
       "unconfirmed", "not checkable") %in% names(txt("statuses"))
   ))
   expect_setequal(names(txt("verdicts")), reprokit::verdicts())

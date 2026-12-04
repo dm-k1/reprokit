@@ -114,12 +114,11 @@ test_that("the defaults are what happens when the argument is omitted", {
 })
 
 test_that("appendix() renders every undeclared choice, for every handler", {
-  extra <- list(
-                cor_pearson = sufficient_stats(~ mpg + wt, data = mtcars, test = "pearson"),
-                mediation_simple = sufficient_stats(mpg ~ wt, data = mtcars,
+  extra <- list(mediation_simple = sufficient_stats(mpg ~ wt, data = mtcars,
                                                     test = "mediation", mediator = "hp"))
   for (name in handlers()) {
     if (is.null(get_handler(name)$design)) next  # `lm`: no appendix by design
+    if (name == "cor_pearson") next  # summaries insufficient: no appendix
     s <- if (name %in% names(extra)) extra[[name]] else convention_stats(name)
     expect_identical(s$handler, name)
     expect_error(md <- appendix(s, sharing_reason = sharing), NA, info = name)

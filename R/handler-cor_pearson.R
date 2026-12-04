@@ -1,36 +1,38 @@
 # Pearson correlation test, written as `~ x + y` (as in cor.test).
-# In one line: n and r determine t, df, p and the Fisher-z CI exactly.
-# M and SD of both variables are stored too: they are what a paper's
-# descriptives table reports with r (ADR 0009), and readers need them to
-# interpret r.
+# In one line: r is the result, and no summary statistic simpler than r gives it back, so
+# summaries cannot reproduce it. The verdict is summaries_insufficient: nothing is stored and
+# appendix() refuses. check_reported() still checks r, t, df, p and the Fisher-z CI against
+# each other (coherence only; never "verified", because everything rests on r).
+
+cor_pearson_reason <- paste0(
+  "r cannot be computed from summary statistics; reproducing it needs the raw data. ",
+  "n and r give t, p and the confidence interval, but r itself can only be reported, ",
+  "not reproduced."
+)
 
 register_cor_pearson <- function() {
   register_handler(
     name = "cor_pearson",
     family = "Relationships",
     analysis = "Pearson correlation test",
-    verdict = "apa_suffices",
-    needs = "n, M and SD of both variables, and r",
-    lost = c("checking the scatterplot for outliers and non-linearity",
+    verdict = "summaries_insufficient",
+    needs = "the raw data (r itself cannot be reproduced from summaries)",
+    lost = c("recomputing r itself: it can only be reported, not reproduced",
+             "checking the scatterplot for outliers and non-linearity",
              "Spearman, Kendall or robust alternatives"),
     matches = function(x, test = NULL, ...) {
       inherits(x, "formula") && identical(test, "pearson")
     },
-    summarise = cor_pearson_summarise,
-    reproduce = cor_pearson_reproduce,
+    triage = function(x, ..., threshold) {
+      list(verdict = "summaries_insufficient", reason = cor_pearson_reason)
+    },
     reported = cor_pearson_reported,
-    disclosure = disclosure_sample_size_only,
     formula_tests = "pearson",
     design = apa_design(statistic = "r", effect_size = "r", cells = 2L),
     sufficient = c("n", "r"),
     not_checkable = c(m = "r does not depend on them", sd = "r does not depend on them"),
     # For a correlation the shared variance is r squared, lower case.
     labels = c(r2 = "r\u00b2"),
-    extras = list(
-      r2 = appendix_extra("r\u00b2", function(s, answers, digits) {
-        source_reproduce(s)[["r"]]^2
-      }, TRUE)
-    ),
     relations = cor_pearson_relations(),
     example = function() {
       list(x = ~ mpg + wt, args = list(data = base_data("mtcars"), test = "pearson"))
@@ -88,40 +90,6 @@ pearson_columns <- function(x, data) {
     abort_input("The formula must be `~ x + y`.")
   }
   list(x = mf[[1L]], y = mf[[2L]])
-}
-
-cor_pearson_summarise <- function(x, data, test, alternative = "two.sided", conf_level = 0.95,
-                                  ...) {
-  alternative <- match.arg(alternative, c("two.sided", "less", "greater"))
-  cols <- pearson_columns(x, data)
-  n <- length(cols$x)
-  list(
-    stats = list(
-      n = n,
-      mean = stats::setNames(c(mean(cols$x), mean(cols$y)), all.vars(x)),
-      sd = stats::setNames(c(stats::sd(cols$x), stats::sd(cols$y)), all.vars(x)),
-      r = stats::cor(cols$x, cols$y)
-    ),
-    meta = list(n = n, test = test, alternative = alternative, conf_level = conf_level,
-                variables = all.vars(x))
-  )
-}
-
-cor_pearson_reproduce <- function(s) {
-  n <- s$stats$n
-  r <- s$stats$r
-  df <- n - 2
-  t <- sqrt(df) * r / sqrt(1 - r^2)
-  # Fisher z: atanh(r) is approximately normal with SD 1 / sqrt(n - 3).
-  z <- atanh(r)
-  sigma <- 1 / sqrt(n - 3)
-  conf <- s$meta$conf_level
-  ci <- switch(s$meta$alternative,
-               two.sided = tanh(z + c(-1, 1) * stats::qnorm(1 - (1 - conf) / 2) * sigma),
-               less = c(-1, tanh(z + stats::qnorm(conf) * sigma)),
-               greater = c(tanh(z - stats::qnorm(conf) * sigma), 1))
-  c(r = r, t = t, df = df, p = t_p(t, df, s$meta$alternative),
-    ci_lower = ci[1], ci_upper = ci[2])
 }
 
 cor_pearson_reported <- function(x, data, test, alternative = "two.sided", conf_level = 0.95,

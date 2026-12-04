@@ -88,8 +88,9 @@ the verdict, which is one of:
   the paired t-test, the correlation between conditions). The advice
   names each one, says why, and gives the range the APA numbers imply.
 - `summaries_insufficient`: no summary suffices. Summaries cannot
-  reproduce the analysis, or the groups are so small that summaries are
-  almost the data.
+  reproduce the analysis (a Pearson correlation: r cannot be computed
+  from summaries, so it can only be reported), or the groups are so
+  small that summaries are almost the data.
 
 Every verdict says that sharing the raw data remains the standard (APA
 Publication Manual section 1.14, Ethics Code 8.14). You can also get a
@@ -168,7 +169,7 @@ appendix(s, choices = list(convention = "pooled"),
     #> 
     #> ### Check at the printed precision
     #> 
-    #> These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 3 coherent, 0 not checkable). The call below runs the same check on the printed values.
+    #> These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 0 coherent with the descriptives, 3 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.
     #> 
     #> ```r
     #> check_reported(
@@ -273,16 +274,24 @@ check_reported("welch",
                t = "-1.86", df = "17.8", p = ".079")
 #> The analysis is consistent with the reported statistics.
 #> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
+#> Highest level from summaries: verified
 #> Variants that fit: two-sided
 #> Tests that fit: Welch's t
 #> 
-#>  quantity   reported   status from descriptives against results
-#>         n     10, 10 coherent             holds               -
-#>         m 0.75, 2.33 coherent             holds               -
-#>        sd 1.79, 2.00 coherent             holds               -
-#>         t      -1.86 verified             holds           holds
-#>        df       17.8 verified             holds           holds
-#>         p       .079 verified             holds           holds
+#>  quantity   reported                    status from descriptives
+#>         n     10, 10 coherent with the results             holds
+#>         m 0.75, 2.33 coherent with the results             holds
+#>        sd 1.79, 2.00 coherent with the results             holds
+#>         t      -1.86                  verified             holds
+#>        df       17.8                  verified             holds
+#>         p       .079                  verified             holds
+#>  against results
+#>                -
+#>                -
+#>                -
+#>            holds
+#>            holds
+#>            holds
 #> 
 #>  quantity
 #>         n
@@ -314,8 +323,10 @@ Reading the check output:
 | First line | The numbers are consistent or inconsistent with each other. |
 | Level 0 to 3 | How much could be checked: 0 nothing; 1 statistic, df and p against each other; 2 the statistic recomputed from the descriptives; 3 the whole sufficient set is reported. |
 | `descriptives`, `results` | The two checks per number: recomputed from the descriptives (n, M, SD, r) alone, and against the other reported results. Each is `holds`, `fails`, `not reproducible`, `unconfirmed` or `NA`; the `*_against` and `*_range` columns say with what, and which values the others allow. |
-| `verified` | The check from the descriptives holds for a number it recomputes (t, df, p). |
-| `coherent` | A check holds, but the number is only an input to it, or it fits the other results without being recomputed from the descriptives. |
+| `verified` | The check from the descriptives holds for a number it recomputes from n, M, SD or counts (t, df, p of an independent t-test). Never a number that rests on a correlation. |
+| `coherent with the descriptives` | The check from the descriptives holds, but the recomputation goes through a correlation (paired t, regression, mediation). Verifying it needs the raw data. |
+| `coherent with the results` | A check holds, but the number is only an input to it, or it fits the other results without being recomputed from the descriptives. |
+| Ceiling line | The highest level the test reaches from summaries: verified, coherent with the descriptives, or coherent with the results. |
 | `inconsistent` | Either check fails, under every variant or under every joint choice of the analysis. |
 | `not checkable` | No relation of this test reaches the number. |
 | `unconfirmed` | The number’s relation could not be evaluated because another input is missing. |
@@ -327,13 +338,14 @@ A set of numbers that cannot all be right is reported as inconsistent:
 check_reported("paired", n = "20", t = "2.85", df = "19", p = ".050")
 #> The analysis is inconsistent with the reported statistics.
 #> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).
+#> Highest level from summaries: coherent with the descriptives. Verifying needs the raw data.
 #> Variants that fit: none
 #> 
-#>  quantity reported       status from descriptives against results
-#>         n       20     coherent             holds               -
-#>         t     2.85 inconsistent       unconfirmed           fails
-#>        df       19 inconsistent             holds           fails
-#>         p     .050 inconsistent       unconfirmed           fails
+#>  quantity reported                    status from descriptives against results
+#>         n       20 coherent with the results             holds               -
+#>         t     2.85              inconsistent       unconfirmed           fails
+#>        df       19              inconsistent             holds           fails
+#>         p     .050              inconsistent       unconfirmed           fails
 #> 
 #>  quantity                 descriptives_against results_against
 #>         n                            df_from_n               -
@@ -390,9 +402,13 @@ Version 0.1.0 covers, for share, check and appendix alike:
 - chi-squared tests of independence and goodness of fit;
 - one-sample, independent-samples (Student and Welch) and paired-samples
   t;
-- Pearson correlation;
 - one-way and factorial (two-factor) between-subjects ANOVA;
 - simple, multiple and moderation regression, and simple mediation.
+
+A Pearson correlation is checked only (r, t, p and the confidence
+interval against each other): r cannot be computed from summary
+statistics, so there is no appendix, and sharing a correlation means
+sharing the raw data.
 
 Everything else gets a verdict only: a verdict and advice, but no stored
 statistics and no check (repeated-measures ANOVA, logistic and Poisson
@@ -412,7 +428,7 @@ this README is built, so it is the reference, not a copy:
 | Compare means | One-sample t-test | apa_suffices | n, M, SD, t, df, p, d, CI | n, M, SD | — | — | t, df, p, d, CI | — | tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%); effect-size convention (Cohen’s d, Hedges’ g, eta squared, omega squared); test value mu (default 0) | — |
 | Compare means | One-way ANOVA (between-subjects) | apa_suffices | n, M, SD per condition, F, df1, df2, p, eta2 | n, M, SD per condition | — | — | F, df1, df2, p, eta2 | — | effect-size convention (eta squared, omega squared); variance assumption: equal variances (classical F test, not Welch’s) | eta2, omega2 |
 | Compare means | Factorial ANOVA, two factors (between-subjects) | apa_suffices | n, M, SD per condition, F, df1, df2, p, partial eta2 | n, M, SD per condition | — | — | F, df1, df2, p, partial eta2 | — | SS type for unbalanced designs (type III, type II, type I); effect-size convention (partial eta squared, partial omega squared) | partial eta2, partial omega2 |
-| Relationships | Pearson correlation test | apa_suffices | n, M, SD per variable, r, df, p, CI | n, r | — | — | df, p, CI | M, SD per variable (r does not depend on them) | tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%) | r² |
+| Relationships | Pearson correlation test | summaries_insufficient | n, M, SD per variable, r, df, p, CI | n, r | — | — | df, p, CI | M, SD per variable (r does not depend on them) | tails (two-sided, one-sided (less), one-sided (greater)); confidence level (90%, 95%, 99%) | — |
 | Relationships | Simple regression | apa_suffices | n, M, SD per variable, b, SE, t, p, CI, R², F, df1, df2, model p | n, M, SD per variable, r | — | r (standardized β, sign(b)·√R², or t/√(t²+df)) | b, SE, t, p, CI, R², F, df1, df2, model p | — | confidence level (90%, 95%, 99%); effect-size convention (R², adjusted R²) | standardized beta |
 | Relationships | Multiple regression | apa_plus_suffices | n, M, SD per variable, b, SE, t, p, CI, R², F, df1, df2, model p | n, M, SD per variable, the correlations | the correlations (coefficients depend on how the predictors overlap) | — | b, SE, t, p, CI, R², F, df1, df2, model p | — | confidence level (90%, 95%, 99%); effect-size convention (R², adjusted R²); factor coding | standardized beta |
 | Relationships | Moderation | apa_plus_suffices | n, M, SD per variable, b, SE, t, p, CI, R², F, df1, df2, model p | n, M, SD per variable, the correlations, the X·Z moments | the correlations (coefficients depend on how the predictors overlap); the X·Z moments (cannot be derived from X and Z summaries) | — | b, SE, t, p, CI, R², F, df1, df2, model p | — | confidence level (90%, 95%, 99%); effect-size convention (R², adjusted R²); centering; coding | standardized beta |
@@ -430,17 +446,27 @@ check_reported("oneway", n = c("10", "10", "10"), m = c("5.03", "4.66", "5.53"),
                f = "4.85", df1 = "2", df2 = "27", eta2 = "0.26", p = ".016")
 #> The analysis is consistent with the reported statistics.
 #> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
+#> Highest level from summaries: verified
 #> Effect-size conventions that fit: eta squared
 #> 
-#>  quantity         reported   status from descriptives against results
-#>         n       10, 10, 10 coherent             holds               -
-#>         m 5.03, 4.66, 5.53 coherent             holds               -
-#>        sd 0.58, 0.79, 0.44 coherent             holds               -
-#>         f             4.85 verified             holds           holds
-#>       df1                2 verified             holds           holds
-#>       df2               27 verified             holds           holds
-#>      eta2             0.26 verified             holds           holds
-#>         p             .016 verified             holds           holds
+#>  quantity         reported                    status from descriptives
+#>         n       10, 10, 10 coherent with the results             holds
+#>         m 5.03, 4.66, 5.53 coherent with the results             holds
+#>        sd 0.58, 0.79, 0.44 coherent with the results             holds
+#>         f             4.85                  verified             holds
+#>       df1                2                  verified             holds
+#>       df2               27                  verified             holds
+#>      eta2             0.26                  verified             holds
+#>         p             .016                  verified             holds
+#>  against results
+#>                -
+#>                -
+#>                -
+#>            holds
+#>            holds
+#>            holds
+#>            holds
+#>            holds
 #> 
 #>  quantity
 #>         n
@@ -486,17 +512,27 @@ check_reported("factorial", n = cells, m = matrix(c("4.10", "5.20", "4.80", "7.4
                f = "15.21", df1 = "1", df2 = "36", p = "< .001", eta2 = ".30")
 #> The analysis is consistent with the reported statistics.
 #> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
+#> Highest level from summaries: verified
 #> Effect-size conventions that fit: partial eta squared
 #> 
-#>  quantity               reported   status from descriptives against results
-#>         n         10, 10, 10, 10 coherent             holds               -
-#>         m 4.10, 5.20, 4.80, 7.40 coherent             holds               -
-#>        sd 1.50, 1.50, 1.50, 1.50 coherent             holds               -
-#>         f                  15.21 verified             holds           holds
-#>       df1                      1 verified             holds           holds
-#>       df2                     36 verified             holds           holds
-#>         p                 < .001 verified             holds           holds
-#>      eta2                    .30 verified             holds           holds
+#>  quantity               reported                    status from descriptives
+#>         n         10, 10, 10, 10 coherent with the results             holds
+#>         m 4.10, 5.20, 4.80, 7.40 coherent with the results             holds
+#>        sd 1.50, 1.50, 1.50, 1.50 coherent with the results             holds
+#>         f                  15.21                  verified             holds
+#>       df1                      1                  verified             holds
+#>       df2                     36                  verified             holds
+#>         p                 < .001                  verified             holds
+#>      eta2                    .30                  verified             holds
+#>  against results
+#>                -
+#>                -
+#>                -
+#>            holds
+#>            holds
+#>            holds
+#>            holds
+#>            holds
 #> 
 #>  quantity
 #>         n
@@ -539,15 +575,22 @@ check_reported("chisq", n = matrix(c("30", "10", "20", "40"), 2), chisq = "15.04
                df = "1", p = ".0001", v = ".41")
 #> The analysis is consistent with the reported statistics.
 #> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).
+#> Highest level from summaries: verified
 #> Tests that fit: Yates' continuity correction
 #> Effect-size conventions that fit: none
 #> 
-#>  quantity       reported   status from descriptives  against results
-#>         n 30, 10, 20, 40 coherent             holds                -
-#>     chisq          15.04 verified             holds            holds
-#>        df              1 verified             holds            holds
-#>         p          .0001 verified             holds            holds
-#>         v            .41 verified             holds not reproducible
+#>  quantity       reported                    status from descriptives
+#>         n 30, 10, 20, 40 coherent with the results             holds
+#>     chisq          15.04                  verified             holds
+#>        df              1                  verified             holds
+#>         p          .0001                  verified             holds
+#>         v            .41                  verified             holds
+#>   against results
+#>                 -
+#>             holds
+#>             holds
+#>             holds
+#>  not reproducible
 #> 
 #>  quantity
 #>         n
@@ -588,15 +631,16 @@ check_reported("lm", b = c(wt = "-3.19", hp = "-0.04"), se = c(wt = "0.64", hp =
                t = c(wt = "-5.00", hp = "-3.67"), df2 = "29", k = 2)
 #> The analysis is consistent with the reported statistics.
 #> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).
+#> Highest level from summaries: verified
 #> 
-#>  quantity reported        status from descriptives against results
-#>      b:wt    -3.19      coherent                 -           holds
-#>      b:hp    -0.04      coherent                 -           holds
-#>     se:wt     0.64      coherent                 -           holds
-#>     se:hp     0.01      coherent                 -           holds
-#>      t:wt    -5.00      coherent                 -           holds
-#>      t:hp    -3.67      coherent                 -           holds
-#>       df2       29 not checkable                 -               -
+#>  quantity reported                    status from descriptives against results
+#>      b:wt    -3.19 coherent with the results                 -           holds
+#>      b:hp    -0.04 coherent with the results                 -           holds
+#>     se:wt     0.64 coherent with the results                 -           holds
+#>     se:hp     0.01 coherent with the results                 -           holds
+#>      t:wt    -5.00 coherent with the results                 -           holds
+#>      t:hp    -3.67 coherent with the results                 -           holds
+#>       df2       29             not checkable                 -               -
 #> 
 #>  quantity descriptives_against results_against descriptives_range
 #>      b:wt                    -  t_from_b_se:wt                  -
@@ -623,10 +667,12 @@ variable (the outcome as `"<response> (outcome)"`, a mediation’s
 variables as `"<name> (X)"`, `"(M)"` and `"(Y)"`) and the correlations
 `r` as a named matrix or its lower triangle. Every b, SE, beta, R
 squared, F and model p, and the mediation paths, is then recomputed from
-them, and the check says “verified” or “not consistent”. The ranges are
-derived, not sampled: exact for one or two predictors (with two, the
-standard errors use a bound), a conservative bound for more, and “not
-evaluable” (the number is left unchecked) when the bound does not hold.
+them, and the check says “coherent with the descriptives” or “not
+consistent”: a number that rests on a correlation is never “verified”,
+because only the raw data can verify it. The ranges are derived, not
+sampled: exact for one or two predictors (with two, the standard errors
+use a bound), a conservative bound for more, and “not evaluable” (the
+number is left unchecked) when the bound does not hold.
 
 ``` r
 vars <- c("wt", "hp", "mpg (outcome)")
@@ -638,25 +684,25 @@ res <- check_reported("lm", n = "32",
                       r = r, b = c(wt = "-3.88", hp = "-0.03"), se = c(wt = "0.63", hp = "0.01"),
                       r2 = ".83", f = "69.21", df1 = "2", df2 = "29")
 print(res$numbers[c("quantity", "reported", "status")], row.names = FALSE)
-#>         quantity reported   status
-#>                n       32 coherent
-#>             b:wt    -3.88 verified
-#>             b:hp    -0.03 verified
-#>            se:wt     0.63 verified
-#>            se:hp     0.01 verified
-#>               r2      .83 verified
-#>                f    69.21 verified
-#>              df1        2 coherent
-#>              df2       29 verified
-#>             m:wt     3.22 coherent
-#>             m:hp   146.69 coherent
-#>     m:(response)    20.09 coherent
-#>            sd:wt     0.98 coherent
-#>            sd:hp    68.56 coherent
-#>    sd:(response)     6.03 coherent
-#>          r:wt|hp     0.66 coherent
-#>  r:wt|(response)    -0.87 coherent
-#>  r:hp|(response)    -0.78 coherent
+#>         quantity reported                         status
+#>                n       32 coherent with the descriptives
+#>             b:wt    -3.88 coherent with the descriptives
+#>             b:hp    -0.03 coherent with the descriptives
+#>            se:wt     0.63 coherent with the descriptives
+#>            se:hp     0.01 coherent with the descriptives
+#>               r2      .83 coherent with the descriptives
+#>                f    69.21 coherent with the descriptives
+#>              df1        2      coherent with the results
+#>              df2       29                       verified
+#>             m:wt     3.22 coherent with the descriptives
+#>             m:hp   146.69 coherent with the descriptives
+#>     m:(response)    20.09 coherent with the descriptives
+#>            sd:wt     0.98 coherent with the descriptives
+#>            sd:hp    68.56 coherent with the descriptives
+#>    sd:(response)     6.03 coherent with the descriptives
+#>          r:wt|hp     0.66 coherent with the descriptives
+#>  r:wt|(response)    -0.87 coherent with the descriptives
+#>  r:hp|(response)    -0.78 coherent with the descriptives
 ```
 
 ## Status and limits

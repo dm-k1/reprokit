@@ -33,9 +33,10 @@ test_that("a rounded paper is confirmed by check A and a wrong coefficient is fl
   reported <- list(test = "lm", b = c(wt = two(cf[2, 1]), hp = two(cf[3, 1])),
                    se = c(wt = two(cf[2, 2]), hp = "0.01"), r2 = two(s$r.squared))
   ok <- do.call(check_reported, c(reported, lm_descriptives()))
-  expect_equal(status_of(ok, "b:wt"), "verified")
-  expect_equal(status_of(ok, "r2"), "verified")
-  expect_equal(status_of(ok, "m:wt"), "coherent")
+  # Coefficients and R2 rest on the correlations: coherent at most.
+  expect_equal(status_of(ok, "b:wt"), "coherent with the descriptives")
+  expect_equal(status_of(ok, "r2"), "coherent with the descriptives")
+  expect_equal(status_of(ok, "m:wt"), "coherent with the descriptives")
   expect_false(any(ok$numbers$status == "inconsistent"))
   bad <- do.call(check_reported, c(list(test = "lm", b = c(wt = "-3.50", hp = two(cf[3, 1]))),
                                    lm_descriptives()))
@@ -64,8 +65,8 @@ test_that("a moderation without the product term's row stays unconfirmed, with a
                r = fixed_matrix(r))
   with <- do.call(check_reported, c(list(test = "lm_moderation", b = b, r2 = two(fit$r.squared)),
                                     full))
-  expect_equal(status_of(with, "b:wt:hp"), "verified")
-  expect_equal(status_of(with, "r2"), "verified")
+  expect_equal(status_of(with, "b:wt:hp"), "coherent with the descriptives")
+  expect_equal(status_of(with, "r2"), "coherent with the descriptives")
   expect_false(any(grepl("product term", with$notes)))
 })
 
@@ -85,8 +86,8 @@ test_that("a simple regression takes the descriptives of its predictor and outco
   desc <- lm_descriptives("wt")
   res <- do.call(check_reported, c(list(test = "lm_simple", b = two(s$coefficients[2, 1]),
                                         r2 = two(s$r.squared)), desc))
-  expect_equal(status_of(res, "b:wt"), "verified")
-  expect_equal(status_of(res, "r2"), "verified")
+  expect_equal(status_of(res, "b:wt"), "coherent with the descriptives")
+  expect_equal(status_of(res, "r2"), "coherent with the descriptives")
 })
 
 test_that("mediation paths are confirmed from the three variables' descriptives", {
@@ -99,7 +100,7 @@ test_that("mediation paths are confirmed from the three variables' descriptives"
                         m = stats::setNames(two(colMeans(d)), nm),
                         sd = stats::setNames(two(vapply(d, stats::sd, numeric(1))), nm),
                         r = fixed_matrix(r))
-  expect_equal(status_of(res, "b:a"), "verified")
+  expect_equal(status_of(res, "b:a"), "coherent with the descriptives")
   wrong <- check_reported(test = "mediation", n = "32", b = c(a = "60.00"),
                           m = stats::setNames(two(colMeans(d)), nm),
                           sd = stats::setNames(two(vapply(d, stats::sd, numeric(1))), nm),

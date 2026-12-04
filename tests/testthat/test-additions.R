@@ -14,11 +14,12 @@ test_that("the tier per v1 test follows from the declared additions", {
     expect_identical(tiers[[test]], "apa_plus_suffices", info = test)
   }
   exact <- c("Independent-samples t-test (Student, Welch)", "One-sample t-test",
-             "Pearson correlation test", "One-way ANOVA (between-subjects)")
+             "One-way ANOVA (between-subjects)")
   for (test in exact) {
     expect_identical(tiers[[test]], "apa_suffices", info = test)
   }
-  for (name in handlers()) {
+  expect_identical(tiers[["Pearson correlation test"]], "summaries_insufficient")
+  for (name in setdiff(handlers(), "cor_pearson")) {
     h <- get_handler(name)
     open <- Filter(function(a) is.null(a$covered), h$additions)
     expect_identical(h$verdict, if (length(open) == 0L) "apa_suffices" else "apa_plus_suffices",
@@ -96,7 +97,8 @@ test_that("typed numbers give a verdict, hold no summaries and refuse an appendi
   expect_error(appendix(s, sharing_reason = "x"), class = "reprokit_error_input")
   expect_error(appendix(s, sharing_reason = "x"), "model or data")
   # The first argument can be the test; strings keep their decimals.
-  expect_identical(sufficient_stats("pearson", n = "30", r = ".42")$verdict, "apa_suffices")
+  expect_identical(sufficient_stats("pearson", n = "30", r = ".42")$verdict,
+                   "summaries_insufficient")
   # A reported addition is marked present.
   r_given <- sufficient_stats(test = "paired", n = "30", m = c("5.1", "4.6"),
                               sd = c("1.2", "1.3"), r = ".55")

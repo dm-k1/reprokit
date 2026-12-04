@@ -52,7 +52,7 @@
 # * A Welch df printed at 0 decimals, continuous and Likert data.
 # * lm with n = 10 to 19 (simple, multiple, moderation).
 # * Mediation: the indirect effect printed as round(a * b) and as round(round(a) * round(b)); both
-#   must be "coherent" whenever a, b and the indirect are checked together.
+#   must be "coherent with the results" whenever a, b and the indirect are checked together.
 # * Regression from the descriptives (ADR 0039): the n, the mean and SD of every variable (the
 #   outcome included) and the correlation matrix printed as the appendix does (2 or 3 decimals),
 #   with the coefficient and model numbers recomputed from them: simple regression (1 predictor),
@@ -264,7 +264,7 @@ run_mediation_moments <- function(paper, case) {
   run_mediation_moments_check(paper, case[["keys"]], case[["paths"]])
 }
 
-# A false positive: not consistent. Mediation: also an indirect effect that is not "coherent" when
+# A false positive: not consistent. Mediation: also an indirect effect that is not "coherent with the results" when
 # a, b and the indirect are checked together, or a bootstrap CI that is judged.
 bad_default <- function(res, paper, case) !res$consistent
 bad_mediation <- function(res, paper, case) {
@@ -273,12 +273,13 @@ bad_mediation <- function(res, paper, case) {
     (is.null(case[["paths"]]) || all(c("a", "b") %in% case[["paths"]]))
   if (together) {
     status <- res$numbers$status[res$numbers$quantity == "indirect"]
-    if (!identical(status, "coherent")) return(TRUE)
+    if (!identical(status, "coherent with the results")) return(TRUE)
   }
   FALSE
 }
 
-# With the descriptives the indirect effect is recomputed from them ("verified"), so only
+# With the descriptives the indirect effect is recomputed from them (at most "coherent with the descriptives": the
+# correlation between the variables is an input), so only
 # consistency and the bootstrap CI staying "not checkable" are required.
 bad_mediation_moments <- function(res, paper, case) {
   ci <- res$numbers$status[grepl("^indirect_ci", res$numbers$quantity)]

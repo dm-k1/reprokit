@@ -86,8 +86,9 @@ verdict, which is one of:
 * `apa_plus_suffices`: a few numbers beyond APA style are needed (for the paired t-test,
   the correlation between conditions). The advice names each one, says why, and gives the
   range the APA numbers imply.
-* `summaries_insufficient`: no summary suffices. Summaries cannot reproduce the analysis, or the groups are so small that summaries
-  are almost the data.
+* `summaries_insufficient`: no summary suffices. Summaries cannot reproduce the analysis (a
+  Pearson correlation: r cannot be computed from summaries, so it can only be reported),
+  or the groups are so small that summaries are almost the data.
 
 Every verdict says that sharing the raw data remains the standard (APA Publication
 Manual section 1.14, Ethics Code 8.14). You can also get a verdict from typed numbers
@@ -165,8 +166,10 @@ Reading the check output:
 | First line | The numbers are consistent or inconsistent with each other. |
 | Level 0 to 3 | How much could be checked: 0 nothing; 1 statistic, df and p against each other; 2 the statistic recomputed from the descriptives; 3 the whole sufficient set is reported. |
 | `descriptives`, `results` | The two checks per number: recomputed from the descriptives (n, M, SD, r) alone, and against the other reported results. Each is `holds`, `fails`, `not reproducible`, `unconfirmed` or `NA`; the `*_against` and `*_range` columns say with what, and which values the others allow. |
-| `verified` | The check from the descriptives holds for a number it recomputes (t, df, p). |
-| `coherent` | A check holds, but the number is only an input to it, or it fits the other results without being recomputed from the descriptives. |
+| `verified` | The check from the descriptives holds for a number it recomputes from n, M, SD or counts (t, df, p of an independent t-test). Never a number that rests on a correlation. |
+| `coherent with the descriptives` | The check from the descriptives holds, but the recomputation goes through a correlation (paired t, regression, mediation). Verifying it needs the raw data. |
+| `coherent with the results` | A check holds, but the number is only an input to it, or it fits the other results without being recomputed from the descriptives. |
+| Ceiling line | The highest level the test reaches from summaries: verified, coherent with the descriptives, or coherent with the results. |
 | `inconsistent` | Either check fails, under every variant or under every joint choice of the analysis. |
 | `not checkable` | No relation of this test reaches the number. |
 | `unconfirmed` | The number's relation could not be evaluated because another input is missing. |
@@ -207,9 +210,12 @@ Version 0.1.0 covers, for share, check and appendix alike:
 
 * chi-squared tests of independence and goodness of fit;
 * one-sample, independent-samples (Student and Welch) and paired-samples t;
-* Pearson correlation;
 * one-way and factorial (two-factor) between-subjects ANOVA;
 * simple, multiple and moderation regression, and simple mediation.
+
+A Pearson correlation is checked only (r, t, p and the confidence interval against each other):
+r cannot be computed from summary statistics, so there is no appendix, and sharing a
+correlation means sharing the raw data.
 
 Everything else gets a verdict only: a verdict and advice, but no stored statistics
 and no check (repeated-measures ANOVA, logistic and Poisson regression, SEM, rank
@@ -274,7 +280,8 @@ appendix prints: `n`, the mean `m` and SD `sd` of every variable (the outcome as
 `"<response> (outcome)"`, a mediation's variables as `"<name> (X)"`, `"(M)"` and `"(Y)"`)
 and the correlations `r` as a named matrix or its lower triangle. Every b, SE, beta, R
 squared, F and model p, and the mediation paths, is then recomputed from them, and
-the check says "verified" or "not consistent". The ranges are derived, not sampled:
+the check says "coherent with the descriptives" or "not consistent": a number that rests on a correlation is
+never "verified", because only the raw data can verify it. The ranges are derived, not sampled:
 exact for one or two predictors (with two, the standard errors use a bound), a
 conservative bound for more, and "not evaluable" (the number is left unchecked) when the
 bound does not hold.

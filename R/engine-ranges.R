@@ -102,6 +102,8 @@ check_handler <- function(handler, ..., variants = NULL, mu = 0, dims = NULL, p0
     handler = handler,
     numbers = number_status,
     level = level,
+    ceiling = check_ceiling(entry$relations),
+    ceiling_level = check_ceiling_level(entry$relations),
     missing = missing_numbers(entry, known, level, implied),
     variants = variant_fits(evaluations),
     relations = evaluations,
@@ -507,8 +509,12 @@ relation_outcomes <- function(evaluations) {
 # Overall status:
 #   inconsistent  - either check fails
 #   verified      - the output of a holding relation of the descriptives layer, i.e.
-#                   recomputed from n, m, sd or r
-#   coherent      - holds, but only against other reported results, or as an input
+#                   recomputed from n, m or sd, never through a correlation (r, or the
+#                   elements of the correlation matrix): a number that rests on one is
+#                   coherent at most
+#   coherent with the descriptives - holds against the descriptives, but the recomputation goes
+#                   through a correlation
+#   coherent with the results - holds, but only against other reported results, or as an input
 #   not reproducible, unconfirmed, not checkable - as in the layers, in that order
 # A number also counts as involved in a checked relation when it feeds that relation
 # through unchecked ones (the chain): with r, df and p reported, t is derived from
@@ -550,6 +556,12 @@ number_statuses <- function(reported, evaluations, relations, implied = list(),
   inputs_all <- lapply(seq_len(nrow(detail)), function(i) {
     union(direct[[i]], inputs_of(chain_names[[i]]))
   })
+  # Whether a recomputation goes through a correlation, read from the declared inputs of the
+  # relation and of the relations that derived its inputs (never from the values).
+  through_correlation <- vapply(inputs_all, function(inputs) {
+    any(is_correlation_quantity(inputs))
+  }, logical(1))
+  detail$correlation <- through_correlation
   inputs_blame <- lapply(seq_len(nrow(detail)), function(i) {
     open <- chain_names[[i]][!vapply(chain_names[[i]], function(name) {
       holds_key(paste0(detail$layer[i], ":", name))
@@ -661,6 +673,7 @@ number_statuses <- function(reported, evaluations, relations, implied = list(),
       !uses_own_output(rel, implied)
   }, relations)
   have_any <- union(have_results, outputs_of(ran$descriptives))
+  ceiling_level <- check_ceiling_level(relations)
   per_quantity <- lapply(reported_names, function(quantity) {
     first <- layer_outcome(quantity, "descriptives")
     second <- layer_outcome(quantity, "results")
@@ -668,9 +681,14 @@ number_statuses <- function(reported, evaluations, relations, implied = list(),
     status <- if ("fails" %in% outcomes) {
       "inconsistent"
     } else if (identical(first$outcome, "holds") && any(first$involved$output == quantity)) {
-      "verified"
+      # "Verified" never rests on a correlation: a recomputation that goes through one only
+      # shows that the numbers agree with the descriptives including the correlation.
+      made <- first$involved[first$involved$output == quantity, , drop = FALSE]
+      if (any(!made$correlation)) status_verified() else status_with_descriptives()
+    } else if (identical(first$outcome, "holds") && any(first$involved$correlation)) {
+      status_with_descriptives()
     } else if ("holds" %in% outcomes) {
-      "coherent"
+      status_with_results()
     } else if ("not reproducible" %in% outcomes) {
       "not reproducible"
     } else if ("unconfirmed" %in% outcomes) {
@@ -678,11 +696,19 @@ number_statuses <- function(reported, evaluations, relations, implied = list(),
     } else {
       "not checkable"
     }
+    # A test whose result is itself a correlation reaches nothing above "with the results".
+    if (identical(ceiling_level, status_with_results()) &&
+          status %in% c(status_verified(), status_with_descriptives())) {
+      status <- status_with_results()
+    }
     parts <- c(first$against, second$against)
     against <- if (all(is.na(parts))) NA_character_ else paste(parts[!is.na(parts)],
                                                                collapse = "; ")
-    if (status == "coherent") {
-      against <- paste0(against, upgrade_hint(quantity, stalled_any, have_any))
+    if (status == status_with_descriptives()) {
+      against <- paste0(against, "; verifying it needs the raw data")
+    } else if (status == status_with_results()) {
+      against <- paste0(against, upgrade_hint(quantity, stalled_any, have_any, relations,
+                                              ceiling_level))
     }
     list(status = status, against = against, first = first, second = second)
   })
@@ -758,15 +784,24 @@ drop_dominated_waiting <- function(waiting, lacking) {
   }, logical(1))
 }
 
-# What would turn a coherent number into a verified one: the relations that compute it from
-# descriptives (n, m, sd, r) and were not evaluated because an input is missing. Empty when
-# there is none, or when nothing is missing (the relation was skipped for these values, so
-# reporting more would not help). Appended to `checked_against`; the status stays coherent.
-upgrade_hint <- function(quantity, stalled, have) {
+# What would raise a number that holds only against other results: the relations that compute
+# it from descriptives (n, m, sd, r) and were not evaluated because an input is missing. A
+# relation that needs no correlation would verify it. One that goes through a correlation only
+# makes it coherent with the descriptives (above that it is the raw data), so it is offered as
+# that. A test whose ceiling is "with the results" offers nothing. Empty when there is no
+# candidate, or when nothing is missing (the relation was skipped for these values, so
+# reporting more would not help). Appended to `checked_against`; the status does not change.
+upgrade_hint <- function(quantity, stalled, have, relations, ceiling_level = "") {
+  if (identical(ceiling_level, status_with_results())) return("")
   candidates <- Filter(function(rel) {
     rel$output == quantity && any(rel$inputs %in% descriptive_quantities()) &&
       length(setdiff(rel$inputs, have)) > 0L
   }, stalled)
+  free <- vapply(candidates, function(rel) {
+    all(vapply(rel$inputs, correlation_free, logical(1), relations = relations))
+  }, logical(1))
+  goal <- if (any(free)) "verify it" else "make it coherent with the descriptives"
+  if (any(free)) candidates <- candidates[free]
   lacking <- lapply(candidates, function(rel) setdiff(rel$inputs, have))
   # A hint that needs strictly more than another hint of the same number is redundant
   # (Student's df from n alone makes "df from n and sd" noise); ADR 0031.
@@ -776,10 +811,51 @@ upgrade_hint <- function(quantity, stalled, have) {
     }, logical(1)))
   }, logical(1))
   hints <- vapply(which(keep), function(i) {
-    paste0(candidates[[i]]$name, " would verify it (needs ",
+    paste0(candidates[[i]]$name, " would ", goal, " (needs ",
            paste(lacking[[i]], collapse = ", "), ")")
   }, character(1))
   if (length(hints) == 0L) "" else paste0("; ", paste(hints, collapse = "; "))
+}
+
+# The levels a reported number can reach, best first.
+status_verified <- function() "verified"
+status_with_descriptives <- function() "coherent with the descriptives"
+status_with_results <- function() "coherent with the results"
+
+# The highest level a test can reach from summaries, read from its relations alone (never from
+# the numbers a paper reported): "verified" when no relation takes a correlation; "with the
+# descriptives" when a correlation enters together with per-variable summaries (m, sd), as in
+# a paired t, a regression or a mediation; "with the results" when it enters with nothing
+# else per variable, because the correlation is itself the result (a Pearson correlation).
+check_ceiling_level <- function(relations) {
+  with_correlation <- Filter(function(rel) any(is_correlation_quantity(rel$inputs)), relations)
+  if (length(with_correlation) == 0L) return(status_verified())
+  with_summaries <- vapply(with_correlation, function(rel) {
+    any(quantity_base(rel$inputs) %in% c("m", "sd"))
+  }, logical(1))
+  if (any(with_summaries)) status_with_descriptives() else status_with_results()
+}
+
+# The ceiling as the line the check prints.
+check_ceiling <- function(relations) {
+  level <- check_ceiling_level(relations)
+  if (identical(level, status_verified())) {
+    return("Highest level from summaries: verified")
+  }
+  paste0("Highest level from summaries: ", level, ". Verifying needs the raw data.")
+}
+
+# Whether a quantity can be had without a correlation: it is not one, and either nothing
+# derives it (n, M, SD) or some relation derives it from inputs that are themselves free.
+# Read from the declared inputs of the relations alone.
+correlation_free <- function(quantity, relations, seen = character()) {
+  if (is_correlation_quantity(quantity) || quantity %in% seen) return(FALSE)
+  makers <- Filter(function(rel) rel$output == quantity, relations)
+  if (length(makers) == 0L) return(TRUE)
+  any(vapply(makers, function(rel) {
+    all(vapply(rel$inputs, correlation_free, logical(1), relations = relations,
+               seen = c(seen, quantity)))
+  }, logical(1)))
 }
 
 # The kind of variant of the named relations, in words ("convention", "test").
