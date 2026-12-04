@@ -287,3 +287,13 @@ test_that("register_handler validates the new fields", {
   expect_error(register_handler("bad", "f", "a", "summaries_insufficient", "n", lost = "x",
                                 matches = function(x, ...) FALSE, relations = list(1)))
 })
+
+test_that("the t CI range has plain lower and upper names even for named means", {
+  rel <- Filter(function(r) r$name == "ci_lower_from_descriptives",
+                get_handler("t_independent")$relations)[[1L]]
+  box <- list(n = list(lower = c(10, 10), upper = c(10, 10)),
+              m = list(lower = c(`1` = 0.75, `2` = 2.33), upper = c(`1` = 0.75, `2` = 2.33)),
+              sd = list(lower = c(1.79, 2), upper = c(1.79, 2)))
+  out <- relation_range(rel, box, c(test = "welch", level = "0.95"))
+  expect_named(out, c("lower", "upper"))
+})
