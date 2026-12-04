@@ -63,7 +63,7 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
 * `appendix(x, ..., extra = character())` adds a section of further numbers, computed
   from the stored summaries and formatted as APA asks: pass names, or `"all"`. The
   statistics conventionally reported for the test (eta squared and omega squared for an
-  independent t test or one-way ANOVA, R squared for a Pearson correlation, partial
+  independent t test or one-way ANOVA, partial
   effect sizes for a factorial ANOVA, per-model R squared and F of a mediation, and
   standardized betas for a regression). Paired and one-sample t tests offer none, though
   `check_reported()` still checks any of these quantities. Invalid names are an input error
@@ -96,7 +96,7 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
   - `lm_multiple`, `lm_moderation` and the general `lm` flag every factor level with
     fewer than `threshold` rows in the fit, counted unweighted (rows with weight 0 are
     not in the fit). The check of 0/1 columns and their pairwise tables stays.
-  - `t_one_sample`, `t_paired`, `cor_pearson` and `mediation_simple`, which have no
+  - `t_one_sample`, `t_paired` and `mediation_simple`, which have no
     groups or cells, say so, so the appendix always names what was checked ("sample
     size only (no groups or cells; no individual values stored)").
   - A flag drops the verdict to `summaries_insufficient`. The check lowers the risk of
@@ -105,7 +105,7 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
 * `appendix()` checks itself at the precision it prints: the numbers go through
   `check_reported()` exactly as printed (block A at `digits`, block B at `digits_added`,
   extras at theirs). The result is kept on the appendix, in `attr(, "check")`, per number as
-  verified, coherent or not checkable (with the reason). If any number is inconsistent or not
+  verified, coherent with the descriptives, coherent with the results or not checkable (with the reason). If any number is inconsistent or not
   reproducible, `appendix()` stops with an error of class `reprokit_error_roundtrip` that names
   the numbers and the failing relation; it points to the input first. A passing appendix says so
   and gives the runnable `check_reported()` call. `digits` and `digits_added` must be whole
@@ -121,9 +121,11 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
   `results_range`, `$relations` gains `layer` and `chain`, and the app shows the two as
   columns. A reported result is never an input to the check from the descriptives, so a
   p that fits the reported t and df but not the descriptives is now inconsistent.
-  `status` combines the two: `inconsistent` if either fails, `verified` if the check from
-  the descriptives holds for a recomputed number, `coherent` if a check holds without
-  that. Statuses that were `verified` through reported results alone are now `coherent`.
+  `status` combines the two: `inconsistent` if either fails, `verified` if a number is
+  recomputed from per-variable summaries, `coherent with the descriptives` if that
+  recomputation goes through a correlation, and `coherent with the results` if a check holds
+  only against other reported results. Statuses that were `verified` through reported results
+  alone are now `coherent with the results`.
 
 * `check_reported(test, ...)` tests whether reported numbers are consistent with each
   other. `test` is one of `"student"`, `"welch"`, `"one_sample"`, `"paired"`,
