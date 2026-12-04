@@ -36,7 +36,7 @@ First release (lifecycle: experimental). Not on CRAN; names and output may chang
   `coherent with the results` (it holds only against other reported results). A number that
   rests on a correlation (the paired t and everything built on it, regression and
   mediation coefficients) is now at most `coherent with the descriptives`, never `verified`.
-  Numbers recomputed from n, means, SDs or counts stay `verified`. Each check states the
+  Numbers recomputed from n, means, SDs or counts stay `verified`. A level comes from the relations that output a number: a number that only agrees as an input (n, M, SD, r) is `coherent with the results`, and r is never above that. Each check states the
   highest level its test reaches from summaries (`$ceiling`, shown in the print), and the
   upgrade hint never offers a correlation as the route to `verified`. The appendices of the paired t, the regression family and mediation say that correlations
   are what APA does not ask for and summaries cannot replace.

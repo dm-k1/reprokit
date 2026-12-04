@@ -36,7 +36,7 @@ test_that("a rounded paper is confirmed by check A and a wrong coefficient is fl
   # Coefficients and R2 rest on the correlations: coherent at most.
   expect_equal(status_of(ok, "b:wt"), "coherent with the descriptives")
   expect_equal(status_of(ok, "r2"), "coherent with the descriptives")
-  expect_equal(status_of(ok, "m:wt"), "coherent with the descriptives")
+  expect_equal(status_of(ok, "m:wt"), "coherent with the results")
   expect_false(any(ok$numbers$status == "inconsistent"))
   bad <- do.call(check_reported, c(list(test = "lm", b = c(wt = "-3.50", hp = two(cf[3, 1]))),
                                    lm_descriptives()))
