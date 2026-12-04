@@ -289,7 +289,8 @@ mediation_table_text <- function(s, digits) {
     vars = names(s$stats$mean),
     m = appendix_number(unname(s$stats$mean), digits),
     sd = appendix_number(sqrt(diag(cov)), digits),
-    cors = matrix(appendix_number(stats::cov2cor(cov), digits, leading_zero = FALSE),
+    # At least two decimals, as in the regression appendix.
+    cors = matrix(appendix_number(stats::cov2cor(cov), max(digits, 2L), leading_zero = FALSE),
                   nrow = nrow(cov)),
     indirect = appendix_number(reproduced[["indirect"]], mediation_indirect_digits(digits)),
     b = per_path("estimate:", function(v) appendix_number(v, digits)),

@@ -122,13 +122,9 @@ roundtrip_cases <- function() {
 expected_not_checkable <- function(name) {
   h <- reprokit:::get_handler(name)
   gaps <- work_to_do[[name]]  # nolint: object_usage_linter.
-  unique(c(names(h$not_checkable), gaps, unconfirmed_extras[[name]]))
+  # character(): setequal needs a vector even when nothing is declared.
+  unique(c(character(), names(h$not_checkable), gaps))
 }
-
-# A mediation's R squared and F (extras) are passed, but their relations need the models'
-# df1 and df2, which the appendix does not print: unconfirmed, so not checkable. ADR 0039
-# part 2 (or printing those df) will remove them.
-unconfirmed_extras <- list(mediation_simple = c("r2", "f"))
 
 roundtrip_extras_all <- function(name) names(reprokit:::get_handler(name)$extras)
 
@@ -149,8 +145,7 @@ test_that("every test type passes the round trip at the printed precision", {
         expect_true(all(check$status %in% c("verified", "coherent", "not checkable")),
                     info = info)
         open <- unique(reprokit:::quantity_base(check$quantity[check$status == "not checkable"]))
-        expect_setequal(open, expected_not_checkable(name))
-        # Every number that is not checkable says why.
+        expect_setequal(open, expected_not_checkable(name))        # Every number that is not checkable says why.
         expect_false(anyNA(check$reason[check$status == "not checkable"]), info = info)
       }
     }
