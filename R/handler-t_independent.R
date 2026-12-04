@@ -131,8 +131,8 @@ t_independent_relations <- function() {
         h_lower <- min(h_lower, q(df_max) * min(vapply(at, `[[`, numeric(1), "se")))
       }
       m <- interval_bounds(intervals$m)
-      diff_lower <- m$lower[1L] - m$upper[2L]
-      diff_upper <- m$upper[1L] - m$lower[2L]
+      diff_lower <- unname(m$lower[1L] - m$upper[2L])
+      diff_upper <- unname(m$upper[1L] - m$lower[2L])
       if (position == 1L) {
         c(lower = diff_lower - max(half), upper = diff_upper - h_lower)
       } else {
