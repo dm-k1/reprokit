@@ -35,6 +35,7 @@ expected:
   checked: true
   consistent: true
 answer: >
-  Everything adds up, at the highest level (3): t, df, p, d and the CI all follow from
-  the group sizes, means and SDs. With equal groups, Student and Welch give the same t,
-  so both fit. A fully reported simple test: readers lose little without the raw data.
+  Everything adds up: t, df, p, d and the CI all follow from the group sizes, means and
+  SDs, so every number is "verified". With equal groups, Student and Welch give the
+  same t, so both fit. A fully reported simple test: readers lose little without the
+  raw data.

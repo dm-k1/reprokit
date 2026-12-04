@@ -33,4 +33,5 @@ expected:
 answer: >
   Nothing can be checked. A paired test depends on the correlation between the two
   weeks, which the means and SDs do not give. That one number identifies no one; with
-  it, the check reaches level 3. The diaries can stay private.
+  it, the check can reach "coherent with the descriptives", though verifying still needs
+  the raw data. The diaries can stay private.
