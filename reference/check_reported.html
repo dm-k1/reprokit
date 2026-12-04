@@ -193,10 +193,13 @@ number of coefficients reported (a paper may leave some out). A plain number.</p
     <p>A <code>reprokit_check</code> object: <code>$numbers</code> (a data frame with one row per
 reported number: <code>quantity</code>; <code>reported</code>, as given; <code>status</code>, one of
 <code>"inconsistent"</code> (either check fails), <code>"verified"</code> (it holds against the
-descriptives: it is recomputed from <code>n</code>, <code>m</code>, <code>sd</code> or <code>r</code>), <code>"coherent"</code> (it
-holds only against the other reported results, or as an input of a relation that
-holds), <code>"not reproducible"</code>, <code>"unconfirmed"</code> (it would be checked, but a
-number it needs was not reported) or <code>"not checkable"</code>; <code>checked_against</code>, the
+descriptives: it is recomputed from <code>n</code>, <code>m</code>, <code>sd</code> or counts, never through a
+correlation), <code>"coherent with the descriptives"</code> (it holds against the descriptives, but the
+recomputation goes through a correlation, so verifying it needs the raw data),
+<code>"coherent with the results"</code> (it holds only against the other reported results, or is
+an input of a relation that holds), <code>"not reproducible"</code>, <code>"unconfirmed"</code> (it would
+be checked, but a number it needs was not reported) or <code>"not checkable"</code>;
+<code>checked_against</code>, the
 relations of both checks joined with "; "; and, for each of the two checks,
 <code>descriptives</code> and <code>results</code>, the outcome (<code>"holds"</code>, <code>"fails"</code>,
 <code>"not reproducible"</code>, <code>"unconfirmed"</code> or <code>NA</code>), <code>descriptives_against</code> and
@@ -204,7 +207,8 @@ relations of both checks joined with "; "; and, for each of the two checks,
 relation that runs through derived numbers reads <code>"p_from_t (via t_from_descriptives)"</code>; an unconfirmed check names what it lacks, <code>"t_from_descriptives (needs r)"</code>), and <code>descriptives_range</code> and <code>results_range</code>, the range the check
 derives for the number as <code>"lower to upper"</code>, taken over the variants that fit
 when it holds and over all the variants of the failing relations when it fails,
-otherwise <code>NA</code>), <code>$level</code> (coverage, 0 to 3), <code>$missing</code> (what would raise the
+otherwise <code>NA</code>), <code>$level</code> (coverage, 0 to 3), <code>$ceiling</code> (the highest level the test
+reaches from summaries, as a sentence), <code>$missing</code> (what would raise the
 level, and the range implied for it: one row per number that raises the level
 on its own, and, when none does, one row with <code>together = TRUE</code> whose
 <code>quantity</code> lists the smallest set that raises it jointly, such as <code>"m, sd, r"</code>),
@@ -256,10 +260,17 @@ test. Each check is <code>"holds"</code>, <code>"fails"</code>, <code>"not repro
 the one behind a Cohen's d does not reproduce the number, which is a remark and not
 an accusation), <code>"unconfirmed"</code> (it would apply, but a number it needs was not
 reported) or <code>NA</code> (no relation reaches the number). A number that holds against the
-descriptives is <code>"verified"</code>: recomputed from more basic numbers. One that holds only
-against the other results is <code>"coherent"</code>: the reported numbers agree with each
-other, but nothing recomputes it from the descriptives. If either check fails the
-number is <code>"inconsistent"</code>.</p>
+descriptives is <code>"verified"</code>: recomputed from n, means, SDs or counts. One that holds only
+against the other results is <code>"coherent with the results"</code>: the reported numbers agree
+with each other, but nothing recomputes it from the descriptives. One that holds
+against the descriptives, but whose recomputation goes through a correlation (the paired
+t and what depends on it, regression and mediation coefficients), is <code>"coherent with the descriptives"</code>: verifying it needs the raw data. A correlation itself can only be
+coherent with the results. If either check fails the number is <code>"inconsistent"</code>.</p>
+<p>Each check also states the highest level its test can reach from summaries, as
+<code>$ceiling</code>: <code>"verified"</code> for the independent and one-sample t tests, ANOVA and
+chi-squared; <code>"coherent with the descriptives"</code> for the paired t test, regression and
+mediation; <code>"coherent with the results"</code> for the Pearson correlation. Adding a
+correlation takes a number one step up that ladder; only the raw data reach the top.</p>
     </div>
 
     <div class="section level2">
@@ -267,13 +278,14 @@ number is <code>"inconsistent"</code>.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">check_reported</span><span class="op">(</span><span class="st">"paired"</span>, n <span class="op">=</span> <span class="st">"20"</span>, t <span class="op">=</span> <span class="st">"2.85"</span>, df <span class="op">=</span> <span class="st">"19"</span>, p <span class="op">=</span> <span class="st">".010"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The analysis is consistent with the reported statistics.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Highest level from summaries: coherent with the descriptives. Verifying needs the raw data.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Variants that fit: two-sided</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity reported   status from descriptives against results</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         n       20 coherent             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         t     2.85 coherent       unconfirmed           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        df       19 verified             holds           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         p     .010 coherent       unconfirmed           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity reported                    status from descriptives against results</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         n       20 coherent with the results             holds               -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         t     2.85 coherent with the results       unconfirmed           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        df       19                  verified             holds           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         p     .010 coherent with the results       unconfirmed           holds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  quantity                 descriptives_against results_against</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         n                            df_from_n               -</span>
@@ -292,15 +304,22 @@ number is <code>"inconsistent"</code>.</p>
 <span class="r-in"><span>               df <span class="op">=</span> <span class="st">"1"</span>, p <span class="op">=</span> <span class="st">".0001"</span>, v <span class="op">=</span> <span class="st">".41"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The analysis is consistent with the reported statistics.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Highest level from summaries: verified</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Tests that fit: Yates' continuity correction</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Effect-size conventions that fit: none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity       reported   status from descriptives  against results</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         n 30, 10, 20, 40 coherent             holds                -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     chisq          15.04 verified             holds            holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        df              1 verified             holds            holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         p          .0001 verified             holds            holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         v            .41 verified             holds not reproducible</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity       reported                    status from descriptives</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         n 30, 10, 20, 40 coherent with the results             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     chisq          15.04                  verified             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        df              1                  verified             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         p          .0001                  verified             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         v            .41                  verified             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   against results</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  not reproducible</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  quantity</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         n</span>
@@ -337,22 +356,38 @@ number is <code>"inconsistent"</code>.</p>
 <span class="r-in"><span>               n <span class="op">=</span> <span class="st">"32"</span>, indirect <span class="op">=</span> <span class="st">"-1.46"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The analysis is consistent with the reported statistics.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Highest level from summaries: coherent with the descriptives. Verifying needs the raw data.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    quantity reported        status from descriptives against results</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         b:a    46.16      coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         b:b    -0.03      coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         b:c    -5.34      coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   b:c_prime    -3.88      coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        se:a     9.63      coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        se:b     0.01      coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        se:c     0.56      coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  se:c_prime     0.63      coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         t:a     4.80      coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         t:b    -3.52      coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         t:c    -9.56      coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   t:c_prime    -6.13      coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           n       32 not checkable                 -               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    indirect    -1.46      coherent                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    quantity reported                    status from descriptives</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         b:a    46.16 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         b:b    -0.03 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         b:c    -5.34 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   b:c_prime    -3.88 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        se:a     9.63 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        se:b     0.01 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        se:c     0.56 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  se:c_prime     0.63 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         t:a     4.80 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         t:b    -3.52 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         t:c    -9.56 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   t:c_prime    -6.13 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           n       32             not checkable                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    indirect    -1.46 coherent with the results                 -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  against results</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            holds</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    quantity descriptives_against                 results_against</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         b:a                    - t_from_b_se:a; indirect_from_ab</span>
@@ -390,22 +425,23 @@ number is <code>"inconsistent"</code>.</p>
 <span class="r-in"><span>               r2 <span class="op">=</span> <span class="st">".83"</span>, f <span class="op">=</span> <span class="st">"69.21"</span>, df1 <span class="op">=</span> <span class="st">"2"</span>, df2 <span class="op">=</span> <span class="st">"29"</span>, n <span class="op">=</span> <span class="st">"32"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The analysis is consistent with the reported statistics.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Level 1: internal coherence only (statistic, df, p and CI are checked against each other, not against the descriptives).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Highest level from summaries: coherent with the descriptives. Verifying needs the raw data.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Effect-size conventions that fit: R²</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity reported   status from descriptives against results</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      b:wt    -3.88 coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      b:hp    -0.03 coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     se:wt     0.63 coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     se:hp     0.01 coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      t:wt    -6.13 coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      t:hp    -3.52 coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      p:wt   &lt; .001 coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      p:hp     .001 coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        r2      .83 coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         f    69.21 coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       df1        2 coherent                 -           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       df2       29 verified             holds           holds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         n       32 coherent             holds               -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity reported                    status from descriptives against results</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      b:wt    -3.88 coherent with the results                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      b:hp    -0.03 coherent with the results                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     se:wt     0.63 coherent with the results                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     se:hp     0.01 coherent with the results                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      t:wt    -6.13 coherent with the results                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      t:hp    -3.52 coherent with the results                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      p:wt   &lt; .001 coherent with the results                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      p:hp     .001 coherent with the results                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        r2      .83 coherent with the results                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         f    69.21 coherent with the results                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       df1        2 coherent with the results                 -           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       df2       29                  verified             holds           holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         n       32 coherent with the results             holds               -</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  quantity descriptives_against                     results_against</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      b:wt                    -                      t_from_b_se:wt</span>
@@ -448,23 +484,40 @@ number is <code>"inconsistent"</code>.</p>
 <span class="r-in"><span>               r2 <span class="op">=</span> <span class="st">".83"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The analysis is consistent with the reported statistics.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Level 3: the sufficient set is reported (the numbers contain everything needed to reproduce the analysis; that is not itself a check).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Highest level from summaries: coherent with the descriptives. Verifying needs the raw data.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         quantity reported   status from descriptives against results</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                n       32 coherent             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             b:wt    -3.88 verified             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             b:hp    -0.03 verified             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            se:wt     0.63 verified             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            se:hp     0.01 verified             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               r2      .83 verified             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             m:wt     3.22 coherent             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             m:hp   146.69 coherent             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     m:(response)    20.09 coherent             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            sd:wt     0.98 coherent             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            sd:hp    68.56 coherent             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    sd:(response)     6.03 coherent             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          r:wt|hp      .66 coherent             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  r:wt|(response)     -.87 coherent             holds               -</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  r:hp|(response)     -.78 coherent             holds               -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         quantity reported                         status from descriptives</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                n       32      coherent with the results             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             b:wt    -3.88 coherent with the descriptives             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             b:hp    -0.03 coherent with the descriptives             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            se:wt     0.63 coherent with the descriptives             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            se:hp     0.01 coherent with the descriptives             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               r2      .83 coherent with the descriptives             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             m:wt     3.22      coherent with the results             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             m:hp   146.69      coherent with the results             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     m:(response)    20.09      coherent with the results             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            sd:wt     0.98      coherent with the results             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            sd:hp    68.56      coherent with the results             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    sd:(response)     6.03      coherent with the results             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          r:wt|hp      .66      coherent with the results             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  r:wt|(response)     -.87      coherent with the results             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  r:hp|(response)     -.78      coherent with the results             holds</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  against results</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                -</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         quantity</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                n</span>

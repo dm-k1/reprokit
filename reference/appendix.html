@@ -121,8 +121,8 @@ itself keeps full precision.</p></dd>
 <dd><p>Names of further numbers to add after block D, or <code>"all"</code>. They are
 statistics conventionally reported for the test, beyond what APA style asks for, that
 the stored summaries determine: <code>"eta2"</code> and <code>"omega2"</code> for an independent t test or a
-one-way ANOVA, <code>"partial_eta2"</code> and <code>"partial_omega2"</code> for a factorial ANOVA, <code>"r2"</code> for
-a Pearson correlation, the R-squared and F of each mediation model, or <code>"beta"</code> for the
+one-way ANOVA, <code>"partial_eta2"</code> and <code>"partial_omega2"</code> for a factorial ANOVA, the
+R-squared and F of each mediation model, or <code>"beta"</code> for the
 standardized coefficients of a regression. Paired and one-sample t tests offer none.
 This can be narrower than what <code><a href="check_reported.html">check_reported()</a></code> accepts: a paper may print, say, an
 eta squared for a paired t test and it can still be checked, but it is not offered here.
@@ -135,7 +135,8 @@ of the appendix does not change.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A character vector of markdown lines, class <code>reprokit_appendix</code>. The attribute
 <code>check</code> is a data frame with one row per printed number: <code>quantity</code>, <code>printed</code> (the string
-as printed), <code>status</code> (<code>"verified"</code>, <code>"coherent"</code> or <code>"not checkable"</code>), <code>detail</code> (the
+as printed), <code>status</code> (<code>"verified"</code>, <code>"coherent with the descriptives"</code>,
+<code>"coherent with the results"</code> or <code>"not checkable"</code>), <code>detail</code> (the
 relations that checked it) and <code>reason</code> (why a number is not checkable). Refuses with an
 error of class <code>reprokit_impossible</code> when summaries do not suffice. Refuses with an error
 of class <code>reprokit_error_roundtrip</code> when the numbers it would print, passed to
@@ -194,7 +195,7 @@ the disclosure check.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ### Check at the printed precision</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 1 coherent, 0 not checkable). The call below runs the same check on the printed values.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> These numbers passed reprokit's `check_reported()` at the precision printed above (5 verified, 0 coherent with the descriptives, 1 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ```r</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> check_reported(</span>
@@ -267,6 +268,8 @@ the disclosure check.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | --- | --- | --- |</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | the correlations | shown in block A | APA does not require this; coefficients depend on how the predictors overlap |</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Correlations are what APA does not ask for. Summary statistics cannot replace them: they depend on which values belong together, which only the raw data hold.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ### C. Analysis choices</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | Choice | Answer |</span>
@@ -290,7 +293,7 @@ the disclosure check.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ### Check at the printed precision</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> These numbers passed reprokit's `check_reported()` at the precision printed above (19 verified, 11 coherent, 0 not checkable). The call below runs the same check on the printed values.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 18 coherent with the descriptives, 11 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ```r</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> check_reported(</span>
@@ -356,6 +359,8 @@ the disclosure check.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | --- | --- | --- |</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | r between drug1 and drug2 | .7952 | APA does not require this; the SD of the differences depends on the correlation between conditions; per-condition M and SD do not determine it |</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Correlations are what APA does not ask for. Summary statistics cannot replace them: they depend on which values belong together, which only the raw data hold.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ### C. Analysis choices</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> | Choice | Answer |</span>
@@ -371,7 +376,7 @@ the disclosure check.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ### Check at the printed precision</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> These numbers passed reprokit's `check_reported()` at the precision printed above (6 verified, 4 coherent, 0 not checkable). The call below runs the same check on the printed values.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> These numbers passed reprokit's `check_reported()` at the precision printed above (1 verified, 5 coherent with the descriptives, 4 coherent with the results, 0 not checkable). The call below runs the same check on the printed values.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ```r</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> check_reported(</span>
