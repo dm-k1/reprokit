@@ -45,4 +45,6 @@ jobs:
         with:
           clean: false
           branch: gh-pages
+          git-config-name: github-actions[bot]
+          git-config-email: 41898282+github-actions[bot]@users.noreply.github.com
           folder: docs
